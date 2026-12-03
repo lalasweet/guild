@@ -105,7 +105,7 @@ function basePalette(bs, o) {
 function buildSprite(o, frame) {
   const bi = baseIdxOf(o), base = bi >= 0 ? CB().bases[bi] : null;
   const D = CHS(), sp = base ? { rows: withWeapon(base, o.weapon), cx: base.cx } : D.sprites[refSpriteOf(o)] || D.sprites[0];
-  const sx = base ? CB().scale || 2 : D.scaleX || 1.5, sy = base ? CB().scale || 2 : D.scaleY || 1.65;
+  const sx = base ? sprScale(o) : D.scaleX || 1.5, sy = base ? sprScale(o) : D.scaleY || 1.65;
   const w = sp.rows[0].length, h = sp.rows.length;
   const W = Math.round(w * sx), H = Math.round(h * sy);
   const top = o.crown && (base ? CB().crown : D.crown) ? 3 : 0;                // 금관 자리
@@ -153,10 +153,12 @@ function buildSprite(o, frame) {
   return cv;
 }
 const OUTLINE_INK = '#1a1020';
-const outlineOf = o => (o.outline != null ? o.outline : CB().outline || 0);
+// 도트 배율·외곽선: 게임 화면은 scale/outline(작게), 타이틀·초상화(o.ui)는 uiScale/uiOutline(크게)
+const sprScale = o => (o.ui ? CB().uiScale || CB().scale || 2 : CB().scale || 2);
+const outlineOf = o => (o.outline != null ? o.outline : o.ui ? (CB().uiOutline ?? CB().outline ?? 0) : CB().outline || 0);
 function spriteKeyOf(o) {
   const bi = baseIdxOf(o);
-  if (bi >= 0) return 'base' + bi + '|' + (o.crown ? 1 : 0) + '|' + (o.weapon || '') + '|o' + outlineOf(o) + '|' + (o.keepOutfit ? 'orig' : [o.hair, o.color, bottomOf(o)].join(','));
+  if (bi >= 0) return 'base' + bi + '|s' + sprScale(o) + '|' + (o.crown ? 1 : 0) + '|' + (o.weapon || '') + '|o' + outlineOf(o) + '|' + (o.keepOutfit ? 'orig' : [o.hair, o.color, bottomOf(o)].join(','));
   return 'ref' + refSpriteOf(o) + '|' + (o.crown ? 1 : 0) + '|' + (o.keepOutfit ? 'orig' : [o.color, o.cape, o.pants].join(','));
 }
 
@@ -226,7 +228,11 @@ function getSprite(o, frame, dir) {
 function drawCharacter(c, o, x, footY, frame, dir, shadow = true) {
   const cv = getSprite(o, frame, dir);
   const sx = Math.round(x) - cv.cx, sy = Math.round(footY) - cv.foot;
-  if (shadow) { c.fillStyle = 'rgba(16,8,24,0.28)'; c.fillRect(Math.round(x) - 5, sy + cv.foot, 10, 1); c.fillRect(Math.round(x) - 4, sy + cv.foot + 1, 8, 1); }
+  if (shadow) {
+    // 그림자 폭은 캐릭터 크기에 맞춤 (기본 2배 도트 = 10px)
+    const sw = Math.max(5, Math.round(cv.width * 0.28)), h = Math.floor(sw / 2);
+    c.fillStyle = 'rgba(16,8,24,0.28)'; c.fillRect(Math.round(x) - h, sy + cv.foot, sw, 1); c.fillRect(Math.round(x) - h + 1, sy + cv.foot + 1, sw - 2, 1);
+  }
   c.drawImage(cv, sx, sy);
   if (o.badge && !cv.code) { c.fillStyle = PAL.goldHi; c.fillRect(Math.round(x) - 1, sy - 2, 2, 2); }
 }

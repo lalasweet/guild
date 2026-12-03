@@ -132,10 +132,10 @@ let titlePanelLegacy = false;
 const titleCv = $('title-scene'), tctx = titleCv.getContext('2d');
 const TW = 320, TH = 140, T_GROUND = 124;
 const TITLE_WALKERS = [
-  { look: { seed: 'title-a', color: '#5fbf6f', hair: '#7a4a2e' }, speed: 16, off: 0 },
-  { look: { seed: 'title-b', color: '#3f7fd0', hair: '#e8e0d0', weapon: 'staff' }, speed: 12, off: 110 },
-  { look: { seed: 'title-c', color: '#c94a46', hair: '#3a2418', weapon: 'sword' }, speed: 19, off: 200 },
-  { look: { seed: 'title-d', color: '#e8e8f0', hair: '#f2bd41', weapon: 'sword', cape: '#3566b8', crown: true }, speed: 10, off: 290 }
+  { look: { ui: true, seed: 'title-a', color: '#5fbf6f', hair: '#7a4a2e' }, speed: 16, off: 0 },
+  { look: { ui: true, seed: 'title-b', color: '#3f7fd0', hair: '#e8e0d0', weapon: 'staff' }, speed: 12, off: 110 },
+  { look: { ui: true, seed: 'title-c', color: '#c94a46', hair: '#3a2418', weapon: 'sword' }, speed: 19, off: 200 },
+  { look: { ui: true, seed: 'title-d', color: '#e8e8f0', hair: '#f2bd41', weapon: 'sword', cape: '#3566b8', crown: true }, speed: 10, off: 290 }
 ];
 let titleSkyCache = null;
 // 하늘 풍경 그림에 노을빛을 입혀 한 번만 만들어 둠

@@ -519,7 +519,7 @@ function drawPortrait(cv, look) {
   const c = cv.getContext('2d');
   c.imageSmoothingEnabled = false;
   c.clearRect(0, 0, cv.width, cv.height);
-  const s = getSprite(look, 0, 1), k = Math.max(1, Math.min(2, Math.floor(Math.min(cv.height / s.height, cv.width / s.width))));   // 도트마다 크기가 달라 가운데·바닥 맞춤
+  const s = getSprite(Object.assign({ ui: true }, look), 0, 1), k = Math.max(1, Math.min(2, Math.floor(Math.min(cv.height / s.height, cv.width / s.width))));   // 도트마다 크기가 달라 가운데·바닥 맞춤
   c.drawImage(s, Math.round(cv.width / 2 - s.cx * k), cv.height - s.height * k, s.width * k, s.height * k);
 }
 function openResetConfirmModal() {
@@ -574,7 +574,7 @@ function drawLeonPortrait() {
   rect(c, 0, 0, 44, 44, '#2f2338');
   // 캐릭터 도트(data/charbase.js 의 clerk)를 가슴 위까지 잘라 1.5배로 (도트 한 칸 = 3px)
   const bases = (GAME_DATA.charbase && GAME_DATA.charbase.bases) || [], bi = bases.findIndex(b => b.id === 'clerk');
-  const look = { base: bi >= 0 ? bi : null, seed: 'leon', hair: '#c97b3a', color: PAL.sapphireMid, pants: '#3a3550', weapon: 'scroll' };
+  const look = { ui: true, base: bi >= 0 ? bi : null, seed: 'leon', hair: '#c97b3a', color: PAL.sapphireMid, pants: '#3a3550', weapon: 'scroll' };
   const s = getSprite(look, 0, 1);
   c.imageSmoothingEnabled = false;
   c.drawImage(s, 22 - s.cx * 1.5, 44 - (s.foot - 5) * 1.5, s.width * 1.5, s.height * 1.5);

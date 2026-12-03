@@ -269,20 +269,24 @@ function drawSky(c) {
 }
 
 // 승강기 탑승: 밧줄에 매달린 나무 우리가 캐릭터와 함께 오르내림 (front=true 면 앞 창살만)
+// 캐릭터 키(CHAR_H)에 맞춘 크기 — 캐릭터 도트 배율이 바뀌면 함께 바뀜
+const CHAR_H = () => 16 * ((GAME_DATA.charbase && GAME_DATA.charbase.scale) || 2) + 2 * ((GAME_DATA.charbase && GAME_DATA.charbase.outline) || 0);
 function drawLiftCage(c, x, fy, front) {
-  const top = fy - 34, L = x - 13, W = 26;
+  const H = CHAR_H() + 4, W = Math.max(14, Math.round(H * 0.72)), top = fy - H, L = x - Math.floor(W / 2);
   if (!front) {
     // 밧줄: 우리가 있는 층 천장(또는 위층 천장)까지
     let f = 0; while (f < FLOORS - 1 && floorTop(f + 1) <= top) f++;
     const ropeTop = Math.min(floorTop(f), top - 2);
-    rect(c, x - 8, ropeTop, 1, top - ropeTop, '#c9a26a'); rect(c, x + 7, ropeTop, 1, top - ropeTop, '#c9a26a');
+    rect(c, L + 3, ropeTop, 1, top - ropeTop, '#c9a26a'); rect(c, L + W - 4, ropeTop, 1, top - ropeTop, '#c9a26a');
     rect(c, L + 2, top + 3, W - 4, fy - top - 3, 'rgba(28,16,14,0.55)');           // 우리 안쪽 그늘
     rect(c, L, top + 3, 2, fy - top - 3, PAL.oakDk); rect(c, L + W - 2, top + 3, 2, fy - top - 3, PAL.oakDk);   // 기둥
     outlinedBox(c, L - 1, top, W + 2, 4, PAL.oakDk, PAL.oakMid);                    // 윗보
-    rect(c, x - 9, top - 1, 3, 1, PAL.stoneMid); rect(c, x + 6, top - 1, 3, 1, PAL.stoneMid);   // 고리
+    rect(c, L + 2, top - 1, 3, 1, PAL.stoneMid); rect(c, L + W - 5, top - 1, 3, 1, PAL.stoneMid);   // 고리
   } else {
-    for (let i = 0; i < 4; i++) rect(c, L + 5 + i * 5, top + 4, 1, fy - top - 4, 'rgba(74,44,31,0.9)');   // 앞 창살
-    rect(c, L + 2, fy - 15, W - 4, 2, PAL.oakMid); rect(c, L + 2, fy - 15, W - 4, 1, PAL.oakLt);              // 가로대
+    const bars = Math.max(2, Math.floor((W - 6) / 4));
+    for (let i = 0; i < bars; i++) rect(c, L + 3 + Math.round((i + 0.5) * (W - 6) / bars), top + 4, 1, fy - top - 4, 'rgba(74,44,31,0.9)');   // 앞 창살
+    const rail = fy - Math.round(H * 0.42);
+    rect(c, L + 2, rail, W - 4, 2, PAL.oakMid); rect(c, L + 2, rail, W - 4, 1, PAL.oakLt);              // 가로대
     outlinedBox(c, L - 1, fy, W + 2, 4, PAL.oakDk, PAL.oakMid);                                           // 발판
   }
 }
@@ -293,7 +297,7 @@ function drawAgent(c, a) {
   if (a.state === 'use' && a.targetUid) {
     const p = placementByUid(a.targetUid);
     const vs = p && FAC_MAP[p.defId].interaction ? FAC_MAP[p.defId].interaction.visualState : '';
-    if (vs === 'sleeping') fy -= 4; else if (vs === 'bathing') fy -= 5;
+    if (vs === 'sleeping') fy -= Math.round(CHAR_H() / 9); else if (vs === 'bathing') fy -= Math.round(CHAR_H() / 7);
   }
   const moving = a.state === 'walk' && a.steps.length && (a.steps[0].t === 'walk' || a.vertKind === 'stairs');
   const frame = moving ? Math.floor(animTime * 8 + a.bob) % 4 : 0;
@@ -306,13 +310,13 @@ function drawAgent(c, a) {
   // 고용 가능 표시: 용병(파란 칼 배지) · 고용 제안 가능한 영웅(금색 하트 배지)
   if (a.role === 'peddler' && !a.chatText && a.stayLeft > 0) {
     // 떠돌이 상인: 금화 주머니 배지
-    const by = fy - 42 + (Math.floor(animTime * 3) % 2), bx = Math.round(a.x) - 4;
+    const by = fy - CHAR_H() - 6 + (Math.floor(animTime * 3) % 2), bx = Math.round(a.x) - 4;
     outlinedBox(c, bx, by, 9, 9, PAL.magicMid, PAL.magicHi);
     rect(c, bx + 3, by + 2, 3, 1, PAL.goldHi); rect(c, bx + 2, by + 3, 5, 4, PAL.goldMid); rect(c, bx + 3, by + 4, 1, 1, PAL.goldHi);
   }
   const hireable = a.role === 'merc' || (a.role === 'hero' && state.heroes[a.heroId] && state.heroes[a.heroId].offer);
   if (hireable && !a.chatText) {
-    const by = fy - 40 + (Math.floor(animTime * 3) % 2), bx = Math.round(a.x) - 4;
+    const by = fy - CHAR_H() - 4 + (Math.floor(animTime * 3) % 2), bx = Math.round(a.x) - 4;
     if (a.role === 'merc') {
       outlinedBox(c, bx, by, 9, 9, PAL.sapphireMid, PAL.sapphireHi);
       rect(c, bx + 4, by + 2, 1, 4, PAL.cream); rect(c, bx + 3, by + 5, 3, 1, PAL.goldHi); rect(c, bx + 4, by + 6, 1, 1, PAL.oakLt);
@@ -327,14 +331,15 @@ function agentAt(wx, wy) {
   let best = null, bd = Infinity;
   agents.forEach(a => {
     if (a.x < 0 || !(a.role === 'merc' || a.role === 'hero' || a.role === 'peddler')) return;
-    const dx = Math.abs(wx - a.x), dy = (a.y - 14) - wy;
-    if (dx <= 8 && Math.abs(dy) <= 16 && dx + Math.abs(dy) < bd) { bd = dx + Math.abs(dy); best = a; }
+    // 작은 캐릭터도 누르기 쉽게 판정은 몸보다 조금 넉넉하게
+    const ch = CHAR_H(), dx = Math.abs(wx - a.x), dy = (a.y - ch * 0.45) - wy;
+    if (dx <= Math.max(7, ch * 0.25) && Math.abs(dy) <= Math.max(11, ch * 0.45) && dx + Math.abs(dy) < bd) { bd = dx + Math.abs(dy); best = a; }
   });
   return best;
 }
 function drawBubbles(c, a) {
   if (a.x < -12) return;
-  const top = Math.round(a.y) - 30;
+  const top = Math.round(a.y) - CHAR_H() + 6;
   if (a.chatText) {
     c.font = `8px ${FONT}`;
     const w = Math.ceil(c.measureText(a.chatText).width) + 6;

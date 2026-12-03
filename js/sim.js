@@ -163,7 +163,7 @@ function finishUse(a) {
   const p = placementByUid(a.targetUid);
   if (p) {
     const def = FAC_MAP[p.defId], st = layoutStats.perPlacement.get(p.uid), lv = levelOf(p);
-    const fx = a.x, fy = a.y - 20;
+    const fx = a.x, fy = a.y - Math.round(CHAR_H() * 0.6);
     if (a.role === 'guest' || a.role === 'hero' || a.role === 'merc') {
       const spend = a.role === 'hero' ? 1.6 : a.role === 'merc' ? MERC_VISIT.spendMult : GUEST_MAP[a.typeId].spendMult;
       let earned = Math.round(lv.income * st.incomeMult * gmBonus().incomeMult * spend * seasonMultFor(def) * rand(0.9, 1.1) * (0.7 + clamp(a.sat, 0, 100) / 200));
@@ -393,7 +393,7 @@ function heroGain(a, def, st) {
   const liked = def.tags.some(t => h.likes.includes(t));
   const add = liked ? 12 + st.satisfactionAdd * 0.3 : 3;
   hs.sat = Math.min(100, hs.sat + add);
-  addFloatingText(a.x, a.y - 34, `${liked ? '💖' : '🙂'} +${Math.round(add)}`, PAL.rubyHi);
+  addFloatingText(a.x, a.y - CHAR_H(),`${liked ? '💖' : '🙂'} +${Math.round(add)}`, PAL.rubyHi);
   if (hs.sat >= 100) heroOffer(a);
 }
 function heroOffer(a) {

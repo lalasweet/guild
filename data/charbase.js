@@ -1,7 +1,9 @@
 GAME_DATA.charbase = {
   "schemaVersion": 2,
-  "scale": 2,
-  "outline": 2,
+  "scale": 1,
+  "outline": 1,
+  "uiScale": 2,
+  "uiOutline": 2,
   "crown": true,
   "keys":  "hHdsSebtTwpPkKmMgonNcCx",
   "pal":   ["817575", "635757", "3b2f2f", "ebaf82", "ffc396", "191919", "ffb6c1", "ac3a3a", "8e1c1c", "ffffff", "2980b9", "1f6390", "6b4226", "4a2c1a", "dfe3ea", "8a91a2", "e0b040", "2c1a14", "b07a3e", "6b4a2a", "7fe6f5", "2a8ab0", "e8e0d0"],

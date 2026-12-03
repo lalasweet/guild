@@ -3184,8 +3184,10 @@ window.GAME_DATA = {"config":{
   "characters": {}
 },"charbase":{
   "schemaVersion": 2,
-  "scale": 2,
-  "outline": 2,
+  "scale": 1,
+  "outline": 1,
+  "uiScale": 2,
+  "uiOutline": 2,
   "crown": true,
   "keys":  "hHdsSebtTwpPkKmMgonNcCx",
   "pal":   ["817575", "635757", "3b2f2f", "ebaf82", "ffc396", "191919", "ffb6c1", "ac3a3a", "8e1c1c", "ffffff", "2980b9", "1f6390", "6b4226", "4a2c1a", "dfe3ea", "8a91a2", "e0b040", "2c1a14", "b07a3e", "6b4a2a", "7fe6f5", "2a8ab0", "e8e0d0"],
@@ -5961,7 +5963,7 @@ function basePalette(bs, o) {
 function buildSprite(o, frame) {
   const bi = baseIdxOf(o), base = bi >= 0 ? CB().bases[bi] : null;
   const D = CHS(), sp = base ? { rows: withWeapon(base, o.weapon), cx: base.cx } : D.sprites[refSpriteOf(o)] || D.sprites[0];
-  const sx = base ? CB().scale || 2 : D.scaleX || 1.5, sy = base ? CB().scale || 2 : D.scaleY || 1.65;
+  const sx = base ? sprScale(o) : D.scaleX || 1.5, sy = base ? sprScale(o) : D.scaleY || 1.65;
   const w = sp.rows[0].length, h = sp.rows.length;
   const W = Math.round(w * sx), H = Math.round(h * sy);
   const top = o.crown && (base ? CB().crown : D.crown) ? 3 : 0;                // 금관 자리
@@ -6009,10 +6011,12 @@ function buildSprite(o, frame) {
   return cv;
 }
 const OUTLINE_INK = '#1a1020';
-const outlineOf = o => (o.outline != null ? o.outline : CB().outline || 0);
+// 도트 배율·외곽선: 게임 화면은 scale/outline(작게), 타이틀·초상화(o.ui)는 uiScale/uiOutline(크게)
+const sprScale = o => (o.ui ? CB().uiScale || CB().scale || 2 : CB().scale || 2);
+const outlineOf = o => (o.outline != null ? o.outline : o.ui ? (CB().uiOutline ?? CB().outline ?? 0) : CB().outline || 0);
 function spriteKeyOf(o) {
   const bi = baseIdxOf(o);
-  if (bi >= 0) return 'base' + bi + '|' + (o.crown ? 1 : 0) + '|' + (o.weapon || '') + '|o' + outlineOf(o) + '|' + (o.keepOutfit ? 'orig' : [o.hair, o.color, bottomOf(o)].join(','));
+  if (bi >= 0) return 'base' + bi + '|s' + sprScale(o) + '|' + (o.crown ? 1 : 0) + '|' + (o.weapon || '') + '|o' + outlineOf(o) + '|' + (o.keepOutfit ? 'orig' : [o.hair, o.color, bottomOf(o)].join(','));
   return 'ref' + refSpriteOf(o) + '|' + (o.crown ? 1 : 0) + '|' + (o.keepOutfit ? 'orig' : [o.color, o.cape, o.pants].join(','));
 }
 
@@ -6082,7 +6086,11 @@ function getSprite(o, frame, dir) {
 function drawCharacter(c, o, x, footY, frame, dir, shadow = true) {
   const cv = getSprite(o, frame, dir);
   const sx = Math.round(x) - cv.cx, sy = Math.round(footY) - cv.foot;
-  if (shadow) { c.fillStyle = 'rgba(16,8,24,0.28)'; c.fillRect(Math.round(x) - 5, sy + cv.foot, 10, 1); c.fillRect(Math.round(x) - 4, sy + cv.foot + 1, 8, 1); }
+  if (shadow) {
+    // 그림자 폭은 캐릭터 크기에 맞춤 (기본 2배 도트 = 10px)
+    const sw = Math.max(5, Math.round(cv.width * 0.28)), h = Math.floor(sw / 2);
+    c.fillStyle = 'rgba(16,8,24,0.28)'; c.fillRect(Math.round(x) - h, sy + cv.foot, sw, 1); c.fillRect(Math.round(x) - h + 1, sy + cv.foot + 1, sw - 2, 1);
+  }
   c.drawImage(cv, sx, sy);
   if (o.badge && !cv.code) { c.fillStyle = PAL.goldHi; c.fillRect(Math.round(x) - 1, sy - 2, 2, 2); }
 }
@@ -6269,7 +6277,7 @@ function finishUse(a) {
   const p = placementByUid(a.targetUid);
   if (p) {
     const def = FAC_MAP[p.defId], st = layoutStats.perPlacement.get(p.uid), lv = levelOf(p);
-    const fx = a.x, fy = a.y - 20;
+    const fx = a.x, fy = a.y - Math.round(CHAR_H() * 0.6);
     if (a.role === 'guest' || a.role === 'hero' || a.role === 'merc') {
       const spend = a.role === 'hero' ? 1.6 : a.role === 'merc' ? MERC_VISIT.spendMult : GUEST_MAP[a.typeId].spendMult;
       let earned = Math.round(lv.income * st.incomeMult * gmBonus().incomeMult * spend * seasonMultFor(def) * rand(0.9, 1.1) * (0.7 + clamp(a.sat, 0, 100) / 200));
@@ -6499,7 +6507,7 @@ function heroGain(a, def, st) {
   const liked = def.tags.some(t => h.likes.includes(t));
   const add = liked ? 12 + st.satisfactionAdd * 0.3 : 3;
   hs.sat = Math.min(100, hs.sat + add);
-  addFloatingText(a.x, a.y - 34, `${liked ? '💖' : '🙂'} +${Math.round(add)}`, PAL.rubyHi);
+  addFloatingText(a.x, a.y - CHAR_H(),`${liked ? '💖' : '🙂'} +${Math.round(add)}`, PAL.rubyHi);
   if (hs.sat >= 100) heroOffer(a);
 }
 function heroOffer(a) {
@@ -7128,20 +7136,24 @@ function drawSky(c) {
 }
 
 // 승강기 탑승: 밧줄에 매달린 나무 우리가 캐릭터와 함께 오르내림 (front=true 면 앞 창살만)
+// 캐릭터 키(CHAR_H)에 맞춘 크기 — 캐릭터 도트 배율이 바뀌면 함께 바뀜
+const CHAR_H = () => 16 * ((GAME_DATA.charbase && GAME_DATA.charbase.scale) || 2) + 2 * ((GAME_DATA.charbase && GAME_DATA.charbase.outline) || 0);
 function drawLiftCage(c, x, fy, front) {
-  const top = fy - 34, L = x - 13, W = 26;
+  const H = CHAR_H() + 4, W = Math.max(14, Math.round(H * 0.72)), top = fy - H, L = x - Math.floor(W / 2);
   if (!front) {
     // 밧줄: 우리가 있는 층 천장(또는 위층 천장)까지
     let f = 0; while (f < FLOORS - 1 && floorTop(f + 1) <= top) f++;
     const ropeTop = Math.min(floorTop(f), top - 2);
-    rect(c, x - 8, ropeTop, 1, top - ropeTop, '#c9a26a'); rect(c, x + 7, ropeTop, 1, top - ropeTop, '#c9a26a');
+    rect(c, L + 3, ropeTop, 1, top - ropeTop, '#c9a26a'); rect(c, L + W - 4, ropeTop, 1, top - ropeTop, '#c9a26a');
     rect(c, L + 2, top + 3, W - 4, fy - top - 3, 'rgba(28,16,14,0.55)');           // 우리 안쪽 그늘
     rect(c, L, top + 3, 2, fy - top - 3, PAL.oakDk); rect(c, L + W - 2, top + 3, 2, fy - top - 3, PAL.oakDk);   // 기둥
     outlinedBox(c, L - 1, top, W + 2, 4, PAL.oakDk, PAL.oakMid);                    // 윗보
-    rect(c, x - 9, top - 1, 3, 1, PAL.stoneMid); rect(c, x + 6, top - 1, 3, 1, PAL.stoneMid);   // 고리
+    rect(c, L + 2, top - 1, 3, 1, PAL.stoneMid); rect(c, L + W - 5, top - 1, 3, 1, PAL.stoneMid);   // 고리
   } else {
-    for (let i = 0; i < 4; i++) rect(c, L + 5 + i * 5, top + 4, 1, fy - top - 4, 'rgba(74,44,31,0.9)');   // 앞 창살
-    rect(c, L + 2, fy - 15, W - 4, 2, PAL.oakMid); rect(c, L + 2, fy - 15, W - 4, 1, PAL.oakLt);              // 가로대
+    const bars = Math.max(2, Math.floor((W - 6) / 4));
+    for (let i = 0; i < bars; i++) rect(c, L + 3 + Math.round((i + 0.5) * (W - 6) / bars), top + 4, 1, fy - top - 4, 'rgba(74,44,31,0.9)');   // 앞 창살
+    const rail = fy - Math.round(H * 0.42);
+    rect(c, L + 2, rail, W - 4, 2, PAL.oakMid); rect(c, L + 2, rail, W - 4, 1, PAL.oakLt);              // 가로대
     outlinedBox(c, L - 1, fy, W + 2, 4, PAL.oakDk, PAL.oakMid);                                           // 발판
   }
 }
@@ -7152,7 +7164,7 @@ function drawAgent(c, a) {
   if (a.state === 'use' && a.targetUid) {
     const p = placementByUid(a.targetUid);
     const vs = p && FAC_MAP[p.defId].interaction ? FAC_MAP[p.defId].interaction.visualState : '';
-    if (vs === 'sleeping') fy -= 4; else if (vs === 'bathing') fy -= 5;
+    if (vs === 'sleeping') fy -= Math.round(CHAR_H() / 9); else if (vs === 'bathing') fy -= Math.round(CHAR_H() / 7);
   }
   const moving = a.state === 'walk' && a.steps.length && (a.steps[0].t === 'walk' || a.vertKind === 'stairs');
   const frame = moving ? Math.floor(animTime * 8 + a.bob) % 4 : 0;
@@ -7165,13 +7177,13 @@ function drawAgent(c, a) {
   // 고용 가능 표시: 용병(파란 칼 배지) · 고용 제안 가능한 영웅(금색 하트 배지)
   if (a.role === 'peddler' && !a.chatText && a.stayLeft > 0) {
     // 떠돌이 상인: 금화 주머니 배지
-    const by = fy - 42 + (Math.floor(animTime * 3) % 2), bx = Math.round(a.x) - 4;
+    const by = fy - CHAR_H() - 6 + (Math.floor(animTime * 3) % 2), bx = Math.round(a.x) - 4;
     outlinedBox(c, bx, by, 9, 9, PAL.magicMid, PAL.magicHi);
     rect(c, bx + 3, by + 2, 3, 1, PAL.goldHi); rect(c, bx + 2, by + 3, 5, 4, PAL.goldMid); rect(c, bx + 3, by + 4, 1, 1, PAL.goldHi);
   }
   const hireable = a.role === 'merc' || (a.role === 'hero' && state.heroes[a.heroId] && state.heroes[a.heroId].offer);
   if (hireable && !a.chatText) {
-    const by = fy - 40 + (Math.floor(animTime * 3) % 2), bx = Math.round(a.x) - 4;
+    const by = fy - CHAR_H() - 4 + (Math.floor(animTime * 3) % 2), bx = Math.round(a.x) - 4;
     if (a.role === 'merc') {
       outlinedBox(c, bx, by, 9, 9, PAL.sapphireMid, PAL.sapphireHi);
       rect(c, bx + 4, by + 2, 1, 4, PAL.cream); rect(c, bx + 3, by + 5, 3, 1, PAL.goldHi); rect(c, bx + 4, by + 6, 1, 1, PAL.oakLt);
@@ -7186,14 +7198,15 @@ function agentAt(wx, wy) {
   let best = null, bd = Infinity;
   agents.forEach(a => {
     if (a.x < 0 || !(a.role === 'merc' || a.role === 'hero' || a.role === 'peddler')) return;
-    const dx = Math.abs(wx - a.x), dy = (a.y - 14) - wy;
-    if (dx <= 8 && Math.abs(dy) <= 16 && dx + Math.abs(dy) < bd) { bd = dx + Math.abs(dy); best = a; }
+    // 작은 캐릭터도 누르기 쉽게 판정은 몸보다 조금 넉넉하게
+    const ch = CHAR_H(), dx = Math.abs(wx - a.x), dy = (a.y - ch * 0.45) - wy;
+    if (dx <= Math.max(7, ch * 0.25) && Math.abs(dy) <= Math.max(11, ch * 0.45) && dx + Math.abs(dy) < bd) { bd = dx + Math.abs(dy); best = a; }
   });
   return best;
 }
 function drawBubbles(c, a) {
   if (a.x < -12) return;
-  const top = Math.round(a.y) - 30;
+  const top = Math.round(a.y) - CHAR_H() + 6;
   if (a.chatText) {
     c.font = `8px ${FONT}`;
     const w = Math.ceil(c.measureText(a.chatText).width) + 6;
@@ -8198,7 +8211,7 @@ function drawPortrait(cv, look) {
   const c = cv.getContext('2d');
   c.imageSmoothingEnabled = false;
   c.clearRect(0, 0, cv.width, cv.height);
-  const s = getSprite(look, 0, 1), k = Math.max(1, Math.min(2, Math.floor(Math.min(cv.height / s.height, cv.width / s.width))));   // 도트마다 크기가 달라 가운데·바닥 맞춤
+  const s = getSprite(Object.assign({ ui: true }, look), 0, 1), k = Math.max(1, Math.min(2, Math.floor(Math.min(cv.height / s.height, cv.width / s.width))));   // 도트마다 크기가 달라 가운데·바닥 맞춤
   c.drawImage(s, Math.round(cv.width / 2 - s.cx * k), cv.height - s.height * k, s.width * k, s.height * k);
 }
 function openResetConfirmModal() {
@@ -8253,7 +8266,7 @@ function drawLeonPortrait() {
   rect(c, 0, 0, 44, 44, '#2f2338');
   // 캐릭터 도트(data/charbase.js 의 clerk)를 가슴 위까지 잘라 1.5배로 (도트 한 칸 = 3px)
   const bases = (GAME_DATA.charbase && GAME_DATA.charbase.bases) || [], bi = bases.findIndex(b => b.id === 'clerk');
-  const look = { base: bi >= 0 ? bi : null, seed: 'leon', hair: '#c97b3a', color: PAL.sapphireMid, pants: '#3a3550', weapon: 'scroll' };
+  const look = { ui: true, base: bi >= 0 ? bi : null, seed: 'leon', hair: '#c97b3a', color: PAL.sapphireMid, pants: '#3a3550', weapon: 'scroll' };
   const s = getSprite(look, 0, 1);
   c.imageSmoothingEnabled = false;
   c.drawImage(s, 22 - s.cx * 1.5, 44 - (s.foot - 5) * 1.5, s.width * 1.5, s.height * 1.5);
@@ -8513,10 +8526,10 @@ let titlePanelLegacy = false;
 const titleCv = $('title-scene'), tctx = titleCv.getContext('2d');
 const TW = 320, TH = 140, T_GROUND = 124;
 const TITLE_WALKERS = [
-  { look: { seed: 'title-a', color: '#5fbf6f', hair: '#7a4a2e' }, speed: 16, off: 0 },
-  { look: { seed: 'title-b', color: '#3f7fd0', hair: '#e8e0d0', weapon: 'staff' }, speed: 12, off: 110 },
-  { look: { seed: 'title-c', color: '#c94a46', hair: '#3a2418', weapon: 'sword' }, speed: 19, off: 200 },
-  { look: { seed: 'title-d', color: '#e8e8f0', hair: '#f2bd41', weapon: 'sword', cape: '#3566b8', crown: true }, speed: 10, off: 290 }
+  { look: { ui: true, seed: 'title-a', color: '#5fbf6f', hair: '#7a4a2e' }, speed: 16, off: 0 },
+  { look: { ui: true, seed: 'title-b', color: '#3f7fd0', hair: '#e8e0d0', weapon: 'staff' }, speed: 12, off: 110 },
+  { look: { ui: true, seed: 'title-c', color: '#c94a46', hair: '#3a2418', weapon: 'sword' }, speed: 19, off: 200 },
+  { look: { ui: true, seed: 'title-d', color: '#e8e8f0', hair: '#f2bd41', weapon: 'sword', cape: '#3566b8', crown: true }, speed: 10, off: 290 }
 ];
 let titleSkyCache = null;
 // 하늘 풍경 그림에 노을빛을 입혀 한 번만 만들어 둠
