@@ -1,0 +1,88 @@
+# 미궁 길드 스토리 (Dungeon Guild Story)
+
+지상으로 건물을 올리고 지하로 미궁을 파 내려가며 시설을 짓고, 모험가 손님을 만족시켜 길드를 S등급으로 키우는 경영 시뮬레이션입니다.
+20칸 × 12층 (지상 6F ~ 1F + 지하 B1 ~ B6) · 손님 15종 · 시설 49종 · 장식 6종 · 콤보 35종 · 토벌 5단계 · 영웅 4명.
+
+## 실행하기
+
+**`index.html`을 더블클릭하면 바로 실행됩니다.** (서버·설치 필요 없음)
+파일을 고친 뒤에는 브라우저에서 새로고침(F5)만 하면 바로 반영돼요.
+
+- 서버로 띄우고 싶을 때: `powershell -ExecutionPolicy Bypass -File tools\serve.ps1` → http://localhost:8000
+- 폰으로 옮기거나 누구에게 줄 때: `dist/dungeon_guild_story.html` 한 파일을 쓰세요.
+
+## 한 파일 버전 만들기 (빌드)
+
+```
+powershell -ExecutionPolicy Bypass -File tools\build.ps1
+```
+→ `dist/dungeon_guild_story.html` 생성. (파이썬이 있으면 `python3 tools/build.py` 도 같은 결과)
+데이터 JSON 문법이 틀리면 어느 파일인지 알려줍니다.
+
+## ⚠️ 원본은 하나만 (집 · 직장 컴퓨터 공용)
+
+- **원본은 `js/` · `data/` · `css/` · `index.html` 입니다.** `dist/` 는 빌드 결과물이라 직접 고치지 마세요 (다시 빌드하면 덮어써짐).
+- GitHub 저장소가 유일한 원본입니다. **작업 전에 받고(Pull/Download), 작업 후에 올리세요(Push/Upload).**
+- 그림(시설·캐릭터 도트)은 `data/art.js`, `data/charbase.js` 안에 base64 글자로 들어 있습니다 (더블클릭 실행을 위해 png 파일로 빼지 않음).
+
+## 폴더 구조
+
+```
+index.html            화면 뼈대 (HUD, 하단 도크, 모달 틀) — loader.js 로 아래 파일들을 불러옴
+css/
+  style.css           레트로 프레임·버튼·타이틀 화면 등 커스텀 스타일
+  tailwind.css        Tailwind 컴파일 결과 (직접 고치지 말 것 → npm run css)
+data/                 ★ 밸런스·콘텐츠는 전부 여기 ('GAME_DATA.이름 =' 뒤가 순수 JSON)
+  config.js           그리드(12층, groundFloor=1F 위치), 손님 도착 속도(guestFlow), 시간, 구역 5개, 굴착/증축 비용, 협회 등급
+  facilities.js       시설 49종 (비용·수익·매력·유지비·레벨·선호 구역·해금 조건)
+  combos.js           콤보 시너지 35종
+  decorations.js      장식 6종 (양옆 시설 오라)
+  expeditions.js      토벌 5단계
+  guests.js           손님 15종 (설명·욕구·지출·해금 조건) + 만족도 설정(satisfaction) + 떠돌이 상인
+  heroes.js           영웅 4명
+  classes.js          전속 용병 직업 + 이름 목록
+  guildmasters.js     길드장 유형 3종
+  rivals.js           라이벌 길드
+  chats.js            선술집·사교 시설 대사
+  art.js              시설·배경·지붕 도트 그림 (base64)
+  charbase.js         캐릭터 도트 베이스·무기 (base64)
+js/
+  loader.js           데이터를 읽고 아래 스크립트를 순서대로 실행 (파일 추가 시 목록 수정)
+  data.js             GAME_DATA → 코드에서 쓰는 상수 이름 연결
+  pixel.js            팔레트(PAL)·도트 그리기 헬퍼
+  core.js             게임 상태·저장(구버전 세이브 변환)·해금·만족도 집계·길찾기·콤보 판정
+  bake.js             시설·장식 도트 그림 + 시설별 애니메이션
+  sprites.js          캐릭터 스프라이트 합성
+  sim.js              손님/용병/영웅 AI, 만족도 기록, 해금 알림, 토벌, 하루 경과
+  render.js           카메라·하늘·지상 건물·지층·캐릭터·조명 그리기
+  build.js            건설·굴착·증축·이동·철거, 마우스/터치 입력
+  ui.js               모달 창·카탈로그·📖도감·튜토리얼·HUD
+  title.js            타이틀 화면·길드장 선임·설정
+  main.js             부팅 & 메인 루프
+tools/
+  build.ps1 / build.py  전부 합쳐 dist/dungeon_guild_story.html 생성
+  serve.ps1           로컬 서버 (파이썬 없이)
+old/                  분할 이전의 옛 모듈 버전 (참고용, 안 씀)
+```
+
+## 주요 시스템
+
+- **층 구조**: 위에서부터 6F~2F(증축 🏗️) · 1F(입구, 부지 매입 🏡) · B1~B6(굴착 ⛏️). 지상층은 아래층이 받치는 칸까지만 넓히거나 올릴 수 있어요. 계단은 지은 층과 **바로 위층**을 잇습니다 (2F로 가려면 1F에 계단).
+- **손님 만족도**: 시작 50 → 원하는 시설 이용 시 +6(+장식·콤보·구역 만족 보너스×0.4), 원하는 시설이 없으면 -10. 만족도 70 이상으로 떠나면 😊 만족 손님. HUD에 최근 만족도와 만족 손님 수 표시.
+- **만족 해금**: 해금 방식 `"type": "satisfaction"` — `guestId` 가 있으면 그 손님을, 없으면 전체 손님을 `happy` 명 만족시키면 해금. 시설·장식·손님 모두에 쓸 수 있어요.
+- **📖 도감**: 하단 도크 [📖 도감] 또는 HUD 😊 배지 → 손님 / 시설 / 콤보 탭.
+
+## 자주 하는 작업
+
+- **수치 조정**: `data/*.js`만 고치고 새로고침. (`'=' 뒤는 순수 JSON` — 큰따옴표, 마지막 항목 뒤 쉼표 금지, 주석 금지)
+  - 손님 오는 속도: `config.js` → `guestFlow.baseSec`(클수록 느림) · `minSec` · `maxBase`/`maxPerFacility`(최대 동시 손님)
+  - 만족도 난이도: `guests.js` → `satisfaction` (useGain · missPenalty · happyAt)
+- **새 손님 추가**: `guests.js` 의 `guestTypes` 에 항목 추가 (looks 는 위 `looks` 목록의 id).
+- **새 시설 추가**: `facilities.js`에 항목 추가 → 그림은 `js/bake.js`의 `bakeRoom()` 분기 또는 `data/art.js`.
+- **수정 후 검사**: 게임 상단 `{} 데이터` → 무결성 검사에서 없는 ID 참조를 바로 확인할 수 있어요.
+- **Tailwind 클래스를 새로 썼다면**: `npm install` 후 `npm run css`. (안 하면 새 클래스가 적용되지 않음 — 급하면 style="" 인라인으로)
+
+## AI로 수정할 때 팁
+
+파일 전체를 다시 쓰게 하지 말고, **고칠 파일 하나만** 주고 "이 파일만 수정해서 전체를 출력해줘"라고 요청하세요.
+`data/art.js` 는 그림 데이터라 매우 크니 AI에게 통째로 주지 마세요.

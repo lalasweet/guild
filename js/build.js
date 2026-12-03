@@ -1,0 +1,372 @@
+// build.js — 건설·굴착·이동·철거 + 마우스/터치 입력
+
+
+/* =========================================================================
+   11. 건설 · 굴착 · 이동 · 철거
+   ========================================================================= */
+let mode = null;   // {type:'place', kind, defId} | {type:'moveSelect'} | {type:'move', uid}
+let hover = null;
+const itemOf = (kind, id) => (kind === 'facility' ? FAC_MAP[id] : DEC_MAP[id]);
+const itemWidth = (kind, id) => (kind === 'facility' ? FAC_MAP[id].width : 1);
+
+// 좌우 확장 비용은 1F에서 멀어질수록(위·아래 모두) 비싸짐
+function horizontalDigCost(floor) { const ex = CONFIG_DATA.excavation; return ex.horizontalBaseCost + Math.abs(floor - GROUND) * ex.horizontalFloorStep; }
+// 공사 종류 이름: 지상 2F~ = 증축, 1F = 부지 매입, 지하 = 굴착
+const digVerb = floor => (isAboveGround(floor) ? '증축' : floor === GROUND ? '부지 매입' : '굴착');
+const digIcon = floor => (isAboveGround(floor) ? '🏗️' : floor === GROUND ? '🏡' : '⛏️');
+function digInfo(floor, col) {
+  const o = state.open[floor];
+  // 지상층은 바로 아래층이 받치고 있는 칸까지만 넓히거나 올릴 수 있음
+  const below = isAboveGround(floor) ? state.open[floor + 1] : null;
+  const minL = below ? below.l : 0, maxR = below ? below.r : COLS - 1;
+  if (o) {
+    if (col < o.l && col >= o.l - 2) { const l = Math.max(0, minL, o.l - 2), r = o.l - 1; if (col >= l && l <= r) return { type: 'side', floor, l, r, cost: horizontalDigCost(floor) }; }
+    if (col > o.r && col <= o.r + 2) { const l = o.r + 1, r = Math.min(COLS - 1, maxR, o.r + 2); if (col <= r && l <= r) return { type: 'side', floor, l, r, cost: horizontalDigCost(floor) }; }
+    return null;
+  }
+  const cost = CONFIG_DATA.excavation.floorDigCosts[floor];
+  if (!isAboveGround(floor)) {
+    if (floor === deepestOpen() + 1 && col >= G.initialColLeft && col <= G.initialColRight) return { type: 'down', floor, l: G.initialColLeft, r: G.initialColRight, cost };
+    return null;
+  }
+  if (below && floor === highestOpen() - 1) {
+    const l = Math.max(G.initialColLeft, below.l), r = Math.min(G.initialColRight, below.r);
+    if (l <= r && col >= l && col <= r) return { type: 'up', floor, l, r, cost };
+  }
+  return null;
+}
+function doDig(di) {
+  if (state.gold < di.cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
+  state.gold -= di.cost;
+  if (di.type === 'down' || di.type === 'up') state.open[di.floor] = { l: di.l, r: di.r };
+  else { const o = state.open[di.floor]; o.l = Math.min(o.l, di.l); o.r = Math.max(o.r, di.r); }
+  recomputeLayout();
+  SoundFX.dig();
+  for (let c = di.l; c <= di.r; c++) spawnParticles(colToPxX(c), floorTop(di.floor) + 30, 6, [zoneOfFloor(di.floor).palette.rockHi, PAL.stoneLt, PAL.oakLt]);
+  const z = zoneOfFloor(di.floor);
+  if (di.type === 'up') {
+    showEventBanner('🏗️ 신규 층 증축!', `${floorLabel(di.floor)} • ${z.name}`, z.desc);
+    pushNews(`🏗️ ${floorLabel(di.floor)} 증축 완료! 아래층에 계단을 지어 연결해야 손님이 올라올 수 있어요.`);
+  } else if (di.type === 'down') {
+    showEventBanner('⛏️ 신규 층 개방!', `${floorLabel(di.floor)} • ${z.name}`, z.desc);
+    pushNews(`⛏️ ${floorLabel(di.floor)}층 굴착 완료! 계단이나 승강기로 연결해야 손님이 내려올 수 있어요.`);
+  } else showToast(di.floor === GROUND ? '🏡 부지 매입 완료!' : `${digIcon(di.floor)} ${floorLabel(di.floor)} 확장 ${digVerb(di.floor)} 완료!`);
+  closeModal();
+  saveGame();
+}
+function openDigConfirm(di) {
+  const z = zoneOfFloor(di.floor);
+  const title = di.type === 'up' ? `🏗️ ${floorLabel(di.floor)} 증축` : di.type === 'down' ? `⛏️ ${floorLabel(di.floor)}층 굴착` : (di.floor === GROUND ? '🏡 지상 부지 매입' : `${digIcon(di.floor)} ${floorLabel(di.floor)} 좌우 확장`);
+  openModal(title, `
+    <div class="px-card p-2.5 space-y-1">
+      <div class="font-bold">${z.name} <span class="text-[10px] px-1 rounded" style="background:${z.palette.badge}">${floorLabel(di.floor)}</span></div>
+      <div class="text-[11px] text-[#5c3626]">${z.desc}</div>
+      <div class="text-[11px]">${di.type === 'down' || di.type === 'up' ? `새 층을 개방합니다 (${di.r - di.l + 1}칸).` : `${di.r - di.l + 1}칸을 넓힙니다.`}</div>
+      ${isAboveGround(di.floor) ? '<div class="text-[10px] text-[#8a5539]">🏗️ 지상층은 바로 아래층이 받치는 칸까지만 넓힐 수 있어요</div>' : ''}
+      <div class="font-bold text-sm">비용: ${fmt(di.cost)}G <span class="text-[10px] font-normal">(보유 ${fmt(state.gold)}G)</span></div>
+    </div>
+    <div class="flex gap-2"><button class="px-btn px-btn-gold flex-1 py-1.5" ${state.gold < di.cost ? 'disabled' : ''} onclick="DG.confirmDig()">${digIcon(di.floor)} ${digVerb(di.floor)}하기</button>
+    <button class="px-btn flex-1 py-1.5" onclick="closeModal()">취소</button></div>`);
+  pendingDig = di;
+}
+let pendingDig = null;
+
+function placeItem(kind, defId, floor, col) {
+  const item = itemOf(kind, defId), w = itemWidth(kind, defId);
+  if (!canPlace(w, floor, col, null, defId)) {
+    SoundFX.error();
+    const why = kind === 'facility' && isStairsDef(defId) && state.open[floor] ? stairsBlockReason(floor, col) : '';
+    showToast('🚫 ' + (why || '이 위치에는 배치할 수 없어요')); return false;
+  }
+  if (state.gold < item.buildCost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return false; }
+  if (item.unique && state.placements.some(p => p.defId === defId)) { showToast('하나만 지을 수 있는 시설입니다'); return false; }
+  state.gold -= item.buildCost;
+  const p = { uid: state.nextUid++, kind, defId, floor, col, level: 1, totalEarned: 0 };
+  if (kind === 'facility' && isStairsDef(defId) && mode && mode.flip) p.flip = true;
+  state.placements.push(p);
+  recomputeLayout();
+  SoundFX.build();
+  spawnParticles(cellX(col) + w * TILE_W / 2, floorTop(floor) + 40, 14, [PAL.goldHi, PAL.cream, PAL.oakLt]);
+  addFloatingText(cellX(col) + w * TILE_W / 2, floorTop(floor) + 20, `-${item.buildCost}G`, PAL.rubyHi);
+  if (kind === 'facility' && FAC_MAP[defId].category !== 'transit') tutorialEvent('build');
+  const st = layoutStats.perPlacement.get(p.uid);
+  if (st && st.zoneMatch) showToast(`✨ ${zoneOfFloor(floor).name} 선호 구역 보너스!`);
+  if (st && !st.reachable && kind === 'facility' && !isTransit(p)) showToast('⚠️ 계단·승강기로 연결되지 않은 층이에요');
+  saveGame();
+  return true;
+}
+function moveItem(uid, floor, col) {
+  const p = placementByUid(uid); if (!p) return false;
+  const item = itemOf(p.kind, p.defId), w = widthOf(p);
+  if (!canPlace(w, floor, col, uid, p.kind === 'facility' ? p.defId : null)) {
+    SoundFX.error();
+    const why = isStairs(p) && state.open[floor] ? stairsBlockReason(floor, col, uid) : '';
+    showToast('🚫 ' + (why || '이 위치로 옮길 수 없어요')); return false;
+  }
+  if (state.gold < item.moveCost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return false; }
+  state.gold -= item.moveCost;
+  p.floor = floor; p.col = col;
+  occupantsOf(uid).forEach(a => { a.targetUid = null; a.state = 'walk'; decideNext(a); });
+  recomputeLayout();
+  SoundFX.build();
+  addFloatingText(cellX(col) + w * TILE_W / 2, floorTop(floor) + 20, `이동 -${item.moveCost}G`, PAL.goldHi);
+  saveGame();
+  return true;
+}
+function refundOf(p) {
+  const item = itemOf(p.kind, p.defId);
+  let spent = item.buildCost;
+  if (p.kind === 'facility') for (let l = 1; l < p.level; l++) spent += FAC_MAP[p.defId].levels[l].upgradeCost;
+  return Math.floor(spent * 0.5);
+}
+function demolish(uid) {
+  const p = placementByUid(uid); if (!p) return;
+  if (p.kind === 'facility' && FAC_MAP[p.defId].indestructible) return;
+  const refund = refundOf(p);
+  state.gold += refund;
+  state.placements.splice(state.placements.indexOf(p), 1);
+  occupantsOf(uid).forEach(a => { a.targetUid = null; a.state = 'walk'; decideNext(a); });
+  recomputeLayout();
+  SoundFX.dig();
+  showToast(`🗑️ 철거 완료 (+${refund}G 환급)`);
+  closeModal();
+  saveGame();
+}
+function upgrade(uid) {
+  const p = placementByUid(uid); if (!p) return;
+  const def = FAC_MAP[p.defId], next = def.levels[p.level];
+  if (!next) return;
+  if (state.gold < next.upgradeCost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
+  state.gold -= next.upgradeCost;
+  p.level++;
+  recomputeLayout();
+  SoundFX.fanfare();
+  spawnParticles(cellX(p.col) + def.width * TILE_W / 2, floorTop(p.floor) + 25, 22, [PAL.goldHi, PAL.cream]);
+  showToast(`⬆️ ${def.name} Lv.${p.level} 강화 완료!`);
+  openPlacementInfo(uid);
+  saveGame();
+}
+
+function setBanner(text) {
+  if (!text) { $('placement-banner').classList.add('hidden'); return; }
+  $('placement-banner-text').textContent = text;
+  $('placement-banner').classList.remove('hidden');
+}
+function enterPlaceMode(kind, defId) {
+  mode = { type: 'place', kind, defId, flip: false };
+  placeBanner();
+}
+function placeBanner() {
+  const it = itemOf(mode.kind, mode.defId);
+  const stairs = mode.kind === 'facility' && isStairsDef(mode.defId);
+  setBanner(`🏗️ ${it.icon} ${it.name} 배치 — ${stairs ? '바로 위층과 연결돼요 (시설 위에도 OK) • R: 좌우 반전' : '빈 칸을 클릭'} (${it.buildCost}G)`);
+}
+// 계단 좌우 반전: 배치 중이면 미리보기 방향, 이미 지은 계단이면 바로 뒤집기 (무료)
+function flipStairs(uid) {
+  if (uid) {
+    const p = placementByUid(uid); if (!p || !isStairs(p)) return;
+    p.flip = !p.flip; staticDirty = true; SoundFX.click(); saveGame();
+    return;
+  }
+  if (mode && mode.type === 'place' && mode.kind === 'facility' && isStairsDef(mode.defId)) { mode.flip = !mode.flip; SoundFX.click(); }
+}
+// 계단 그림: 좌우 반전 지원 · 자기 칸 안에만 그림 (위층 바닥은 건드리지 않음)
+const STAIRS_ALPHA = 0.6;
+function drawStairs(c, p, b, alpha) {
+  const x = cellX(p.col), y = floorTop(p.floor);
+  // 계단 몸체는 반투명 (뒤쪽 방이 비쳐 보이게)
+  c.globalAlpha = (alpha == null ? 1 : alpha) * STAIRS_ALPHA;
+  if (p.flip) { c.save(); c.translate(x + TILE_W, y); c.scale(-1, 1); c.drawImage(b.bg, 0, 0); c.restore(); }
+  else c.drawImage(b.bg, x, y);
+  c.globalAlpha = 1;
+}
+function cancelInteractionMode() {
+  mode = null;
+  setBanner(null);
+  $('dock-btn-move').classList.remove('px-btn-gold');
+}
+function toggleMoveSelectMode() {
+  if (mode && (mode.type === 'moveSelect' || mode.type === 'move')) { cancelInteractionMode(); return; }
+  mode = { type: 'moveSelect' };
+  $('dock-btn-move').classList.add('px-btn-gold');
+  setBanner('🔄 옮길 시설·장식을 클릭하세요');
+}
+function ghostCol(w, col, floor) {
+  const o = state.open[floor];
+  if (!o) return col;
+  return clamp(col - Math.floor((w - 1) / 2), o.l, Math.max(o.l, o.r - w + 1));
+}
+
+function drawInteractionOverlay(c) {
+  if (!hover) return;
+  const { col, floor } = hover;
+  const x = cellX(col), y = floorTop(floor);
+  const pulse = 0.5 + Math.sin(animTime * 6) * 0.25;
+  const ghost = (kind, id, uid, lvl, flip) => {
+    const w = itemWidth(kind, id), gc = ghostCol(w, col, floor);
+    const ok = canPlace(w, floor, gc, uid, kind === 'facility' ? id : null);
+    const b = kind === 'facility' ? getBaked(id, lvl || 1) : getBakedDecor(id, zoneOfFloor(floor));
+    if (kind === 'facility' && isStairsDef(id)) drawStairs(c, { col: gc, floor, flip }, b, 0.75);
+    else { c.globalAlpha = 0.65; c.drawImage(b.bg, cellX(gc), y); if (b.fg) c.drawImage(b.fg, cellX(gc), y); c.globalAlpha = 1; }
+    c.fillStyle = ok ? `rgba(111,214,127,${pulse * 0.35})` : `rgba(255,90,90,${pulse * 0.4})`;
+    c.fillRect(cellX(gc), y, w * TILE_W, TILE_H);
+    c.strokeStyle = ok ? PAL.emeraldHi : PAL.rubyHi; c.lineWidth = 2;
+    c.strokeRect(cellX(gc) + 1, y + 1, w * TILE_W - 2, TILE_H - 2);
+    if (kind === 'facility' && FAC_MAP[id].preferredZones.includes(zoneOfFloor(floor).id)) {
+      c.font = `bold 8px ${FONT}`; c.textAlign = 'center'; c.fillStyle = PAL.goldHi; c.fillText('★선호 구역', cellX(gc) + w * TILE_W / 2, y + 10);
+    }
+  };
+  if (mode && mode.type === 'place') { ghost(mode.kind, mode.defId, null, 1, mode.flip); return; }
+  if (mode && mode.type === 'move') { const p = placementByUid(mode.uid); if (p) ghost(p.kind, p.defId, p.uid, p.level, p.flip); return; }
+  const p = occ[floor] && (occ[floor][col] || occS[floor][col]);
+  if (p) {
+    c.strokeStyle = mode ? PAL.sapphireHi : PAL.goldHi; c.lineWidth = 2;
+    c.strokeRect(cellX(p.col) + 1, floorTop(p.floor) + 1, widthOf(p) * TILE_W - 2, TILE_H - 2);
+    return;
+  }
+  if (mode) return;
+  const o = state.open[floor];
+  if (o && col >= o.l && col <= o.r) {
+    c.fillStyle = `rgba(255,245,214,${pulse * 0.18})`; c.fillRect(x, y, TILE_W, TILE_H);
+    c.font = `bold 16px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = `rgba(255,230,153,${pulse + 0.2})`;
+    c.fillText('+', x + TILE_W / 2, y + TILE_H / 2);
+    return;
+  }
+  const di = digInfo(floor, col);
+  if (di) {
+    c.fillStyle = `rgba(255,230,153,${pulse * 0.25})`;
+    c.fillRect(cellX(di.l), y, (di.r - di.l + 1) * TILE_W, TILE_H);
+    c.strokeStyle = PAL.goldHi; c.setLineDash([4, 3]); c.lineWidth = 1;
+    c.strokeRect(cellX(di.l) + 0.5, y + 0.5, (di.r - di.l + 1) * TILE_W - 1, TILE_H - 1); c.setLineDash([]);
+    c.font = `bold 9px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
+    const tx = cellX(di.l) + (di.r - di.l + 1) * TILE_W / 2;
+    c.lineWidth = 3; c.strokeStyle = PAL.ink;
+    const label = `${digIcon(floor)} ${fmt(di.cost)}G`;
+    c.strokeText(label, tx, y + TILE_H / 2); c.fillStyle = state.gold >= di.cost ? PAL.goldHi : PAL.rubyHi; c.fillText(label, tx, y + TILE_H / 2);
+  }
+}
+
+/* =========================================================================
+   12. 입력 (드래그 패닝 · 휠/핀치 줌 · 클릭)
+   ========================================================================= */
+const pointers = new Map();
+let drag = null, pinch = null;
+canvas.addEventListener('pointerdown', e => {
+  canvas.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+  if (pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: cam.zoom };
+    drag = null;
+  } else drag = { sx: e.offsetX, sy: e.offsetY, cx: cam.x, cy: cam.y, moved: false };
+});
+canvas.addEventListener('pointermove', e => {
+  const pt = pointers.get(e.pointerId);
+  if (pt) { pt.x = e.offsetX; pt.y = e.offsetY; }
+  if (pinch && pointers.size === 2) {
+    const [a, b] = [...pointers.values()];
+    const d = Math.hypot(a.x - b.x, a.y - b.y);
+    zoomAt((a.x + b.x) / 2, (a.y + b.y) / 2, clamp(pinch.zoom * d / pinch.d, 0.6, 3));
+    return;
+  }
+  if (drag) {
+    const dx = e.offsetX - drag.sx, dy = e.offsetY - drag.sy;
+    if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
+    if (drag.moved) { cam.x = drag.cx - dx / cam.zoom; cam.y = drag.cy - dy / cam.zoom; clampCam(); }
+  }
+  const w = screenToWorld(e.offsetX, e.offsetY);
+  hover = cellAt(w.x, w.y);
+});
+const endPointer = e => {
+  pointers.delete(e.pointerId);
+  if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
+  if (drag && !drag.moved && e.type === 'pointerup') {
+    const w = screenToWorld(e.offsetX, e.offsetY);
+    hover = cellAt(w.x, w.y);
+    onWorldClick(w.x, w.y);
+  }
+  drag = null;
+};
+canvas.addEventListener('pointerup', endPointer);
+canvas.addEventListener('pointercancel', endPointer);
+canvas.addEventListener('pointerleave', () => { if (!drag) hover = null; });
+canvas.addEventListener('wheel', e => {
+  e.preventDefault();
+  zoomAt(e.offsetX, e.offsetY, clamp(cam.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.6, 3));
+}, { passive: false });
+function zoomAt(sx, sy, z) {
+  const w = screenToWorld(sx, sy);
+  cam.zoom = z;
+  cam.x = w.x - sx / z; cam.y = w.y - sy / z;
+  clampCam();
+  updateZoomUI();
+}
+function setZoom(z) { zoomAt(viewW / 2, viewH / 2, z); SoundFX.click(); }
+function updateZoomUI() {
+  [['zoom-1', 1], ['zoom-1.5', 1.5], ['zoom-2', 2]].forEach(([id, v]) => {
+    const el = $(id); if (el) el.classList.toggle('px-btn-gold', Math.abs(cam.zoom - v) < 0.13);
+  });
+}
+function setSpeed(s) {
+  speed = s;
+  [0, 1, 2, 4].forEach(v => $('spd-' + v).classList.toggle('px-btn-gold', v === s));
+  SoundFX.click();
+}
+function toggleMute() { state.muted = !state.muted; $('btn-mute').textContent = state.muted ? '🔇' : '🔊'; saveGame(); }
+function focusCameraZone(z) {
+  const rc = state.placements.find(p => p.defId === 'guild_reception');
+  const midX = colToPxX(rc ? rc.col : 8, 2);
+  if (z === 'top') centerOn(midX, floorTop(GROUND) + TILE_H / 2);
+  else if (z === 'bottom') centerOn(midX, floorTop(deepestOpen()) + TILE_H / 2);
+  else centerOn(WORLD_W / 2, (floorTop(highestOpen()) + floorTop(deepestOpen() + 1)) / 2);
+}
+function focusFirstUnreachable() {
+  const p = placementByUid(layoutStats.unreachable[0]);
+  if (!p) return;
+  centerOn(cellX(p.col) + widthOf(p) * TILE_W / 2, floorTop(p.floor) + TILE_H / 2);
+  showToast('⚠️ 이 층부터 1F까지 층마다 계단(바로 위층과 연결)이나 승강기를 이어 주세요');
+}
+
+function onWorldClick(wx, wy) {
+  SoundFX.unlock();
+  const cell = cellAt(wx, wy);
+  if (mode && mode.type === 'place') {
+    if (!cell) return;
+    const w = itemWidth(mode.kind, mode.defId);
+    const ok = placeItem(mode.kind, mode.defId, cell.floor, ghostCol(w, cell.col, cell.floor));
+    if (ok && (mode.kind === 'facility' && FAC_MAP[mode.defId].category !== 'transit' || state.gold < itemOf(mode.kind, mode.defId).buildCost)) cancelInteractionMode();
+    return;
+  }
+  if (mode && mode.type === 'moveSelect') {
+    if (!cell) return;
+    // 계단과 시설이 겹친 칸은 시설 우선 (겹친 계단은 시설 정보 창의 🪜 버튼에서 옮길 수 있음)
+    const p = occ[cell.floor][cell.col] || occS[cell.floor][cell.col];
+    if (p) { mode = { type: 'move', uid: p.uid }; const it = itemOf(p.kind, p.defId); setBanner(`🔄 ${it.icon} ${it.name} — 새 위치를 클릭 (${it.moveCost}G)`); SoundFX.click(); }
+    return;
+  }
+  if (mode && mode.type === 'move') {
+    if (!cell) return;
+    const p = placementByUid(mode.uid);
+    if (p && moveItem(p.uid, cell.floor, ghostCol(widthOf(p), cell.col, cell.floor))) { mode = { type: 'moveSelect' }; setBanner('🔄 옮길 시설·장식을 클릭하세요 (완료: 취소)'); }
+    return;
+  }
+  // 캐릭터(용병·영웅·소속 용병) 클릭이 시설 클릭보다 우선
+  const ag = agentAt(wx, wy);
+  if (ag) { SoundFX.click(); openAgentInfo(ag); return; }
+  if (!cell) return;
+  const p = occ[cell.floor][cell.col] || occS[cell.floor][cell.col];
+  if (p) { SoundFX.click(); openPlacementInfo(p.uid); return; }
+  const o = state.open[cell.floor];
+  if (o && cell.col >= o.l && cell.col <= o.r) { SoundFX.click(); openBuildCatalog('facility', cell); return; }
+  const di = digInfo(cell.floor, cell.col);
+  if (di) { SoundFX.click(); openDigConfirm(di); }
+  else if (isAboveGround(cell.floor)) showToast('🏗️ 증축은 맨 위층 바로 위, 아래층이 받치는 칸에만 할 수 있어요');
+  else if (cell.floor !== GROUND || !o) showToast('⛏️ 열려 있는 칸과 맞닿은 곳부터 굴착할 수 있어요');
+}
+document.addEventListener('keydown', e => {
+  if (typeof inTitle !== 'undefined' && inTitle) return;
+  if (e.key === 'Escape') { if (!$('modal-overlay').classList.contains('hidden')) { if (!window.modalLocked) closeModal(); } else cancelInteractionMode(); }
+  if (e.target && e.target.tagName === 'INPUT') return;
+  if (e.key === ' ') { setSpeed(speed === 0 ? 1 : 0); e.preventDefault(); }
+  if (e.key === 'r' || e.key === 'R') flipStairs();
+});

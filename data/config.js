@@ -1,0 +1,114 @@
+GAME_DATA.config = {
+  "schemaVersion": 1,
+  "grid": {
+    "cols": 20,
+    "floors": 12,
+    "tileW": 48,
+    "tileH": 54,
+    "leftMargin": 64,
+    "rightMargin": 82,
+    "skyH": 76,
+    "bottomMargin": 48,
+    "groundFloor": 5,
+    "initialOpenFloors": [5, 6],
+    "initialColLeft": 6,
+    "initialColRight": 13
+  },
+  "guestFlow": {
+    "baseSec": 14,
+    "minSec": 2.4,
+    "charmPerStep": 450,
+    "tierBonus": 0.06,
+    "maxBase": 4,
+    "maxPerFacility": 2,
+    "maxCap": 40
+  },
+  "time": {
+    "realSecondsPerGameDay": 40,
+    "daysPerMonth": 30,
+    "monthsPerYear": 12,
+    "seasons": [
+      {
+        "id": "spring",
+        "name": "봄",
+        "icon": "🌸",
+        "months": [1, 2, 3],
+        "guestRateMult": 1.15,
+        "charmNote": "초보 모험가 방문 +15%"
+      },
+      {
+        "id": "summer",
+        "name": "여름",
+        "icon": "☀️",
+        "months": [4, 5, 6],
+        "guestRateMult": 1.05,
+        "charmNote": "음료·선술집 팁 +15%"
+      },
+      { "id": "autumn", "name": "가을", "icon": "🍁", "months": [7, 8, 9], "guestRateMult": 1.1, "charmNote": "훈련·장비 구매 활발" },
+      {
+        "id": "winter",
+        "name": "겨울",
+        "icon": "❄️",
+        "months": [10, 11, 12],
+        "guestRateMult": 1,
+        "charmNote": "여관·목욕탕 수익 +20%"
+      }
+    ]
+  },
+  "zones": [
+    {
+      "id": "mana",
+      "name": "마탑 구역",
+      "floors": [0, 1, 2],
+      "palette": { "wall": "#2c304f", "trim": "#4f578c", "rock": "#21223b", "rockHi": "#3d416e", "badge": "#99b8ff" },
+      "bonusTags": ["mana", "luxury"],
+      "desc": "4F~6F 하늘에 닿은 탑층. 맑은 마력이 모여 마법·고급 시설 특화 & 영웅 선호!"
+    },
+    {
+      "id": "living",
+      "name": "생활 구역",
+      "floors": [3, 4],
+      "palette": { "wall": "#463b47", "trim": "#6d5c6e", "rock": "#3b323d", "rockHi": "#564959", "badge": "#7ed68e" },
+      "bonusTags": ["lodging", "rest", "sanitation"],
+      "desc": "2F~3F 아늑한 목조 층. 여관·목욕탕·화장실의 만족도와 회복력 극대화!"
+    },
+    {
+      "id": "ground",
+      "name": "지상 상권",
+      "floors": [5],
+      "palette": { "wall": "#5c4033", "trim": "#8a5539", "rock": "#4b3b34", "rockHi": "#6b5344", "badge": "#f2bd41" },
+      "bonusTags": ["shop", "social"],
+      "desc": "미궁 1차 입구와 맞닿은 황금 상권. 상점·선술집 수익 및 유동인구 급증!"
+    },
+    {
+      "id": "training",
+      "name": "단련 구역",
+      "floors": [6, 7, 8],
+      "palette": { "wall": "#47312e", "trim": "#754c43", "rock": "#382524", "rockHi": "#593b37", "badge": "#ff9666" },
+      "bonusTags": ["training", "equipment"],
+      "desc": "B1~B3 단단한 철광맥 암반층. 훈련장 스탯 성장과 무기·방어구 상점 효율 상승!"
+    },
+    {
+      "id": "abyss",
+      "name": "심층 직결",
+      "floors": [9, 10, 11],
+      "palette": { "wall": "#281c36", "trim": "#59347a", "rock": "#191124", "rockHi": "#392352", "badge": "#d89eff" },
+      "bonusTags": ["luxury", "mana", "equipment"],
+      "desc": "B4~B6 흑요석 심연층. 제2의 심연 미궁 포털이 열려 정예 모험가들이 직출입합니다!"
+    }
+  ],
+  "excavation": {
+    "horizontalBaseCost": 140,
+    "horizontalFloorStep": 45,
+    "floorDigCosts": [2600, 1900, 1350, 900, 520, 0, 0, 420, 680, 1000, 1450, 2100]
+  },
+  "ranks": [
+    { "tier": "F", "minScore": 0, "prize": 250 },
+    { "tier": "E", "minScore": 550, "prize": 500 },
+    { "tier": "D", "minScore": 1350, "prize": 950 },
+    { "tier": "C", "minScore": 2600, "prize": 1650 },
+    { "tier": "B", "minScore": 4400, "prize": 2700 },
+    { "tier": "A", "minScore": 6800, "prize": 4200 },
+    { "tier": "S", "minScore": 9800, "prize": 7000 }
+  ]
+};

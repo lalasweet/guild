@@ -1,0 +1,439 @@
+// core.js — 상수·게임 상태·저장·해금·그리드·길찾기·콤보 판정
+
+
+/* =========================================================================
+   2. 인덱스 & 상수
+   ========================================================================= */
+const G = CONFIG_DATA.grid;
+const TILE_W = G.tileW, TILE_H = G.tileH, COLS = G.cols, FLOORS = G.floors;
+const WORLD_W = G.leftMargin + COLS * TILE_W + G.rightMargin;
+const WORLD_H = G.skyH + FLOORS * TILE_H + G.bottomMargin;
+const FAC_MAP = {}; FACILITIES_DATA.facilities.forEach(f => { FAC_MAP[f.id] = f; });
+const DEC_MAP = {}; DECORATIONS_DATA.decorations.forEach(d => { DEC_MAP[d.id] = d; });
+const COMBO_MAP = {}; COMBO_DATA.combos.forEach(c => { COMBO_MAP[c.id] = c; });
+const EXP_MAP = {}; EXPEDITIONS_DATA.forEach(e => { EXP_MAP[e.id] = e; });
+const GUEST_MAP = {}; GUEST_TYPES.forEach(g => { GUEST_MAP[g.id] = g; });
+const HERO_MAP = {}; HEROES_DATA.forEach(h => { HERO_MAP[h.id] = h; });
+const CLASS_MAP = {}; EXCL_CLASSES.forEach(c => { CLASS_MAP[c.id] = c; });
+const GM_MAP = {}; GM_TYPES.forEach(t => { GM_MAP[t.id] = t; });
+const RANK_ORDER = CONFIG_DATA.ranks.map(r => r.tier);
+const SAVE_KEY = 'dungeon_guild_story_save_v1';
+
+const zoneOfFloor = f => CONFIG_DATA.zones.find(z => z.floors.includes(f)) || CONFIG_DATA.zones[0];
+const cellX = c => G.leftMargin + c * TILE_W;
+const floorTop = f => G.skyH + f * TILE_H;
+const floorToPxY = f => floorTop(f) + 46;
+const colToPxX = (c, w = 1) => cellX(c) + w * TILE_W / 2;
+// 층 번호(f)는 위에서부터 0,1,2... — GROUND 층이 1F(입구), 그 위는 2F~, 그 아래는 B1~
+const GROUND = G.groundFloor || 0;
+const isAboveGround = f => f < GROUND;
+const floorLabel = f => (f <= GROUND ? `${GROUND - f + 1}F` : 'B' + (f - GROUND));
+const fmt = n => Math.floor(n).toLocaleString('ko-KR');
+const rand = (a, b) => a + Math.random() * (b - a);
+const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const $ = id => document.getElementById(id);
+const tierIdxOf = t => Math.max(0, RANK_ORDER.indexOf(t));
+
+let animTime = 0;
+
+/* =========================================================================
+   4. 게임 상태 & 저장
+   ========================================================================= */
+function newState() {
+  return {
+    v: 1,
+    guildName: '미궁 길드', gmIcon: '⚔️', gmType: null, gmName: '길드장',
+    inviteTickets: 0,
+    metGuests: {}, guestVisits: {}, bought: {}, seenUnlocks: null, peddlerDay: 0,
+    gold: 1200, fame: 15, time: 8 / 24,
+    layout: 2,
+    open: Array.from({ length: FLOORS }, (_, f) => ((G.initialOpenFloors || [GROUND]).includes(f) ? { l: G.initialColLeft, r: G.initialColRight } : null)),
+    placements: [{ uid: 1, kind: 'facility', defId: 'guild_reception', floor: GROUND, col: G.initialColLeft, level: 1, totalEarned: 0 }],
+    guestHappy: {}, guestSatSum: {}, guestLeft: {}, seenGuests: null,
+    nextUid: 2,
+    tierIdx: 0,
+    discovered: [],
+    cleared: {},
+    activeExp: null,
+    exclusives: [],
+    nextExclId: 1,
+    heroes: {},
+    rivals: RIVALS_DATA.map(r => ({ name: r.name, score: r.score, growth: r.growth })),
+    halfYearGold: 0, totalGold: 0, guestsServed: 0,
+    tutorial: 0,
+    muted: false,
+    lastDay: 0
+  };
+}
+let state = newState();
+
+function saveGame() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 환경 */ }
+}
+function loadGame() {
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (!raw) return false;
+    const s = JSON.parse(raw);
+    if (!s || s.v !== 1 || !Array.isArray(s.placements)) return false;
+    const base = newState();
+    state = Object.assign(base, s);
+    // 구버전 세이브(1F + 지하 11층) → 지상 6층 + 지하 6층: 층 번호를 GROUND 만큼 내리고, 범위를 벗어난 B7 이하는 건설비 환불
+    if (s.layout !== 2) {
+      const oldOpen = s.open || [];
+      state.open = Array.from({ length: FLOORS }, (_, f) => (f >= GROUND && oldOpen[f - GROUND] ? oldOpen[f - GROUND] : null));
+      let refund = 0;
+      state.placements = state.placements.filter(p => {
+        p.floor += GROUND;
+        if (p.floor < FLOORS) return true;
+        const it = p.kind === 'facility' ? FAC_MAP[p.defId] : DEC_MAP[p.defId];
+        refund += it ? it.buildCost : 0;
+        return false;
+      });
+      if (refund) state.gold += refund;
+      state.layout = 2;
+    }
+    ['guestHappy', 'guestSatSum', 'guestLeft'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+    state.placements = state.placements.filter(p => (p.kind === 'facility' ? FAC_MAP[p.defId] : DEC_MAP[p.defId]));
+    state.placements.forEach(p => { if (p.kind === 'facility') p.level = clamp(p.level | 0, 1, FAC_MAP[p.defId].levels.length); });
+    if (!state.open[GROUND]) state.open[GROUND] = { l: G.initialColLeft, r: G.initialColRight };
+    // 구버전 세이브 보정: 운 능력치 · 영웅 상태 필드
+    state.exclusives.forEach(e => {
+      e.away = false;
+      if (e.cls === 'rogue') e.cls = 'fighter';   // 도적 → 격투가 (패치 11)
+      if (!e.heroId && !e.cloth) e.cloth = pick(GAME_DATA.classes.clothColors || ['#c94a46']);
+      if (typeof e.luck !== 'number') e.luck = e.heroId && HERO_MAP[e.heroId] ? HERO_MAP[e.heroId].stats.luck : Math.round(rand(4, 8));
+    });
+    Object.values(state.heroes).forEach(hs => { hs.visiting = false; hs.offer = false; if (typeof hs.cooldown !== 'number') hs.cooldown = 0; });
+    if (state.gmType && !GM_MAP[state.gmType]) state.gmType = null;
+    // 구버전 세이브: 이미 지어 둔 시설은 해금된 것으로 처리 (상인 구매·손님 방문 해금이 새로 생김)
+    state.placements.forEach(p => {
+      const u = p.kind === 'facility' && FAC_MAP[p.defId].unlock;
+      if (u && u.type === 'merchant') state.bought[p.defId] = true;
+      if (u && u.type === 'guest') { state.metGuests[u.guestId] = true; state.guestVisits[u.guestId] = Math.max(guestVisitsOf(u.guestId), u.visits || 1); }
+    });
+    // 방문 수 해금 도입 전 세이브: 이미 만난 손님은 예전처럼 해금된 상태 유지
+    if (!state.guestVisits) state.guestVisits = {};
+    Object.keys(state.metGuests || {}).forEach(id => { if (state.guestVisits[id] == null) state.guestVisits[id] = 999; });
+    if (state.activeExp) state.activeExp.party.forEach(id => { const e = exclById(id); if (e) e.away = true; });
+    return true;
+  } catch (e) { return false; }
+}
+
+/* =========================================================================
+   5. 해금 / 레벨 / 점수
+   ========================================================================= */
+// 손님 유형별 누적 방문 수 (guest 해금은 unlock.visits 번 찾아와야 열림)
+const guestVisitsOf = id => (state.guestVisits && state.guestVisits[id]) || 0;
+// 손님 만족도: 만족도 happyAt(기본 70) 이상으로 떠난 손님 수 (유형별 · 전체)
+const SAT_CFG = Object.assign({ start: 50, useGain: 6, bonusRate: 0.4, missPenalty: 10, happyAt: 70, angryBelow: 40, faces: { happy: '😊', normal: '🙂', angry: '😠' } }, GAME_DATA.guests.satisfaction || {});
+const happyOf = id => (state.guestHappy && state.guestHappy[id]) || 0;
+const happyTotal = () => Object.values(state.guestHappy || {}).reduce((s, n) => s + n, 0);
+const leftOf = id => (state.guestLeft && state.guestLeft[id]) || 0;
+const leftTotal = () => Object.values(state.guestLeft || {}).reduce((s, n) => s + n, 0);
+// 평균 만족도 (해당 유형 또는 전체, 떠난 손님 기준) — 기록이 없으면 null
+function avgSat(id) {
+  const sum = id ? (state.guestSatSum || {})[id] || 0 : Object.values(state.guestSatSum || {}).reduce((s, n) => s + n, 0);
+  const n = id ? leftOf(id) : leftTotal();
+  return n ? sum / n : null;
+}
+// 해금 방식: default(처음부터) · rank(협회 등급) · expedition(토벌 클리어) · guest(특정 손님 N번 방문)
+//           · satisfaction(특정 손님/전체 손님을 N명 만족시킴) · merchant(떠돌이 상인에게 구매)
+function isUnlocked(item) {
+  const u = item.unlock || { type: 'default' };
+  if (u.type === 'rank') return state.tierIdx >= tierIdxOf(u.rank);
+  if (u.type === 'expedition') return !!state.cleared[u.expeditionId];
+  if (u.type === 'guest') return guestVisitsOf(u.guestId) >= (u.visits || 1);
+  if (u.type === 'satisfaction') return (u.guestId ? happyOf(u.guestId) : happyTotal()) >= (u.happy || 1);
+  if (u.type === 'merchant') return !!(state.bought && state.bought[item.id]);
+  return true;
+}
+function lockReason(item) {
+  const u = item.unlock || {};
+  if (u.type === 'rank') return `협회 ${u.rank}등급 달성 시 해금`;
+  if (u.type === 'expedition') return `토벌 「${EXP_MAP[u.expeditionId] ? EXP_MAP[u.expeditionId].name : u.expeditionId}」 클리어 시 해금`;
+  if (u.type === 'guest') {
+    const nm = GUEST_MAP[u.guestId] ? GUEST_MAP[u.guestId].name : u.guestId, need = u.visits || 1;
+    return need > 1 ? `손님 「${nm}」 ${need}번 방문 시 해금 (${Math.min(need, guestVisitsOf(u.guestId))}/${need})` : `손님 「${nm}」이(가) 처음 찾아오면 해금`;
+  }
+  if (u.type === 'satisfaction') {
+    const need = u.happy || 1;
+    if (!u.guestId) return `😊 손님 ${need}명 만족시키기 (${Math.min(need, happyTotal())}/${need})`;
+    const g = GUEST_MAP[u.guestId], nm = g ? g.name : u.guestId;
+    return `😊 「${nm}」 ${need}명 만족시키기 (${Math.min(need, happyOf(u.guestId))}/${need})${g && !isUnlocked(g) ? ' — 아직 오지 않는 손님' : ''}`;
+  }
+  if (u.type === 'merchant') return `떠돌이 상인에게 ${fmt(u.price || 0)}G에 구매`;
+  return '';
+}
+const levelOf = p => { const lv = FAC_MAP[p.defId].levels; return lv[clamp(p.level, 1, lv.length) - 1]; };
+const widthOf = p => (p.kind === 'decoration' ? 1 : FAC_MAP[p.defId].width);
+const isTransit = p => p.kind === 'facility' && FAC_MAP[p.defId].category === 'transit';
+const placementByUid = uid => state.placements.find(p => p.uid === uid);
+const exclById = id => state.exclusives.find(e => e.id === id);
+// 전투력 = 공격력×3 + 방어력×2 + 체력×0.5 + 운×2
+const powerOf = e => Math.round(e.atk * 3 + e.def * 2 + e.hp * 0.5 + (e.luck || 0) * 2);
+// 길드장 유형 보너스 (선택 전이면 보너스 없음)
+const GM_NEUTRAL = { incomeMult: 1, hireCostMult: 1, partyPowerMult: 1, mercSpawnMult: 1, expRewardMult: 1, heroHireBonus: 0 };
+const gmBonus = () => (state.gmType && GM_MAP[state.gmType] ? Object.assign({}, GM_NEUTRAL, GM_MAP[state.gmType].bonus) : GM_NEUTRAL);
+const hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
+const clearedCount = () => Object.keys(state.cleared).length;
+function guildScore() {
+  return Math.floor(state.fame * 2 + layoutStats.totalCharm + layoutStats.active.length * 40 + clearedCount() * 120);
+}
+function rankingList() {
+  const list = state.rivals.map(r => ({ name: r.name, score: Math.floor(r.score), me: false }));
+  list.push({ name: state.guildName, score: guildScore(), me: true });
+  list.sort((a, b) => b.score - a.score);
+  return list;
+}
+const myPosition = () => rankingList().findIndex(r => r.me) + 1;
+const exclCapacity = () => 2 + state.tierIdx;
+const regularExclCount = () => state.exclusives.filter(e => !e.heroId).length;
+
+/* =========================================================================
+   6. 그리드 점유 / 내비게이션(계단·승강기·전송진) / 연결성
+   ========================================================================= */
+// 계단은 시설과 겹쳐 지을 수 있음 → 별도 층(occS)에 기록. 계단은 놓인 층과 '바로 위층'을 잇는다.
+const isStairsDef = id => !!(FAC_MAP[id] && FAC_MAP[id].transit && FAC_MAP[id].transit.kind === 'stairs');
+const isStairs = p => p.kind === 'facility' && isStairsDef(p.defId);
+let occ = [], occS = [];
+function buildOccupancy() {
+  occ = Array.from({ length: FLOORS }, () => new Array(COLS).fill(null));
+  occS = Array.from({ length: FLOORS }, () => new Array(COLS).fill(null));
+  state.placements.forEach(p => {
+    const grid = isStairs(p) ? occS : occ;
+    for (let i = 0; i < widthOf(p); i++) if (grid[p.floor]) grid[p.floor][p.col + i] = p;
+  });
+}
+// 계단을 이 칸에 놓을 수 없는 이유 (가능하면 '')
+function stairsBlockReason(floor, col, ignoreUid) {
+  if (floor === 0) return '맨 위층에는 계단을 지을 수 없어요 (계단은 바로 위층과 연결)';
+  const up = state.open[floor - 1];
+  if (!up || col < up.l || col > up.r) return '바로 위층의 같은 칸이 열려 있어야 해요';
+  const q = occ[floor][col];
+  if (q && isTransit(q)) return '승강기·전송진과는 겹칠 수 없어요';
+  const s = occS[floor][col];
+  if (s && s.uid !== ignoreUid) return '이미 계단이 있어요';
+  return '';
+}
+function canPlace(w, floor, col, ignoreUid, defId) {
+  const o = state.open[floor];
+  if (!o || col < o.l || col + w - 1 > o.r) return false;
+  if (defId && isStairsDef(defId)) return !stairsBlockReason(floor, col, ignoreUid);
+  for (let i = 0; i < w; i++) {
+    const q = occ[floor][col + i];
+    if (q && q.uid !== ignoreUid) return false;
+    // 승강기·전송진 위에는 계단이 있으면 안 됨
+    if (defId && FAC_MAP[defId] && FAC_MAP[defId].category === 'transit' && occS[floor][col + i] && occS[floor][col + i].uid !== ignoreUid) return false;
+  }
+  return true;
+}
+
+let nav = { nodes: [], adj: [], reachFloors: new Set([GROUND]) };
+function buildNav() {
+  const nodes = [], stairLinks = [];
+  state.placements.filter(isTransit).forEach(p => {
+    const t = FAC_MAP[p.defId].transit, x = colToPxX(p.col, 1);
+    // 계단: 아래 입구는 계단 발치, 위 출구는 위층 바닥 구멍 (그림처럼 왼쪽 아래 → 오른쪽 위, 반전이면 반대)
+    const stairs = t.kind === 'stairs' && p.floor > 0, cx0 = cellX(p.col);
+    const bottomX = stairs ? cx0 + (p.flip ? TILE_W - 6 : 6) : x, topX = cx0 + (p.flip ? 11 : TILE_W - 11);
+    nodes.push({ p, floor: p.floor, col: p.col, x: bottomX, kind: t.kind, speed: t.speedMult });
+    // 계단: 바로 위층에 출구 노드를 만들어 한 개만 지어도 위층과 연결
+    if (stairs) {
+      nodes.push({ p, floor: p.floor - 1, col: p.col, x: topX, kind: 'stairs', speed: t.speedMult, top: true });
+      stairLinks.push([nodes.length - 2, nodes.length - 1]);
+    }
+  });
+  const adj = nodes.map(() => []);
+  const link = (i, j, cost, t) => { adj[i].push({ to: j, cost, t }); adj[j].push({ to: i, cost, t }); };
+  for (let i = 0; i < nodes.length; i++) {
+    for (let j = i + 1; j < nodes.length; j++) {
+      const a = nodes[i], b = nodes[j];
+      if (a.floor === b.floor) link(i, j, Math.abs(a.x - b.x), 'walk');
+      else if (a.kind === 'teleporter' && b.kind === 'teleporter') link(i, j, 24, 'tele');
+      else if (a.kind === 'elevator' && b.kind === 'elevator' && a.col === b.col && Math.abs(a.floor - b.floor) === 1) link(i, j, TILE_H * 1.3 / a.speed, 'vert');
+    }
+  }
+  stairLinks.forEach(([i, j]) => link(i, j, TILE_H * 1.3 / nodes[i].speed, 'vert'));
+  // 층 단위 도달 가능성 (1F 입구 기준 BFS)
+  const reach = new Set([GROUND]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    nodes.forEach((n, i) => {
+      if (!reach.has(n.floor)) return;
+      adj[i].forEach(e => { const m = nodes[e.to]; if (e.t !== 'walk' && !reach.has(m.floor)) { reach.add(m.floor); changed = true; } });
+    });
+  }
+  nav = { nodes, adj, reachFloors: reach };
+}
+function findPath(fromFloor, fromX, toFloor, toX) {
+  if (fromFloor === toFloor) return [{ t: 'walk', floor: toFloor, x: toX }];
+  const { nodes, adj } = nav;
+  const N = nodes.length;
+  if (!N) return null;
+  const dist = new Array(N).fill(Infinity), prev = new Array(N).fill(-1), prevT = new Array(N).fill(null), done = new Array(N).fill(false);
+  nodes.forEach((n, i) => { if (n.floor === fromFloor) dist[i] = Math.abs(n.x - fromX); });
+  for (;;) {
+    let u = -1;
+    for (let i = 0; i < N; i++) if (!done[i] && dist[i] < Infinity && (u < 0 || dist[i] < dist[u])) u = i;
+    if (u < 0) break;
+    done[u] = true;
+    adj[u].forEach(e => { const nd = dist[u] + e.cost; if (nd < dist[e.to]) { dist[e.to] = nd; prev[e.to] = u; prevT[e.to] = e.t; } });
+  }
+  let best = -1, bestCost = Infinity;
+  nodes.forEach((n, i) => { if (n.floor === toFloor && dist[i] + Math.abs(n.x - toX) < bestCost) { best = i; bestCost = dist[i] + Math.abs(n.x - toX); } });
+  if (best < 0) return null;
+  const seq = [];
+  for (let v = best; v >= 0; v = prev[v]) seq.unshift(v);
+  const steps = [{ t: 'walk', floor: fromFloor, x: nodes[seq[0]].x }];
+  for (let k = 1; k < seq.length; k++) {
+    const u = nodes[seq[k - 1]], v = nodes[seq[k]], t = prevT[seq[k]];
+    if (t === 'walk') steps.push({ t: 'walk', floor: v.floor, x: v.x });
+    else if (t === 'tele') steps.push({ t: 'tele', floor: v.floor, x: v.x });
+    else steps.push({ t: 'vert', floor: v.floor, x: v.x, speed: u.speed, kind: u.kind });
+  }
+  steps.push({ t: 'walk', floor: toFloor, x: toX });
+  return steps;
+}
+
+/* =========================================================================
+   7. 레이아웃 분석: 구역 보너스 · 장식 오라 · 콤보 · 매력도
+   ========================================================================= */
+let layoutStats = { perPlacement: new Map(), active: [], totalCharm: 0, unreachable: [] };
+const tagsOf = p => (p.kind === 'facility' ? FAC_MAP[p.defId].tags : DEC_MAP[p.defId].tags);
+function matchReq(p, req) {
+  if (req.kind === 'id') return p.defId === req.value;
+  if (req.kind === 'tag') return tagsOf(p).includes(req.value);
+  return false;
+}
+function assignReqs(ps, reqs) {
+  // ps 중에서 reqs를 각각 서로 다른 배치에 매칭 (백트래킹)
+  const used = new Array(ps.length).fill(false), chosen = [];
+  const rec = i => {
+    if (i === reqs.length) return true;
+    for (let j = 0; j < ps.length; j++) {
+      if (!used[j] && matchReq(ps[j], reqs[i])) {
+        used[j] = true; chosen.push(ps[j]);
+        if (rec(i + 1)) return true;
+        used[j] = false; chosen.pop();
+      }
+    }
+    return false;
+  };
+  return rec(0) ? chosen.slice() : null;
+}
+function evaluateCombos() {
+  const res = [];
+  const byFloor = Array.from({ length: FLOORS }, () => []);
+  state.placements.forEach(p => { if (!isTransit(p)) byFloor[p.floor].push(p); });
+  byFloor.forEach(arr => arr.sort((a, b) => a.col - b.col));
+  COMBO_DATA.combos.forEach(cb => {
+    const r = cb.rule, n = r.requires.length;
+    const zoneOk = f => !r.requiredZone || zoneOfFloor(f).id === r.requiredZone;
+    if (r.type === 'adjacent_horizontal' || r.type === 'adjacent_chain') {
+      for (let f = 0; f < FLOORS; f++) {
+        if (!zoneOk(f)) continue;
+        const arr = byFloor[f];
+        for (let i = 0; i + n <= arr.length; i++) {
+          const win = arr.slice(i, i + n);
+          let contiguous = true;
+          for (let k = 0; k + 1 < win.length; k++) if (win[k].col + widthOf(win[k]) !== win[k + 1].col) contiguous = false;
+          if (contiguous && assignReqs(win, r.requires)) res.push({ combo: cb, members: win.map(p => p.uid), floor: f });
+        }
+      }
+    } else if (r.type === 'same_floor') {
+      for (let f = 0; f < FLOORS; f++) {
+        if (!zoneOk(f)) continue;
+        const got = assignReqs(byFloor[f], r.requires);
+        if (got) res.push({ combo: cb, members: got.map(p => p.uid), floor: f });
+      }
+    } else if (r.type === 'vertical_stack') {
+      for (let f = 0; f + 1 < FLOORS; f++) {
+        byFloor[f].forEach(a => byFloor[f + 1].forEach(b => {
+          const overlap = a.col < b.col + widthOf(b) && b.col < a.col + widthOf(a);
+          if (overlap && assignReqs([a, b], r.requires)) res.push({ combo: cb, members: [a.uid, b.uid], floor: f });
+        }));
+      }
+    }
+  });
+  return res;
+}
+
+function recomputeLayout(opts = {}) {
+  buildOccupancy();
+  buildNav();
+  const per = new Map();
+  state.placements.forEach(p => {
+    const zone = zoneOfFloor(p.floor);
+    const st = { incomeMult: 1, charmAdd: 0, satisfactionAdd: 0, statGainMult: 1, zoneMatch: false, combos: [], reachable: nav.reachFloors.has(p.floor), auras: 0, charm: 0 };
+    if (p.kind === 'facility') {
+      const def = FAC_MAP[p.defId];
+      if (def.zoneBonus && def.preferredZones.includes(zone.id)) {
+        const zb = def.zoneBonus;
+        st.zoneMatch = true;
+        st.incomeMult *= zb.incomeMult; st.charmAdd += zb.charmAdd; st.satisfactionAdd += zb.satisfactionAdd; st.statGainMult *= zb.statGainMult;
+      }
+      // 구역 태그 보너스 (지상 상권 상점/사교 등)
+      if (def.tags.some(t => zone.bonusTags.includes(t))) { st.incomeMult *= 1.05; st.satisfactionAdd += 2; }
+    }
+    per.set(p.uid, st);
+  });
+  // 장식 오라: 좌우 인접 시설에 보너스
+  state.placements.filter(p => p.kind === 'decoration').forEach(d => {
+    const au = DEC_MAP[d.defId].aura;
+    [d.col - 1, d.col + 1].forEach(c => {
+      if (c < 0 || c >= COLS) return;
+      const q = occ[d.floor][c];
+      if (q && q.kind === 'facility' && !isTransit(q)) {
+        const s = per.get(q.uid);
+        s.charmAdd += au.charmAdd || 0; s.satisfactionAdd += au.satisfactionAdd || 0;
+        if (au.incomeMult) s.incomeMult *= au.incomeMult;
+        s.auras++;
+      }
+    });
+  });
+  // 콤보: 가장 강한 수익 배율 + 추가 콤보당 +5%, 매력/만족 합산
+  const active = evaluateCombos();
+  active.forEach(a => a.members.forEach(uid => { const s = per.get(uid); if (s && !s.combos.includes(a.combo.id)) s.combos.push(a.combo.id); }));
+  per.forEach(s => {
+    if (!s.combos.length) return;
+    const bs = s.combos.map(id => COMBO_MAP[id].bonuses);
+    s.incomeMult *= Math.max(...bs.map(b => b.incomeMult)) + 0.05 * (bs.length - 1);
+    s.charmAdd += bs.reduce((a, b) => a + b.charmAdd, 0);
+    s.satisfactionAdd += bs.reduce((a, b) => a + b.satisfactionAdd, 0);
+    s.statGainMult *= Math.max(...bs.map(b => b.statGainMult));
+  });
+  let charm = 0;
+  const unreachable = [];
+  state.placements.forEach(p => {
+    const s = per.get(p.uid);
+    const base = p.kind === 'facility' ? levelOf(p).charm : DEC_MAP[p.defId].charm;
+    s.charm = base + s.charmAdd;
+    if (!s.reachable) { s.charm = Math.round(s.charm * 0.3); if (p.kind === 'facility') unreachable.push(p.uid); }
+    charm += s.charm;
+  });
+  layoutStats = { perPlacement: per, active, totalCharm: Math.round(charm), unreachable };
+  // 신규 콤보 발견
+  if (!opts.silent) {
+    const seen = new Set();
+    active.forEach(a => {
+      if (state.discovered.includes(a.combo.id) || seen.has(a.combo.id)) return;
+      seen.add(a.combo.id);
+      state.discovered.push(a.combo.id);
+      const rw = a.combo.discoveryReward || { gold: 0, fame: 0 };
+      state.gold += rw.gold; state.fame += rw.fame;
+      showEventBanner('🔗 NEW COMBO!', a.combo.name, `${a.combo.description} (+${rw.gold}G, ★+${rw.fame})`);
+      pushNews(`🔗 신규 콤보 「${a.combo.name}」 발견! 협회에서 장려금 ${rw.gold}G를 지급했습니다.`);
+      SoundFX.fanfare();
+      const m = placementByUid(a.members[0]);
+      if (m) spawnParticles(colToPxX(m.col, widthOf(m)), floorTop(m.floor) + 20, 24, [PAL.goldHi, PAL.magicHi, PAL.cream]);
+    });
+  } else {
+    active.forEach(a => { if (!state.discovered.includes(a.combo.id)) state.discovered.push(a.combo.id); });
+  }
+  staticDirty = true;
+  replanAgents();
+  if (state.tutorial === 2 && nav.reachFloors.has(GROUND + 1)) tutorialEvent('connect');
+}
