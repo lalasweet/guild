@@ -54,6 +54,7 @@ function newState() {
     placements: [{ uid: 1, kind: 'facility', defId: 'guild_reception', floor: GROUND, col: G.initialColLeft, level: 1, totalEarned: 0 }],
     guestHappy: {}, guestSatSum: {}, guestLeft: {}, seenGuests: null,
     run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null,
+    mercHappy: {}, mercLeft: {}, seenClasses: null,
     nextUid: 2,
     tierIdx: 0,
     discovered: [],
@@ -97,7 +98,9 @@ function loadGame() {
       if (refund) state.gold += refund;
       state.layout = 2;
     }
-    ['guestHappy', 'guestSatSum', 'guestLeft'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+    ['guestHappy', 'guestSatSum', 'guestLeft', 'mercHappy', 'mercLeft'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+    // 용병 직업 해금 도입 전 세이브: 이미 모든 직업을 만난 것으로 처리
+    if (!s.mercHappy) EXCL_CLASSES.forEach(c => { state.mercHappy[c.id] = 999; });
     state.placements = state.placements.filter(p => (p.kind === 'facility' ? FAC_MAP[p.defId] : DEC_MAP[p.defId]));
     state.placements.forEach(p => { if (p.kind === 'facility') p.level = clamp(p.level | 0, 1, FAC_MAP[p.defId].levels.length); });
     if (!state.open[GROUND]) state.open[GROUND] = { l: G.initialColLeft, r: G.initialColRight };
@@ -133,6 +136,8 @@ const guestVisitsOf = id => (state.guestVisits && state.guestVisits[id]) || 0;
 const SAT_CFG = Object.assign({ start: 50, useGain: 6, bonusRate: 0.4, missPenalty: 10, happyAt: 70, angryBelow: 40, faces: { happy: '😊', normal: '🙂', angry: '😠' } }, GAME_DATA.guests.satisfaction || {});
 const happyOf = id => (state.guestHappy && state.guestHappy[id]) || 0;
 const happyTotal = () => Object.values(state.guestHappy || {}).reduce((s, n) => s + n, 0);
+// 용병 직업별: 만족한 채 떠났거나 고용된 용병 수 (직업 해금용)
+const mercHappyOf = cls => (state.mercHappy && state.mercHappy[cls]) || 0;
 const leftOf = id => (state.guestLeft && state.guestLeft[id]) || 0;
 const leftTotal = () => Object.values(state.guestLeft || {}).reduce((s, n) => s + n, 0);
 // 평균 만족도 (해당 유형 또는 전체, 떠난 손님 기준) — 기록이 없으면 null
@@ -154,6 +159,7 @@ function isUnlocked(item) {
   if (u.type === 'expedition') return !!state.cleared[u.expeditionId];
   if (u.type === 'guest') return guestVisitsOf(u.guestId) >= (u.visits || 1);
   if (u.type === 'satisfaction') return (u.guestId ? happyOf(u.guestId) : happyTotal()) >= (u.happy || 1);
+  if (u.type === 'mercSat') return mercHappyOf(u.cls) >= (u.happy || 1);
   if (u.type === 'merchant') return !!(state.bought && state.bought[item.id]);
   return true;
 }
@@ -171,6 +177,10 @@ function lockReason(item) {
     if (!u.guestId) return `😊 손님 ${need}명 만족시키기 (${Math.min(need, happyTotal())}/${need})`;
     const g = GUEST_MAP[u.guestId], nm = g ? g.name : u.guestId;
     return `😊 「${nm}」 ${need}명 만족시키기 (${Math.min(need, happyOf(u.guestId))}/${need})${g && !isUnlocked(g) ? ' — 아직 오지 않는 손님' : ''}`;
+  }
+  if (u.type === 'mercSat') {
+    const c = CLASS_MAP[u.cls], need = u.happy || 1;
+    return `${c ? c.icon + ' ' + c.name : u.cls} 용병 ${need}명 만족시키기 (${Math.min(need, mercHappyOf(u.cls))}/${need})`;
   }
   if (u.type === 'merchant') return `떠돌이 상인에게 ${fmt(u.price || 0)}G에 구매`;
   return '';
@@ -446,6 +456,6 @@ function recomputeLayout(opts = {}) {
   }
   staticDirty = true;
   replanAgents();
-  if (state.tutorial === 2 && nav.reachFloors.has(GROUND - 1)) tutorialEvent('connect');
-  if (state.tutorial === 3 && hasUpperLodging()) tutorialEvent('inn');
+  // 튜토리얼: 층 연결 · 2F 숙소 같은 단계는 배치가 바뀔 때 확인
+  if (state.tutorial >= 0 && typeof tutorialSync === 'function' && tutorialSync()) { renderTutorial(); SoundFX.fanfare(); }
 }

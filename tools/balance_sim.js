@@ -95,8 +95,20 @@ const BalanceSim = (() => {
     if (state.tierIdx >= tierIdxOf(FEST.rank) && !festivalActive() && !festivalReadyIn() && state.gold > festivalCost() * 2) { startFestival(); return true; }
     return false;
   }
+  // 영웅: 고용 제안이 뜨면 돈이 있을 때 제안 · 첫 방문/합류 시간 기록
+  const heroLog = {};
+  function heroes() {
+    HEROES_DATA.forEach(h => {
+      const hs = state.heroes[h.id]; if (!hs) return;
+      const L = heroLog[h.id] = heroLog[h.id] || {};
+      if (hs.met && L.visit == null) L.visit = Math.round(realMinutes());
+      if (hs.joined && L.join == null) L.join = Math.round(realMinutes());
+      if (hs.offer && !hs.joined && state.gold > heroHireCost(h) * 1.2) tryHireHero(h.id);
+    });
+  }
   function think() {
     checkPromotion();   // 실제 게임은 HUD 갱신 때 승급을 확인
+    heroes();
     connectFloors();
     buyPeddler();
     mercsAndExpeditions();
@@ -114,12 +126,17 @@ const BalanceSim = (() => {
     state = newState(); state.gmType = opts.gmType || GAME_DATA.guildmasters.types[0].id; state.tutorial = -1; state.muted = true; state.run = opts.run || 1;
     agents.length = 0;
     boot(false); hideTitle(); setSpeed(1);
-    const rows = [], DT = 0.1, rankAt = {};
+    Object.keys(heroLog).forEach(k => delete heroLog[k]);
+    const rows = [], DT = 0.1, rankAt = {}, classAt = {};
     let next = 0, thinkT = 0, steps = 0;
     const list = unlockables();
     while (realMinutes() < maxMin) {
       update(DT); steps++;
-      if ((thinkT -= DT) <= 0) { thinkT = 1.5; think(); const r = RANK_ORDER[state.tierIdx]; if (rankAt[r] == null) rankAt[r] = Math.round(realMinutes()); }
+      if ((thinkT -= DT) <= 0) {
+        thinkT = 1.5; think();
+        const r = RANK_ORDER[state.tierIdx]; if (rankAt[r] == null) rankAt[r] = Math.round(realMinutes());
+        EXCL_CLASSES.forEach(c => { if (classAt[c.id] == null && isUnlocked(c)) classAt[c.id] = Math.round(realMinutes()); });
+      }
       if (opts.stopAtClear && state.runCleared) break;
       if (next < checkpoints.length && realMinutes() >= checkpoints[next]) {
         rows.push({
@@ -135,7 +152,7 @@ const BalanceSim = (() => {
     }
     setSpeed(0);
     if (metaBackup) { Object.keys(meta).forEach(k => delete meta[k]); Object.assign(meta, metaBackup); }
-    return { rows, rankAt, staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
+    return { rows, rankAt, heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
   }
   return { run };
 })();

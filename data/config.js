@@ -109,7 +109,7 @@ GAME_DATA.config = {
     { "tier": "D", "minScore": 15000, "prize": 950 },
     { "tier": "C", "minScore": 50000, "prize": 1650 },
     { "tier": "B", "minScore": 95000, "prize": 2700 },
-    { "tier": "A", "minScore": 150000, "prize": 4200 },
-    { "tier": "S", "minScore": 200000, "prize": 7000 }
+    { "tier": "A", "minScore": 140000, "prize": 4200 },
+    { "tier": "S", "minScore": 185000, "prize": 7000 }
   ]
 };

@@ -194,34 +194,97 @@ function exclRow(e, actions, where) {
 }
 let mercModalSig = '';
 const mercSig = () => visitingMercs().map(a => a.id).join(',') + '|' + state.exclusives.length;
+/* 🛡️ 용병단 창 — 탭: 소속 용병 · 방문 용병 · 직업 도감 / 목록에서 고르면 아래에 초상화 + 스탯창 */
+let mercTab = 'roster', mercSel = null;   // mercSel: 'e:소속ID' 또는 'a:에이전트ID'
+// 소속 용병의 겉모습 (게임 화면과 같은 도트)
+function exclLook(e) {
+  const a = agents.find(x => x.role === 'excl' && x.exclId === e.id);
+  if (a) return Object.assign({}, agentLook(a), { ui: true, badge: false });
+  let look;
+  if (e.heroId) { const h = HERO_MAP[e.heroId]; look = { hat: h.hat, color: h.color, hi: h.hi, hair: h.hair, weapon: h.weapon, cape: h.cape, style: h.style ?? 1 }; }
+  else { const c = CLASS_MAP[e.cls]; look = { hat: c.hat, cloth: e.cloth || null, color: c.color, hi: c.hi, hair: e.hair || PAL.walnut, weapon: c.weapon, style: e.style || 0 }; }
+  return Object.assign(lookOpts(Object.assign({ role: 'excl', heroId: e.heroId || null, crown: !!e.heroId }, look)), { ui: true });
+}
+const mercStatusText = e => (e.away ? '⚔️ 원정 중' : e.injured > 0 ? `🩹 요양 ${e.injured}일` : '🏠 길드');
+// 직업 성향 막대 (공격·방어·체력·운 배율)
+const biasBars = b => [['⚔️공격', b.atk, '#d9534f'], ['🛡️방어', b.def, '#3f7fd0'], ['❤️체력', b.hp, '#52b867'], ['🍀운', b.luck || 1, '#e0a83a']]
+  .map(([n, v, c]) => `<div class="text-[10px] flex justify-between"><span>${n}</span><span>×${v}</span></div>${bar(v, 1.5, c)}`).join('');
+function mercListRow(key, icon, name, sub, right, selected) {
+  return `<button class="px-card w-full text-left px-2 py-1 flex items-center gap-2 ${selected ? 'ring-2 ring-[#f2bd41]' : ''}" onclick="DG.mercSelect('${key}')">
+    <span class="text-base">${icon}</span><span class="flex-1 min-w-0"><b class="truncate">${name}</b> <span class="text-[10px]">${sub}</span></span><span class="text-[10px] shrink-0">${right}</span></button>`;
+}
 function renderExclusive() {
-  const full = regularExclCount() >= exclCapacity();
-  const roster = state.exclusives.map(e => exclRow(e, e.heroId || e.away ? '' : `<button class="px-btn px-btn-red px-1.5 py-0.5 text-[10px]" onclick="DG.dismiss(${e.id})">해고</button>`)).join('') || '<div class="text-[11px] text-[#5c3626]">아직 소속 용병이 없어요.</div>';
-  const vis = visitingMercs();
-  const cands = vis.map(a => exclRow(a.merc,
-    `<div class="flex flex-col gap-1"><button class="px-btn px-btn-green px-1.5 py-1 text-[10px]" ${full || state.gold < a.merc.cost ? 'disabled' : ''} onclick="DG.hireMerc(${a.id})">고용<br>${fmt(a.merc.cost)}G</button>
-     <button class="px-btn px-1 py-0.5 text-[9px]" onclick="DG.focusAgent(${a.id})">📍위치</button></div>`,
-    `<span class="text-[#3566b8]">${a.leaving ? '🚪 떠나는 중' : `🍺 ${floorLabel(a.floor)} 체류 중`}</span>`)).join('')
-    || `<div class="px-card p-2 text-[10px] text-[#5c3626]">지금 길드에 머무는 용병이 없어요. 용병은 수시로 찾아오며, 머리 위에 <b class="text-[#3566b8]">🗡️파란 배지</b>가 있어요.</div>`;
+  const full = regularExclCount() >= exclCapacity(), vis = visitingMercs();
   const heroOffer = agents.filter(a => a.role === 'hero' && state.heroes[a.heroId] && state.heroes[a.heroId].offer).map(a => {
     const h = HERO_MAP[a.heroId];
     return `<div class="px-card p-2 ring-2 ring-[#f2bd41] flex items-center gap-2"><div class="text-lg">${h.icon}</div><div class="flex-1 text-[11px]"><b>${h.name}</b> — 고용 제안 가능!<div class="text-[10px]">성공률 ${Math.round(heroHireChance(h) * 100)}% • ${fmt(heroHireCost(h))}G</div></div>
       <button class="px-btn px-btn-gold px-1.5 py-1 text-[10px]" ${state.gold < heroHireCost(h) ? 'disabled' : ''} onclick="DG.hireHero('${h.id}')">🤝 제안</button></div>`;
   }).join('');
+  const clsUn = EXCL_CLASSES.filter(isUnlocked).length;
+  const tabs = [['roster', `🛡️ 소속 ${regularExclCount()}/${exclCapacity()}`], ['visit', `🍺 방문 ${vis.length}`], ['classes', `📖 직업 ${clsUn}/${EXCL_CLASSES.length}`]];
+  let body = '', detail = '', portrait = null;
+  if (mercTab === 'roster') {
+    const list = state.exclusives.slice().sort((x, y) => powerOf(y) - powerOf(x));
+    if (!list.some(e => 'e:' + e.id === mercSel)) mercSel = list.length ? 'e:' + list[0].id : null;
+    body = list.map(e => { const c = e.heroId ? { icon: HERO_MAP[e.heroId].icon, name: '영웅' } : CLASS_MAP[e.cls]; return mercListRow('e:' + e.id, c.icon, e.name, c.name, `💪${powerOf(e)} · ${mercStatusText(e)}`, mercSel === 'e:' + e.id); }).join('')
+      || '<div class="px-card p-2 text-[11px] text-[#5c3626]">아직 소속 용병이 없어요. [🍺 방문] 탭에서 길드에 들른 용병을 고용하세요.</div>';
+    const e = mercSel && exclById(+mercSel.slice(2));
+    if (e) {
+      const c = e.heroId ? { icon: HERO_MAP[e.heroId].icon, name: '영웅 용병', desc: HERO_MAP[e.heroId].desc } : CLASS_MAP[e.cls];
+      const a = agents.find(x => x.role === 'excl' && x.exclId === e.id);
+      portrait = exclLook(e);
+      detail = `<div class="px-card p-2 flex gap-2 items-start">${portraitCanvas()}<div class="flex-1 min-w-0 space-y-0.5">
+          <div class="flex justify-between gap-1"><b>${e.name}</b><span class="text-[10px]">${mercStatusText(e)}</span></div>
+          <div class="text-[10px] text-[#5c3626]">${c.icon} ${c.name} • 전투력 <b>${powerOf(e)}</b></div>
+          <div class="text-[10px] leading-snug">${c.desc || ''}</div></div></div>
+        ${statBlock(e, 0, true)}
+        <div class="flex gap-1.5">${a ? `<button class="px-btn flex-1 py-1 text-[11px]" onclick="DG.focusAgent(${a.id})">📍 위치 보기</button>` : ''}
+          ${e.heroId || e.away ? '' : `<button class="px-btn px-btn-red flex-1 py-1 text-[11px]" onclick="DG.dismiss(${e.id})">해고</button>`}</div>`;
+    }
+  } else if (mercTab === 'visit') {
+    if (!vis.some(a => 'a:' + a.id === mercSel)) mercSel = vis.length ? 'a:' + vis[0].id : null;
+    body = vis.map(a => mercListRow('a:' + a.id, CLASS_MAP[a.merc.cls].icon, a.merc.name, CLASS_MAP[a.merc.cls].name, `💪${powerOf(a.merc)} · ${fmt(a.merc.cost)}G`, mercSel === 'a:' + a.id)).join('')
+      || `<div class="px-card p-2 text-[10px] text-[#5c3626]">지금 길드에 머무는 용병이 없어요. 용병은 수시로 찾아오며, 머리 위에 <b>🗡️파란 배지</b>가 있어요.</div>`;
+    const a = mercSel && vis.find(x => 'a:' + x.id === mercSel);
+    if (a) {
+      const m = a.merc, c = CLASS_MAP[m.cls];
+      portrait = Object.assign({}, agentLook(a), { ui: true, badge: false });
+      detail = `<div class="px-card p-2 flex gap-2 items-start">${portraitCanvas()}<div class="flex-1 min-w-0 space-y-0.5">
+          <div class="flex justify-between gap-1"><b>${m.name}</b><span class="text-[10px]">${a.leaving ? '🚪 떠나는 중' : `🍺 ${floorLabel(a.floor)}`}</span></div>
+          <div class="text-[10px] text-[#5c3626]">${c.icon} ${c.name} • 고용비 ${fmt(m.cost)}G</div>
+          ${satHtml(a.sat, '만족해서 떠나면 직업 해금에 반영')}</div></div>
+        ${statBlock(m, 0, true)}
+        <div class="flex gap-1.5"><button class="px-btn flex-1 py-1 text-[11px]" onclick="DG.focusAgent(${a.id})">📍 위치</button>
+          <button class="px-btn px-btn-green flex-1 py-1 text-[11px]" ${full || state.gold < m.cost ? 'disabled' : ''} onclick="DG.hireMerc(${a.id})">🛡️ ${fmt(m.cost)}G 고용</button></div>
+        ${full ? '<div class="text-[10px] text-[#b8323f]">⚠️ 정원이 가득 찼어요 (등급이 오르면 늘어나요)</div>' : ''}`;
+    }
+  } else {
+    body = EXCL_CLASSES.map(c => {
+      const un = isUnlocked(c), met = (state.mercLeft || {})[c.id] || 0, hp = mercHappyOf(c.id);
+      const opens = EXCL_CLASSES.filter(x => x.unlock && x.unlock.type === 'mercSat' && x.unlock.cls === c.id && !isUnlocked(x));
+      return `<div class="px-card p-2 space-y-1 ${un ? '' : 'opacity-60'}">
+        <div class="flex justify-between"><b>${un ? c.icon + ' ' + c.name : '🔒 ???'}</b><span class="text-[10px]">${un ? '찾아옴' : '잠김'}</span></div>
+        ${un ? `<div class="text-[10px] leading-snug">${c.desc || ''}</div>${biasBars(c.bias)}
+          <div class="text-[10px]">만난 용병 ${met}명 • 😊 만족 ${hp >= 999 ? '-' : hp}명</div>
+          ${opens.map(x => `<div class="text-[10px] text-[#6b35a8]">🔓 다음: ??? — ${lockReason(x)}</div>`).join('')}`
+          : `<div class="text-[10px] font-bold text-[#b8323f]">${lockReason(c)}</div>`}</div>`;
+    }).join('');
+  }
   mercModalSig = mercSig();
   openModal('🛡️ 용병단', `
-    <div class="text-[11px] px-card p-2">손님은 <b>일반 모험가</b>와 <b>용병</b>으로 나뉩니다. 용병은 시설을 이용하다 떠나는데, <b>머무는 동안만 고용</b>할 수 있어요 (캐릭터를 직접 눌러도 됨). 고용한 용병은 시설에서 단련하고 <b>⚔️ 토벌</b>에 나섭니다.
-    <div class="mt-1">정원 <b>${regularExclCount()}/${exclCapacity()}</b> (등급이 오르면 증가, 영웅 별도) • 전투력 = ${powerFormula()}</div></div>
+    <div class="text-[11px] px-card p-2">용병은 길드에 <b>머무는 동안만 고용</b>할 수 있어요. 고용한 용병은 시설에서 단련하고 <b>⚔️ 토벌</b>에 나섭니다. 새 직업의 용병은 지금 오는 용병을 <b>만족시키면</b> 찾아와요 (용병은 손님보다 만족도가 천천히 올라요).
+    <div class="mt-1 text-[10px]">정원 <b>${regularExclCount()}/${exclCapacity()}</b> (등급이 오르면 증가, 영웅 별도) • 전투력 = ${powerFormula()}</div></div>
     ${heroOffer}
-    <div class="font-bold">🍺 지금 길드에 머무는 용병 (${vis.length})</div>${cands}
-    <div class="font-bold pt-1">📋 소속 용병</div>${roster}`, { refresh: renderExclusive });
+    <div class="flex gap-1">${tabs.map(([k, n]) => `<button class="px-btn ${k === mercTab ? 'px-btn-gold' : ''} px-2 py-1 text-[11px] flex-1" onclick="DG.mercTab('${k}')">${n}</button>`).join('')}</div>
+    ${mercTab === 'classes' ? `<div class="grid sm:grid-cols-2 gap-1.5">${body}</div>` : `<div class="space-y-1">${body}</div>${detail ? `<div class="font-bold text-[11px] pt-1">📊 선택한 용병</div>${detail}` : ''}`}`, { refresh: renderExclusive });
+  if (portrait) drawPortrait($('agent-portrait'), portrait);
 }
 /* 캐릭터 정보창 — 손님: 이름(직업)·좋아하는 것·이번 방문·만족도 / 용병·영웅·소속 용병: + 스탯창 토글 */
 let agentStatsOpen = false;
 const TAG_NAME = { rest: '♨️휴식', lodging: '🛏️숙박', combat: '⚔️전투', food: '🍖음식', equipment: '🗡️장비', landmark: '🏛️랜드마크', entertainment: '🎲오락', social: '🍻사교', nature: '🌿자연', intel: '📰정보', mana: '✨마법', luxury: '💎고급', alchemy: '🧪연금', training: '🏋️훈련', sanitation: '🚻위생', shop: '🛍️상점', basic: '기본', decor: '🌼장식' };
 const tagName = t => TAG_NAME[t] || t;
 const needLabel = k => `${NEED_ICON[k] || ''}${(GAME_DATA.guests.needNames || {})[k] || k}`;
-const portraitCanvas = () => '<canvas id="agent-portrait" width="40" height="40" class="rounded border-2 border-[#241724] bg-[#2f2338] shrink-0" style="image-rendering:pixelated;width:72px;height:72px"></canvas>';
+const portraitCanvas = () => '<canvas id="agent-portrait" width="46" height="46" class="rounded border-2 border-[#241724] bg-[#2f2338] shrink-0" style="image-rendering:pixelated;width:72px;height:72px"></canvas>';
 function drawAgentPortrait(a) { drawPortrait($('agent-portrait'), Object.assign({}, agentLook(a), { ui: true, badge: false })); }
 // 스탯창 (접기/펼치기) — 막대는 전투력 기여도(스탯 × 가중치)
 function statBlock(e, agentId, alwaysOpen) {
@@ -246,6 +309,7 @@ function satHtml(sat, note) {
 const whereHtml = a => (a.leaving ? '🚪 떠나는 중' : a.state === 'use' && a.targetUid && placementByUid(a.targetUid) ? `${FAC_MAP[placementByUid(a.targetUid).defId].icon} ${floorLabel(a.floor)} 이용 중` : `🚶 ${floorLabel(a.floor)}`);
 function openAgentInfo(a) {
   if (a.role === 'peddler') { renderPeddler(); return; }
+  if (a.role === 'guest' || a.role === 'merc') tutorialEvent('agentInfo');
   const head = (body) => `<div class="px-card p-2 flex gap-2 items-start">${portraitCanvas()}<div class="flex-1 min-w-0 space-y-1">${body}</div></div>`;
   const maxNote = a.maxed ? '💯 만점 보상 받음' : '100이면 특별 보상!';
   if (a.role === 'guest') {
@@ -342,7 +406,10 @@ function renderSubjugation() {
     const ex = EXP_MAP[selExp];
     const pct = Math.round(successChance(power, ex.recPower) * 100);
     html += `<div class="px-card p-2 space-y-1"><div class="font-bold">👥 토벌대 편성 (최대 3명) — ${ex.name}</div>
-      ${avail.length ? avail.map(e => `<label class="flex items-center gap-2 text-[11px]"><input type="checkbox" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})"> ${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name} <span class="text-[10px]">(전투력 ${powerOf(e)} • 🍀${(e.luck || 0).toFixed(0)})</span></label>`).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
+      ${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => `<label class="px-card flex items-start gap-2 text-[11px] px-2 py-1 ${partySel.has(e.id) ? 'ring-2 ring-[#9c5de0]' : ''}"><input type="checkbox" class="mt-1" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})">
+          <span class="flex-1 min-w-0"><b>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name}</b> <span class="text-[10px]">${e.heroId ? '영웅' : CLASS_MAP[e.cls].name} • 전투력 <b>${powerOf(e)}</b></span>
+          <span class="block text-[10px]">⚔️${e.atk.toFixed(0)} 🛡️${e.def.toFixed(0)} ❤️${e.hp.toFixed(0)} 🍀${(e.luck || 0).toFixed(0)}</span></span></label>`).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
+      ${members.length ? `<div class="text-[10px] px-card p-1.5">파티 능력치 합계: ⚔️공격 <b>${members.reduce((s, e) => s + e.atk, 0).toFixed(0)}</b> · 🛡️방어 <b>${members.reduce((s, e) => s + e.def, 0).toFixed(0)}</b> · ❤️체력 <b>${members.reduce((s, e) => s + e.hp, 0).toFixed(0)}</b> · 🍀운 <b>${members.reduce((s, e) => s + (e.luck || 0), 0).toFixed(0)}</b>${staffEffect('powerMult') > 1 ? ` · 💂경비대장 +${Math.round((staffEffect('powerMult') - 1) * 100)}%` : ''}</div>` : ''}
       <div class="text-[11px]">파티 전투력 <b>${power}</b>${gmBonus().partyPowerMult > 1 ? ` <span class="text-[10px]">(길드장 +${Math.round((gmBonus().partyPowerMult - 1) * 100)}%)</span>` : ''} / 권장 ${ex.recPower} • 성공 확률 <b class="${pct >= 70 ? 'text-[#2f8243]' : 'text-[#b8323f]'}">${partySel.size ? pct : 0}%</b></div>
       <div class="text-[10px]">🍀 행운 보너스(보상 +20%) 확률 <b>${Math.round(luckyChance(members) * 100)}%</b> • 권장 전투력을 넘길수록 성공 확률이 올라가요</div>
       ${bar(power, ex.recPower, pct >= 70 ? '#52b867' : '#d9534f')}
@@ -449,6 +516,7 @@ function openDex(tab) {
   if (tab) dexTab = tab;
   SoundFX.click();
   renderDex();
+  tutorialEvent('dex');
 }
 function renderDex() {
   const gUn = GUEST_TYPES.filter(g => guestVisitsOf(g.id) > 0).length;
@@ -471,15 +539,22 @@ function renderHeroes() {
     if (hs.offer) action = `<button class="px-btn px-btn-gold w-full py-1 text-[11px]" ${state.gold < heroHireCost(h) ? 'disabled' : ''} onclick="DG.hireHero('${h.id}')">🤝 고용 제안 (${fmt(heroHireCost(h))}G • 성공률 ${Math.round(heroHireChance(h) * 100)}%)</button>`;
     else if (!hs.joined && !hs.visiting) action = `<button class="px-btn px-btn-purple w-full py-1 text-[11px]" ${state.inviteTickets <= 0 || busy ? 'disabled' : ''} onclick="DG.inviteHero('${h.id}')">🎟️ 초대장으로 지금 초대하기 ${busy ? '(다른 영웅 방문 중)' : ''}</button>`;
     return `<div class="px-card p-2 space-y-1 ${hs.joined ? 'ring-2 ring-[#f2bd41]' : hs.offer ? 'ring-2 ring-[#f087b5]' : ''}">
-      <div class="flex justify-between"><b>${h.icon} ${h.name} <span class="text-[10px] font-normal">${CLASS_MAP[h.cls] ? CLASS_MAP[h.cls].icon + CLASS_MAP[h.cls].name : ''}</span></b><span class="text-[10px] font-bold">${status}</span></div>
-      <div class="text-[10px]">${h.desc}</div>
-      <div class="text-[10px]">방문 조건: ${rs.fameOk ? '✅' : '❌'} ★명성 ${fmt(state.fame)}/${h.req.fame} • ${facTxt}</div>
+      <div class="flex gap-2 items-start"><canvas id="hero-pv-${h.id}" width="46" height="46" class="rounded border-2 border-[#241724] bg-[#2f2338] shrink-0" style="image-rendering:pixelated;width:56px;height:56px"></canvas>
+      <div class="flex-1 min-w-0 space-y-0.5"><div class="flex justify-between gap-1"><b>${hs.met ? h.icon + ' ' + h.name : '❓ ' + h.name} <span class="text-[10px] font-normal">${CLASS_MAP[h.cls] ? CLASS_MAP[h.cls].icon + CLASS_MAP[h.cls].name : ''}</span></b><span class="text-[10px] font-bold shrink-0">${status}</span></div>
+      <div class="text-[10px]">${h.desc}${hs.met ? '' : ' <span class="text-[#8a5539]">(아직 만나지 못함)</span>'}</div></div></div>
+      <div class="text-[10px]">방문 조건: ${h.req.rank ? `${rs.rankOk ? '✅' : '❌'} 🎖️협회 ${h.req.rank}등급 • ` : ''}${rs.fameOk ? '✅' : '❌'} ★명성 ${fmt(state.fame)}/${fmt(h.req.fame)} • ${facTxt}</div>
       <div class="text-[10px]">만족도 ${Math.round(hs.sat)}/100 ${hs.sat >= 100 && !hs.joined ? '(최대 — 다음 방문 때 바로 제안 가능)' : ''}</div>${bar(hs.sat, 100, '#f087b5')}
       <div class="text-[10px]">능력치: ${statLine({ atk: h.stats.atk, def: h.stats.def, hp: h.stats.hp, luck: h.stats.luck })} • 고용비 ${fmt(heroHireCost(h))}G</div>
       ${action}</div>`;
   }).join('');
   openModal('🌟 영웅 용병', `<div class="px-card p-2 text-[11px]">영웅 용병은 <b>원하는 시설 조건</b>을 갖추면 가끔 길드를 찾아옵니다 (🎟️초대장으로 바로 부를 수도 있어요). 좋아하는 시설을 이용하며 만족도가 오르고, <b>만족도 100</b>이 되면 머무는 동안 고용을 제안할 수 있어요. 협상이 결렬돼도 만족도는 유지됩니다.
     <div class="mt-1 font-bold">🎟️ 보유 초대장: ${state.inviteTickets}장 <span class="font-normal text-[10px]">(첫 토벌 클리어 · 반기 평가 5위 이내 · 협회 이벤트로 획득)</span></div></div>${html}`, { refresh: renderHeroes });
+  // 영웅 초상화 — 아직 만나지 못한 영웅은 실루엣
+  HEROES_DATA.forEach(h => {
+    const cv = $('hero-pv-' + h.id); if (!cv) return;
+    drawPortrait(cv, lookOpts({ role: 'hero', heroId: h.id, crown: true, ui: true }));
+    if (!heroState(h.id).met) { const c = cv.getContext('2d'); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#120c18'; c.fillRect(0, 0, cv.width, cv.height); c.globalCompositeOperation = 'source-over'; }
+  });
 }
 function renderRanking() {
   const list = rankingList();
@@ -599,14 +674,39 @@ function openResetConfirmModal() {
 /* =========================================================================
    14. 튜토리얼 (협회 수습 서기 레온)
    ========================================================================= */
+// 처음 하는 사람도 따라올 수 있게: 설명(btn) 단계와 직접 해 보기(wait) 단계를 섞음. wait 단계는 해내면 자동으로 넘어감
 const TUT = [
   { text: '어서 오세요, 길드장님! 저는 협회 수습 서기 레온입니다. 이 미궁 길드를 대륙 최고의 S급 길드로 키우는 걸 도와드릴게요!', btn: '좋아요!' },
-  { text: '먼저 손님이 쓸 시설이 필요해요. 하단 [🏗️ 시설]을 누르거나 1F의 빈 칸(+)을 눌러 선술집이나 모험가 상점을 지어보세요.', wait: 'build', pulse: 'dock-btn-facility' },
+  { text: '이 게임은 길드에 시설을 지어 모험가 손님을 받고, 손님이 쓰는 돈과 명성으로 협회 등급(F → S)을 올리는 경영 게임이에요. 화면은 드래그로 이동, 휠(또는 Ctrl+드래그)로 확대할 수 있어요.', btn: '알겠어요' },
+  { text: '먼저 시설을 지어요. 하단 [🏗️ 시설]을 누르거나 1F의 빈 칸(+)을 눌러 🍺 선술집이나 🎒 모험가 상점을 지어보세요. 손님이 이용할 때마다 돈이 들어와요!', wait: 'build', pulse: 'dock-btn-facility' },
   { text: '2F를 쓰려면 층을 이어야 해요! [🪜 이동]에서 나무 계단을 골라 1F에 하나 지으면 바로 위 2F와 연결돼요. (R 키로 좌우 반전)', wait: 'connect', pulse: 'dock-btn-transit' },
-  { text: '좋아요! 이제 2F에 숙소를 지어 볼까요? [🏗️ 시설]에서 모험가 여관을 골라 2F 빈 칸에 지으세요. 2F~3F 생활 구역은 숙박 시설 ★선호 구역이에요!', wait: 'inn', pulse: 'dock-btn-facility' },
-  { text: '훌륭해요! 손님 중 머리 위에 🗡️파란 배지가 있는 건 용병이에요. 머무는 동안 캐릭터를 누르거나 [🛡️ 용병단]에서 고용하세요. 단련 후 [⚔️ 토벌]에 보내면 새 시설이 해금됩니다!', wait: 'hire', pulse: 'dock-btn-exclusive' },
-  { text: '완벽합니다! 콤보 조건은 비밀이라 시설을 이리저리 붙여 지으며 찾아야 해요. 선호 구역에 지으면 ★보너스! 시설 조건을 갖추면 🌟영웅 용병도 찾아온답니다. 건승을 빕니다!', btn: '시작하기' }
+  { text: '좋아요! 이제 2F에 숙소를 지어 볼까요? [🏗️ 시설]에서 모험가 여관을 골라 2F 빈 칸에 지으세요. 2F~3F 생활 구역은 숙박 시설의 ★선호 구역이라 보너스가 붙어요!', wait: 'inn', pulse: 'dock-btn-facility' },
+  { text: '길드를 돌아다니는 손님을 직접 눌러 보세요! 이름·직업과 💗좋아하는 것(욕구), 만족도를 볼 수 있어요. 머리 위 아이콘(🍺🛍️💤 등)은 지금 찾고 있는 시설이에요.', wait: 'agentInfo' },
+  { text: '손님이 원하는 시설을 이용하면 만족도가 오르고, 못 찾으면 실망해요. 만족도 75 이상으로 떠난 😊만족 손님이 쌓이면 새 시설·새 손님이 해금돼요! 하단 [📖 도감]에서 다음 목표를 확인해 보세요.', wait: 'dex', pulse: 'dock-btn-dex' },
+  { text: '길드가 좁아지면 넓혀요! 열린 칸 바로 옆, 맨 위층의 위(🏗️ 증축), 맨 아래층의 아래(⛏️ 굴착)를 누르면 공사할 수 있어요. 돈이 모이면 한 번 넓혀 보세요.', wait: 'dig' },
+  { text: '손님 중 머리 위에 🗡️파란 배지가 있는 건 용병이에요. 머무는 동안 캐릭터를 누르거나 [🛡️ 용병단]에서 고용하세요!', wait: 'hire', pulse: 'dock-btn-exclusive' },
+  { text: '고용한 용병은 길드 시설을 이용하며 저절로 강해져요. [⚔️ 토벌]에서 토벌을 고르고 파티를 편성해 출정해 보세요! 처음 클리어하면 새 시설이 열려요.', wait: 'expedition', pulse: 'dock-btn-subjugation' },
+  { text: '기본은 끝이에요! 💡 시설을 나란히 지으면 숨은 🔗콤보가, 구역에 맞게 지으면 ★보너스가 붙어요. 등급이 오르면 🌟영웅과 👔경영도 열려요. 막히면 상단 [❓ 안내서]를 펼쳐 보세요. 건승을 빕니다!', btn: '시작하기' }
 ];
+// 각 wait 단계를 이미 해냈는지 (해냈으면 자동으로 다음 단계)
+const TUT_DONE = {
+  build: () => state.placements.some(p => p.kind === 'facility' && !isTransit(p) && p.defId !== 'guild_reception'),
+  connect: () => nav.reachFloors.has(GROUND - 1),
+  inn: () => hasUpperLodging(),
+  dig: () => !!state.tutDug,
+  hire: () => state.exclusives.some(e => !e.heroId),
+  expedition: () => clearedCount() > 0 || !!state.activeExp
+};
+function tutorialSync() {
+  let moved = false;
+  while (state.tutorial >= 0 && state.tutorial < TUT.length) {
+    const t = TUT[state.tutorial];
+    if (!t.wait || !TUT_DONE[t.wait] || !TUT_DONE[t.wait]()) break;
+    state.tutorial++; moved = true;
+  }
+  if (state.tutorial >= TUT.length) state.tutorial = -1;
+  return moved;
+}
 function renderTutorial() {
   document.querySelectorAll('.tutorial-pulse').forEach(el => el.classList.remove('tutorial-pulse'));
   const box = $('tutorial-box');
@@ -623,7 +723,8 @@ function renderTutorial() {
 function tutorialEvent(ev) {
   if (state.tutorial < 0) return;
   const t = TUT[state.tutorial];
-  if (t && t.wait === ev) { state.tutorial++; SoundFX.fanfare(); renderTutorial(); saveGame(); }
+  if (t && t.wait === ev) { state.tutorial++; tutorialSync(); SoundFX.fanfare(); renderTutorial(); saveGame(); }
+  else if (tutorialSync()) { renderTutorial(); saveGame(); }
 }
 function onTutorialActionClick() {
   SoundFX.click();
@@ -631,11 +732,55 @@ function onTutorialActionClick() {
   if (!t || !t.btn) return;
   state.tutorial++;
   if (state.tutorial >= TUT.length) state.tutorial = -1;
-  // 이미 조건을 만족한 단계는 자동 통과
-  if (state.tutorial === 2 && nav.reachFloors.has(GROUND - 1)) state.tutorial = 3;
-  if (state.tutorial === 3 && hasUpperLodging()) state.tutorial = 4;
+  tutorialSync();   // 이미 해낸 단계는 자동 통과
   renderTutorial();
   saveGame();
+}
+/* ❓ 길드 안내서 — 언제든 열어 보는 도움말 (처음 하는 사람용) */
+const GUIDE = [
+  { id: 'basics', t: '🏁 기본 흐름', h: `<ol class="space-y-1" style="list-style:decimal;padding-left:18px">
+      <li><b>시설을 짓는다</b> — 빈 칸(+)을 누르거나 하단 [🏗️ 시설].</li>
+      <li><b>손님이 찾아와</b> 원하는 시설을 이용하고 <b>돈(🪙)</b>과 <b>명성(★)</b>을 남겨요.</li>
+      <li>돈으로 시설을 더 짓고, 강화하고(시설을 눌러 ⬆️), 길드를 넓혀요.</li>
+      <li>명성·매력·콤보·토벌로 <b>길드 점수</b>가 오르면 <b>협회 등급</b>이 F → S로 올라가요. <b>S등급이 목표!</b></li>
+      <li>등급이 오를수록 새 시설·손님·영웅·경영 기능이 열려요.</li></ol>` },
+  { id: 'guests', t: '👥 손님과 욕구', h: `<div>손님마다 <b>좋아하는 것(욕구)</b>이 있어요. 손님을 눌러 확인하세요.</div>
+      <div>${Object.entries(GAME_DATA.guests.needNames || {}).map(([k, n]) => `${NEED_ICON[k] || ''}${n}`).join(' · ')}</div>
+      <div>머리 위 아이콘은 <b>지금 찾는 시설</b>이에요. 그런 시설이 없거나 갈 수 없으면(계단 미연결) 만족도가 떨어져요.</div>
+      <div>💡 다양한 욕구를 채울 수 있게 여러 종류의 시설을 골고루 지으세요.</div>` },
+  { id: 'sat', t: '😊 만족도와 해금', h: `<div>손님은 만족도 <b>50</b>에서 시작해 원하는 시설을 이용할 때마다 올라요. 장식·콤보·★선호 구역은 더 크게 올려 줘요.</div>
+      <div>만족도 <b>${SAT_CFG.happyAt} 이상</b>으로 떠난 손님 = <b>😊 만족 손님</b>. 이 수가 쌓이면 <b>새 시설·새 손님</b>이 해금돼요 (📖 도감에서 조건 확인).</div>
+      <div>만족도 <b>100</b>을 찍은 손님은 팁·용병 소개·새 손님 소개·설계도, 가끔은 <b>🌟영웅 소개</b>까지 해 줘요.</div>` },
+  { id: 'build', t: '🏗️ 층과 공사', h: `<div>위에서부터 <b>6F~2F(지상)</b> · <b>1F(입구)</b> · <b>B1~B6(지하)</b>.</div>
+      <div>🏗️ <b>증축</b>: 맨 위층의 바로 위 칸 · ⛏️ <b>굴착</b>: 맨 아래층의 바로 아래 칸 · 좌우 확장: 열린 칸 바로 옆.</div>
+      <div>🪜 <b>계단</b>은 지은 층과 <b>바로 위층</b>을 이어요 (2F로 가려면 1F에, B1로 가려면 B1에). 연결되지 않은 층의 시설은 ⚠️ 단절 — 손님이 못 가요.</div>
+      <div>🛗 승강기는 같은 열로 위아래 이어 쌓으면 더 빠르게 이동해요.</div>` },
+  { id: 'combo', t: '🔗 콤보와 구역', h: `<div><b>콤보</b>: 특정 시설을 나란히·같은 층·위아래로 지으면 발동하는 숨은 보너스(수익·매력·만족). 조건은 비밀 — 직접 찾아보세요!</div>
+      <div><b>구역</b>: 층마다 구역이 있어요 (지상 상권·생활·마탑·단련·심층). 시설의 <b>★선호 구역</b>에 지으면 수익·만족 보너스.</div>
+      <div><b>장식</b>: 양옆 시설에 매력·만족 오라를 줘요.</div>` },
+  { id: 'merc', t: '🛡️ 용병과 토벌', h: `<div>🗡️ 파란 배지 = 길드에 들른 <b>용병</b>. 머무는 동안만 고용할 수 있어요 (캐릭터 클릭 또는 [🛡️ 용병단]).</div>
+      <div>고용한 용병은 시설을 이용하며 <b>자동으로 단련</b>돼요. 전투력 = ${powerFormula()}.</div>
+      <div>[⚔️ 토벌]에서 최대 3명을 보내요. <b>권장 전투력</b>을 넘길수록 성공 확률↑. 처음 클리어하면 새 시설이 열려요.</div>
+      <div>새 직업의 용병은 지금 오는 용병을 <b>만족시키면</b> 찾아와요 ([🛡️ 용병단] → 📖 직업 탭).</div>` },
+  { id: 'hero', t: '🌟 영웅', h: `<div>영웅은 <b>협회 등급 · 명성 · 좋아하는 시설</b> 조건을 채우면 가끔 길드를 찾아와요 ([🌟 영웅]에서 조건 확인).</div>
+      <div>좋아하는 시설을 이용할수록 만족도가 오르고, <b>100</b>이 되면 머무는 동안 고용을 제안할 수 있어요. 실패해도 만족도는 유지돼요.</div>
+      <div>🎟️ 초대장이나 만족도 100 손님의 소개로도 만날 수 있어요.</div>` },
+  { id: 'manage', t: '👔 경영 (후반)', h: `<div>협회 <b>${MANAGE.unlockRank}등급</b>부터 [👔 경영]이 열려요.</div>
+      <div><b>직원</b>: 매일 급여를 받는 대신 수입·만족도·손님 수·유지비·단련·토벌을 도와요.</div>
+      <div><b>축제</b>: 큰돈을 들여 며칠간 손님을 크게 늘려요 (쿨타임 있음).</div>
+      <div><b>시설 Lv.4·5</b>: 높은 등급이 되면 시설 정보 창에서 강화할 수 있어요.</div>` },
+  { id: 'run', t: '🔁 회차', h: `<div><b>${RUNS.clearRank}등급</b>을 달성하면 회차 클리어! 계속 플레이하거나 다음 회차를 시작할 수 있어요.</div>
+      <div>2회차부터: ⏩ 배속 해금 · 시작 자금 보너스 · 지난 회차 콤보 힌트 · 새 손님과 영웅 · 진 엔딩.</div>` }
+];
+let guideTopic = 'basics';
+function openGuide(topic) {
+  if (mode) cancelInteractionMode();
+  if (topic) guideTopic = topic;
+  SoundFX.click();
+  const g = GUIDE.find(x => x.id === guideTopic) || GUIDE[0];
+  openModal('📘 길드 안내서', `<div class="flex flex-wrap gap-1">${GUIDE.map(x => `<button class="px-btn ${x.id === g.id ? 'px-btn-gold' : ''} px-2 py-0.5 text-[10px]" onclick="DG.guide('${x.id}')">${x.t}</button>`).join('')}</div>
+    <div class="px-card p-2.5 text-[11px] space-y-1.5 leading-relaxed"><div class="font-bold text-[12px]">${g.t}</div>${g.h}</div>
+    ${state.tutorial < 0 ? '<button class="px-btn w-full py-1 text-[11px]" onclick="DG.restartTutorial()">🎓 튜토리얼 처음부터 다시 보기</button>' : ''}`);
 }
 function skipTutorial() { state.tutorial = -1; renderTutorial(); saveGame(); }
 function drawLeonPortrait() {
@@ -705,6 +850,10 @@ function updateDockBadges() {
 const DG = {
   confirmDig() { if (pendingDig) doDig(pendingDig); },
   catalogTab(k) { catalogKind = k; SoundFX.click(); renderCatalog(); },
+  guide(id) { openGuide(id); },
+  restartTutorial() { state.tutorial = 0; closeModal(); renderTutorial(); saveGame(); },
+  mercTab(k) { mercTab = k; mercSel = null; SoundFX.click(); renderExclusive(); },
+  mercSelect(key) { mercSel = key; SoundFX.click(); const b = $('modal-body'), st = b.scrollTop; renderExclusive(); b.scrollTop = st; },
   hireStaff(id) { hireStaff(id); renderManage(); },
   fireStaff(id) { fireStaff(id); renderManage(); },
   startFestival() { startFestival(); renderManage(); },
@@ -795,5 +944,5 @@ const DG = {
 };
 Object.assign(window, {
   DG, closeModal, openModal, openGuildMasterProfile, openDockModal, focusFirstUnreachable, focusCameraZone, setZoom, setSpeed,
-  toggleMute, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex
+  toggleMute, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide
 });

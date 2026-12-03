@@ -25,6 +25,7 @@ GAME_DATA.guests = {
     "bonusRate": 0.4,
     "missPenalty": 10,
     "happyAt": 75,
+    "mercGainMult": 0.7,
     "angryBelow": 40,
     "faces": { "happy": "😊 최고의 길드야!", "normal": "🙂 그럭저럭이네", "angry": "😠 다신 안 와!" },
     "maxRewardNote": "만족도 100을 찍은 손님·용병: heroIntro 가 있으면 heroChance 확률로 영웅 소개, 아니면 weights 비율로 팁/용병 소개/손님 소개/시설 해금",

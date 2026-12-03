@@ -70,7 +70,10 @@ const CB = () => GAME_DATA.charbase || { bases: [] };
 const seedOf = o => o.seed || [o.hair, o.cloth, o.color, o.style, o.hat, o.lookId, o.heroId].join('|');
 function baseIdxOf(o) {
   const B = CB().bases;
-  if (!B || !B.length || o.ref != null) return -1;
+  if (!B || !B.length) return -1;
+  // 영웅: 전용 도트(fixed)가 있으면 항상 그것
+  if (o.heroId) { const hi = B.findIndex(b => b.hero === o.heroId); if (hi >= 0) return hi; }
+  if (o.ref != null) return -1;
   if (o.base != null) return o.base;
   const role = (o.weapon && WEAPON_CLASS[o.weapon]) || 'guest';
   let pool = B.map((b, i) => i).filter(i => !B[i].use || B[i].use.includes(role));
@@ -80,7 +83,7 @@ function baseIdxOf(o) {
 // 몸 도트 위에 무기 그림을 겹침 (용병·영웅 — weapon 이 있을 때만)
 function withWeapon(b, weapon) {
   const wp = weapon && (CB().weapons || {})[weapon];
-  if (!wp) return b.rows;
+  if (!wp || b.fixed) return b.rows;   // 영웅 전용 도트는 무기까지 직접 그려져 있음
   const g = b.rows.map(r => [...r]);
   wp.rows.forEach((r, dy) => [...r].forEach((ch, dx) => {
     const x = wp.at[0] + dx, y = wp.at[1] + dy;
@@ -97,6 +100,7 @@ function bottomOf(o) {
   return list[strHash('p' + seedOf(o)) % list.length];
 }
 function basePalette(bs, o) {
+  if (bs.fixed) return bs.pal.map(h => '#' + h);   // 영웅: 고유 색 그대로
   const b = baseInfo(bs), target = { hair: o.hair, top: o.color, bottom: bottomOf(o) };
   const mean = r => { const ls = b.pal.filter((_, i) => b.roles[i] === r).map(h => rgbToHsl(...hexRgb(h))[2]); return ls.length ? ls.reduce((a, c) => a + c, 0) / ls.length : 0.5; };
   const m = { hair: mean('hair'), top: mean('top'), bottom: mean('bottom') };
@@ -108,7 +112,7 @@ function buildSprite(o, frame) {
   const sx = base ? sprScale(o) : D.scaleX || 1.5, sy = base ? sprScale(o) : D.scaleY || 1.65;
   const w = sp.rows[0].length, h = sp.rows.length;
   const W = Math.round(w * sx), H = Math.round(h * sy);
-  const top = o.crown && (base ? CB().crown : D.crown) ? 3 : 0;                // 금관 자리
+  const top = o.crown && !(base && base.fixed) && (base ? CB().crown : D.crown) ? 3 : 0;   // 금관 자리 (영웅 전용 도트는 생략)
   const g = Array.from({ length: H + top }, () => new Array(W).fill(null));
   const pal = base ? basePalette(base, o) : o.keepOutfit ? sp.pal.map(h => '#' + h) : outfitPalette(sp, o);
   const keys = base ? baseInfo(base).keys : KEYS36;

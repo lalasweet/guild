@@ -38,6 +38,7 @@ function digInfo(floor, col) {
 function doDig(di) {
   if (state.gold < di.cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
   state.gold -= di.cost;
+  state.tutDug = true;   // 튜토리얼 '넓히기' 단계
   if (di.type === 'down' || di.type === 'up') state.open[di.floor] = { l: di.l, r: di.r };
   else { const o = state.open[di.floor]; o.l = Math.min(o.l, di.l); o.r = Math.max(o.r, di.r); }
   recomputeLayout();

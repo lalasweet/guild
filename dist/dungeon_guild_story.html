@@ -249,6 +249,7 @@ pre.json-view {
         <button onclick="setSpeed(4)" id="spd-4" class="px-btn px-1.5 py-0.5 text-[10px]">4▶</button>
       </div>
       <button onclick="toggleMute()" id="btn-mute" class="px-btn px-1.5 py-0.5 text-[10px]" title="효과음 켜기/끄기">🔊</button>
+      <button id="btn-guide" onclick="openGuide()" class="px-btn px-btn-green px-1.5 py-0.5 text-[10px]" title="길드 안내서 — 게임 방법 도움말">❓ 안내서</button>
       <button onclick="openDockModal('devtools')" class="px-btn px-btn-blue px-1.5 py-0.5 text-[10px]" title="JSON 스키마 & 무결성 검사 / 테스트 도구">{} 데이터</button>
       <button onclick="openResetConfirmModal()" class="px-btn px-btn-red px-1.5 py-0.5 text-[10px]" title="저장하고 타이틀 화면으로">🏠</button>
     </div>
@@ -467,8 +468,8 @@ window.GAME_DATA = {"config":{
     { "tier": "D", "minScore": 15000, "prize": 950 },
     { "tier": "C", "minScore": 50000, "prize": 1650 },
     { "tier": "B", "minScore": 95000, "prize": 2700 },
-    { "tier": "A", "minScore": 150000, "prize": 4200 },
-    { "tier": "S", "minScore": 200000, "prize": 7000 }
+    { "tier": "A", "minScore": 140000, "prize": 4200 },
+    { "tier": "S", "minScore": 185000, "prize": 7000 }
   ]
 },"facilities":{
   "schemaVersion": 1,
@@ -2541,6 +2542,7 @@ window.GAME_DATA = {"config":{
     "bonusRate": 0.4,
     "missPenalty": 10,
     "happyAt": 75,
+    "mercGainMult": 0.7,
     "angryBelow": 40,
     "faces": { "happy": "😊 최고의 길드야!", "normal": "🙂 그럭저럭이네", "angry": "😠 다신 안 와!" },
     "maxRewardNote": "만족도 100을 찍은 손님·용병: heroIntro 가 있으면 heroChance 확률로 영웅 소개, 아니면 weights 비율로 팁/용병 소개/손님 소개/시설 해금",
@@ -2856,7 +2858,7 @@ window.GAME_DATA = {"config":{
   ]
 },"heroes":{
   "schemaVersion": 3,
-  "visitChance": 0.35,
+  "visitChance": 0.25,
   "visitCooldownDays": 2,
   "inviteEventChance": 0.06,
   "heroes": [
@@ -2864,7 +2866,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_artus", "style": 0, "cls": "warrior", "sprite": "hero_artus",
       "name": "성기사 아르투스", "icon": "🛡️",
       "color": "#e8e8f0", "hi": "#ffffff", "hair": "#f2bd41", "cape": "#3566b8", "weapon": "sword", "hat": "none",
-      "req": { "fame": 60, "facilities": [{ "tag": "rest", "count": 3 }, { "tag": "lodging", "count": 1 }] },
+      "req": { "rank": "D", "fame": 360, "facilities": [{ "tag": "rest", "count": 3 }, { "tag": "lodging", "count": 1 }] },
       "likes": ["rest", "lodging"],
       "stats": { "atk": 30, "def": 46, "hp": 180, "luck": 10 },
       "hireCost": 1200, "hireChance": 0.6,
@@ -2874,7 +2876,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_garm", "style": 2, "cls": "warrior", "sprite": "hero_garm",
       "name": "광전사 가름", "icon": "🪓",
       "color": "#a3302c", "hi": "#ff7d6b", "hair": "#d9672c", "cape": "#4a2c1f", "weapon": "axe", "hat": "none",
-      "req": { "fame": 300, "facilities": [{ "tag": "combat", "count": 3 }, { "tag": "food", "count": 2 }] },
+      "req": { "rank": "B", "fame": 1800, "facilities": [{ "tag": "combat", "count": 3 }, { "tag": "food", "count": 2 }] },
       "likes": ["combat", "food"],
       "stats": { "atk": 70, "def": 34, "hp": 220, "luck": 6 },
       "hireCost": 3800, "hireChance": 0.45,
@@ -2884,7 +2886,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_brann", "style": 0, "cls": "warrior", "sprite": "hero_brann",
       "name": "철벽 기사 브란", "icon": "🏰",
       "color": "#5c6470", "hi": "#a9b4c2", "hair": "#241724", "cape": "#8c2f2f", "weapon": "sword", "hat": "helmet",
-      "req": { "fame": 700, "facilities": [{ "tag": "equipment", "count": 3 }, { "tag": "landmark", "count": 1 }] },
+      "req": { "rank": "A", "fame": 4200, "facilities": [{ "tag": "equipment", "count": 3 }, { "tag": "landmark", "count": 1 }] },
       "likes": ["equipment", "landmark"],
       "stats": { "atk": 64, "def": 92, "hp": 320, "luck": 12 },
       "hireCost": 8200, "hireChance": 0.35,
@@ -2894,7 +2896,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_selene", "style": 1, "cls": "ranger", "sprite": "hero_selene",
       "name": "그림자 궁수 셀레네", "icon": "🏹",
       "color": "#2c4a3a", "hi": "#6fd67f", "hair": "#e8e0ff", "cape": "#1d4a2c", "weapon": "bow", "hat": "none",
-      "req": { "fame": 450, "facilities": [{ "tag": "entertainment", "count": 2 }, { "tag": "social", "count": 3 }] },
+      "req": { "rank": "B", "fame": 2700, "facilities": [{ "tag": "entertainment", "count": 2 }, { "tag": "social", "count": 3 }] },
       "likes": ["entertainment", "social"],
       "stats": { "atk": 78, "def": 30, "hp": 150, "luck": 22 },
       "hireCost": 5200, "hireChance": 0.4,
@@ -2904,7 +2906,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_finn", "style": 2, "cls": "ranger", "sprite": "hero_finn",
       "name": "바람의 사수 핀", "icon": "🍃",
       "color": "#3a9a8a", "hi": "#9ef0dc", "hair": "#c97b3a", "cape": "#e0d8b0", "weapon": "bow", "hat": "feather",
-      "req": { "fame": 120, "facilities": [{ "tag": "nature", "count": 1 }, { "tag": "food", "count": 1 }] },
+      "req": { "rank": "D", "fame": 720, "facilities": [{ "tag": "nature", "count": 1 }, { "tag": "food", "count": 1 }] },
       "likes": ["nature", "food"],
       "stats": { "atk": 40, "def": 18, "hp": 110, "luck": 26 },
       "hireCost": 1700, "hireChance": 0.55,
@@ -2914,7 +2916,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_orka", "style": 0, "cls": "ranger", "sprite": "hero_orka",
       "name": "마물 사냥꾼 오르카", "icon": "🐺",
       "color": "#6b4a35", "hi": "#c9a07a", "hair": "#e8e0d0", "cape": "#2c1a18", "weapon": "bow", "hat": "hood",
-      "req": { "fame": 600, "facilities": [{ "tag": "intel", "count": 2 }, { "tag": "combat", "count": 2 }] },
+      "req": { "rank": "A", "fame": 3600, "facilities": [{ "tag": "intel", "count": 2 }, { "tag": "combat", "count": 2 }] },
       "likes": ["intel", "combat"],
       "stats": { "atk": 96, "def": 40, "hp": 190, "luck": 30 },
       "hireCost": 7000, "hireChance": 0.38,
@@ -2924,7 +2926,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_lyra", "style": 1, "cls": "mage", "sprite": "hero_lyra",
       "name": "대마도사 리라", "icon": "🔮",
       "color": "#5a3aa0", "hi": "#c28aff", "hair": "#bfe0ff", "cape": "#3b1f66", "weapon": "staff", "hat": "wizard",
-      "req": { "fame": 180, "facilities": [{ "tag": "mana", "count": 3 }, { "tag": "luxury", "count": 1 }] },
+      "req": { "rank": "C", "fame": 1080, "facilities": [{ "tag": "mana", "count": 3 }, { "tag": "luxury", "count": 1 }] },
       "likes": ["mana", "luxury"],
       "stats": { "atk": 62, "def": 20, "hp": 130, "luck": 14 },
       "hireCost": 2600, "hireChance": 0.5,
@@ -2934,7 +2936,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_ignis", "style": 2, "cls": "mage", "sprite": "hero_ignis",
       "name": "화염술사 이그니스", "icon": "🔥",
       "color": "#c9452c", "hi": "#ffb36b", "hair": "#ffe699", "cape": "#2c1a18", "weapon": "staff", "hat": "none",
-      "req": { "fame": 380, "facilities": [{ "tag": "alchemy", "count": 2 }, { "tag": "training", "count": 2 }] },
+      "req": { "rank": "B", "fame": 2280, "facilities": [{ "tag": "alchemy", "count": 2 }, { "tag": "training", "count": 2 }] },
       "likes": ["alchemy", "training"],
       "stats": { "atk": 92, "def": 16, "hp": 120, "luck": 12 },
       "hireCost": 4600, "hireChance": 0.42,
@@ -2944,7 +2946,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_freya", "style": 1, "cls": "mage", "sprite": "hero_freya",
       "name": "얼음 마녀 프레야", "icon": "❄️",
       "color": "#dff0ff", "hi": "#ffffff", "hair": "#6a8fb0", "cape": "#2c304f", "weapon": "staff", "hat": "wizard",
-      "req": { "fame": 800, "facilities": [{ "tag": "mana", "count": 5 }, { "tag": "sanitation", "count": 2 }] },
+      "req": { "rank": "S", "fame": 4800, "facilities": [{ "tag": "mana", "count": 5 }, { "tag": "sanitation", "count": 2 }] },
       "likes": ["mana", "sanitation"],
       "stats": { "atk": 120, "def": 30, "hp": 160, "luck": 18 },
       "hireCost": 9400, "hireChance": 0.32,
@@ -2954,7 +2956,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_amelia", "style": 1, "cls": "cleric", "sprite": "hero_amelia",
       "name": "성녀 아멜리아", "icon": "🕊️",
       "color": "#f4ecd8", "hi": "#ffffff", "hair": "#f2bd41", "cape": "#c9a03a", "weapon": "mace", "hat": "none",
-      "req": { "fame": 90, "facilities": [{ "tag": "rest", "count": 2 }, { "tag": "sanitation", "count": 1 }] },
+      "req": { "rank": "D", "fame": 540, "facilities": [{ "tag": "rest", "count": 2 }, { "tag": "sanitation", "count": 1 }] },
       "likes": ["rest", "sanitation"],
       "stats": { "atk": 18, "def": 34, "hp": 200, "luck": 24 },
       "hireCost": 1400, "hireChance": 0.58,
@@ -2964,7 +2966,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_theodor", "style": 0, "cls": "cleric", "sprite": "hero_theodor",
       "name": "대주교 테오도르", "icon": "📿",
       "color": "#8c2f2f", "hi": "#e06a6a", "hair": "#e8e0d0", "cape": "#f2bd41", "weapon": "mace", "hat": "none",
-      "req": { "fame": 520, "facilities": [{ "tag": "landmark", "count": 1 }, { "tag": "luxury", "count": 3 }] },
+      "req": { "rank": "A", "fame": 3120, "facilities": [{ "tag": "landmark", "count": 1 }, { "tag": "luxury", "count": 3 }] },
       "likes": ["landmark", "luxury"],
       "stats": { "atk": 38, "def": 60, "hp": 300, "luck": 20 },
       "hireCost": 6200, "hireChance": 0.4,
@@ -2974,7 +2976,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_mika", "style": 3, "cls": "cleric", "sprite": "hero_mika",
       "name": "순례자 미카", "icon": "🌸",
       "color": "#6a8fb0", "hi": "#bcdcff", "hair": "#f087b5", "cape": "#f4ecd8", "weapon": "mace", "hat": "hood",
-      "req": { "fame": 250, "facilities": [{ "tag": "lodging", "count": 2 }, { "tag": "social", "count": 2 }] },
+      "req": { "rank": "C", "fame": 1500, "facilities": [{ "tag": "lodging", "count": 2 }, { "tag": "social", "count": 2 }] },
       "likes": ["lodging", "social"],
       "stats": { "atk": 26, "def": 40, "hp": 230, "luck": 34 },
       "hireCost": 3000, "hireChance": 0.5,
@@ -2984,7 +2986,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_bark", "style": 0, "cls": "fighter", "sprite": "hero_bark",
       "name": "권왕 바르크", "icon": "👊",
       "color": "#3b323d", "hi": "#7a6a80", "hair": "#e8e0d0", "cape": "#c94a46", "weapon": "fist", "hat": "headband",
-      "req": { "fame": 900, "facilities": [{ "tag": "training", "count": 4 }, { "tag": "food", "count": 3 }] },
+      "req": { "rank": "S", "fame": 5400, "facilities": [{ "tag": "training", "count": 4 }, { "tag": "food", "count": 3 }] },
       "likes": ["training", "food"],
       "stats": { "atk": 128, "def": 70, "hp": 340, "luck": 14 },
       "hireCost": 10500, "hireChance": 0.3,
@@ -2994,7 +2996,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_ling", "style": 3, "cls": "fighter", "sprite": "hero_ling",
       "name": "무희 권사 링", "icon": "🌀",
       "color": "#d84a7a", "hi": "#ffa8c8", "hair": "#241724", "cape": "#f2bd41", "weapon": "fist", "hat": "none",
-      "req": { "fame": 220, "facilities": [{ "tag": "entertainment", "count": 1 }, { "tag": "training", "count": 2 }] },
+      "req": { "rank": "C", "fame": 1320, "facilities": [{ "tag": "entertainment", "count": 1 }, { "tag": "training", "count": 2 }] },
       "likes": ["entertainment", "training"],
       "stats": { "atk": 58, "def": 28, "hp": 150, "luck": 28 },
       "hireCost": 2800, "hireChance": 0.5,
@@ -3004,7 +3006,7 @@ window.GAME_DATA = {"config":{
       "id": "hero_dorgan", "style": 2, "cls": "fighter", "sprite": "hero_dorgan",
       "name": "철권 도르간", "icon": "🦾",
       "color": "#4a5a9a", "hi": "#9aaae0", "hair": "#b8323f", "cape": "#5c4033", "weapon": "fist", "hat": "none",
-      "req": { "fame": 420, "facilities": [{ "tag": "equipment", "count": 2 }, { "tag": "rest", "count": 3 }] },
+      "req": { "rank": "B", "fame": 2520, "facilities": [{ "tag": "equipment", "count": 2 }, { "tag": "rest", "count": 3 }] },
       "likes": ["equipment", "rest"],
       "stats": { "atk": 84, "def": 52, "hp": 260, "luck": 10 },
       "hireCost": 5000, "hireChance": 0.42,
@@ -3012,7 +3014,8 @@ window.GAME_DATA = {"config":{
     }
   ]
 },"classes":{
-  "schemaVersion": 3,
+  "schemaVersion": 4,
+  "unlockNote": "직업 해금: default(처음부터) · mercSat(그 직업 용병을 happy 명 만족시키면 — 만족도 기준은 guests.js 의 happyAt, 용병은 mercGainMult 배로 천천히 오름)",
   "clothColors": ["#c94a46", "#3f8a4a", "#3f6fd0", "#d9a12c", "#7a45c2", "#8a5539", "#2c8a8a", "#b8508a", "#5c6470", "#e0e0d0"],
   "visit": { "spawnSec": 34, "firstSpawnSec": 10, "maxVisiting": 2, "maxPerTier": 0.5, "minNeeds": 4, "maxNeeds": 6, "spendMult": 1.1 },
   "classes": [
@@ -3023,6 +3026,8 @@ window.GAME_DATA = {"config":{
       "color": "#c94a46",
       "hi": "#ff9b96",
       "weapon": "sword", "hat": "helmet", "sprite": "merc_warrior",
+      "unlock": { "type": "default" },
+      "desc": "균형 잡힌 근접 전투원. 공격·방어·체력이 고르게 높아요.",
       "bias": { "atk": 1.15, "def": 1.15, "hp": 1.1, "luck": 0.9 }
     },
     {
@@ -3032,6 +3037,8 @@ window.GAME_DATA = {"config":{
       "color": "#3f8a4a",
       "hi": "#8fe09a",
       "weapon": "bow", "hat": "hood", "sprite": "merc_ranger",
+      "unlock": { "type": "mercSat", "cls": "warrior", "happy": 20 },
+      "desc": "원거리 공격의 명수. 공격력과 운이 높지만 몸이 약해요.",
       "bias": { "atk": 1.3, "def": 0.85, "hp": 0.95, "luck": 1.15 }
     },
     {
@@ -3041,6 +3048,8 @@ window.GAME_DATA = {"config":{
       "color": "#3f6fd0",
       "hi": "#9ed4ff",
       "weapon": "staff", "hat": "wizard", "sprite": "merc_mage",
+      "unlock": { "type": "mercSat", "cls": "cleric", "happy": 20 },
+      "desc": "강력한 마법 공격. 공격력은 최고지만 방어와 체력이 낮아요.",
       "bias": { "atk": 1.45, "def": 0.7, "hp": 0.8, "luck": 1.0 }
     },
     {
@@ -3050,6 +3059,8 @@ window.GAME_DATA = {"config":{
       "color": "#d8d0c0",
       "hi": "#ffffff",
       "weapon": "mace", "hat": "none", "sprite": "merc_cleric",
+      "unlock": { "type": "mercSat", "cls": "ranger", "happy": 20 },
+      "desc": "치유와 축복의 성직자. 체력과 운이 높아 파티를 버텨 줘요.",
       "bias": { "atk": 0.75, "def": 1.15, "hp": 1.4, "luck": 1.2 }
     },
     {
@@ -3059,6 +3070,8 @@ window.GAME_DATA = {"config":{
       "color": "#d9772c",
       "hi": "#ffc08a",
       "weapon": "fist", "hat": "headband", "sprite": "merc_fighter",
+      "unlock": { "type": "mercSat", "cls": "warrior", "happy": 50 },
+      "desc": "맨주먹 격투가. 공격·체력이 좋고 운도 따라요.",
       "bias": { "atk": 1.3, "def": 1.0, "hp": 1.15, "luck": 1.1 }
     }
   ],
@@ -4043,6 +4056,411 @@ window.GAME_DATA = {"config":{
         "..t..pppppp.n...",
         ".....o...o..n..."
       ]
+    },
+    {
+      "id": "hero_artus", "hero": "hero_artus", "fixed": true, "note": "성기사 아르투스 — 은빛 판금 + 푸른 망토 + 치켜든 검", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["ffd2a8", "f0b48c", "241724", "f39a9a", "fff2a0", "f2bd41", "c98a1e", "e8ecf4", "b9c2d0", "7d8798", "4f86d8", "2c4f9a", "f4f6ff", "9aa4b8", "ffd84a", "c9962a", "ffffff", "8a5a3a", "5a3a24", "a06a3a", "6a4224", "9ed4ff", "3f7fd0", "fff5d6", "3a3550"],
+      "rows": [
+        "..................",
+        "......hHHHHh......",
+        ".....hHHHHHHd.....",
+        "....hHHHHHHHHd....",
+        "...rhHHHHHHHddd...",
+        "..rRHHsSSSSSSd..m.",
+        "..rRHHsSSSSSSd..mM",
+        "..rRHHsesSSeSd..mM",
+        "..rRHHbesSSebd..mM",
+        "..rRH.SbSSSbS...mM",
+        "..rR...sSSs.....mM",
+        "..rRmMcCCCcMm...mM",
+        "..rRMcCCgCCCcM..mM",
+        "..rR.cCgggCCq.SgGg",
+        "..rR.qCCgCCCq..K..",
+        "..rR.kkkgkkk...K..",
+        "..rR.qCCCCCq......",
+        "...R..MM..MM......",
+        "......MM..MM......",
+        ".....ooo..ooo....."
+      ]
+    },
+    {
+      "id": "hero_garm", "hero": "hero_garm", "fixed": true, "note": "광전사 가름 — 곤두선 붉은 머리 + 모피 어깨 + 거대 도끼", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["e8a07a", "c97a55", "241724", "c94a46", "ff9b5a", "d9672c", "a3402c", "e8a07a", "c97a55", "9a5a3a", "7a5a3a", "4a2c1f", "e8ecf4", "8a91a2", "d9a12c", "8a5a1a", "ffffff", "6b4226", "3a2418", "a06a3a", "6a4224", "c94a46", "8c2f2f", "ffd84a", "2c1a14"],
+      "rows": [
+        "....h..h..h.......",
+        "....hH.hH.hH......",
+        "...hHHhHHhHHd.....",
+        "..hHHHHHHHHHdd....",
+        "..dHHHHHHHHHddd...",
+        "...dHHsSSSSSSd....",
+        "...dHHsSxSSSSd....",
+        "...dHHsesSSeSd....",
+        "....dHbesSSebd....",
+        ".....dSSSSSSd.....",
+        "..rRr..sSSs..mm...",
+        ".rRRRrcCCCCcmMMm..",
+        ".rRRScCqCCqCmMMMm.",
+        "..rR.cCCqCCcSnMm..",
+        "..R..cCCCCCc.n....",
+        ".....kKkgkKk.n....",
+        ".....qkKkkKq.n....",
+        "......kK..Kk.n....",
+        "......kK..Kk.N....",
+        ".....ooo..ooo....."
+      ]
+    },
+    {
+      "id": "hero_brann", "hero": "hero_brann", "fixed": true, "note": "철벽 기사 브란 — 깃털 장식 투구 + 문장 대형 방패 + 붉은 망토", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["ffd2a8", "f0b48c", "1a1020", "f39a9a", "c94a46", "8c2f2f", "5e1d26", "c8d0dc", "8a94a8", "5c6470", "c94a46", "8c2f2f", "e8ecf4", "7a8494", "f2bd41", "b8862a", "ffffff", "6b4226", "3a2418", "a06a3a", "6a4224", "241724", "3a3550", "ffd84a", "2c2a34"],
+      "rows": [
+        "........hh........",
+        ".......hHHh.......",
+        "......mmmmmM......",
+        ".....mmmmmmMM.....",
+        "....mmmmmmmMMM....",
+        "...rmmmmmmmmMM....",
+        "..rRmmxxxxxxMM....",
+        "..rRmmmmmmmmMM....",
+        "..rRmMmMmMmMMM....",
+        "..rR.MMMMMMMM.....",
+        "..rRcCCCCCCq.gggg.",
+        "..rRcmMCCCMq.gMMg.",
+        "..rRcCCgCCCqgMhMg.",
+        "..rRcCgggCCSgMhMg.",
+        "..rR.qCgCCqqgMMMg.",
+        "..rR.kkkgkk.gMMMg.",
+        "..R..qCCCCq..gMg..",
+        "......CC..CC..g...",
+        "......qq..qq......",
+        ".....ooo..ooo....."
+      ]
+    },
+    {
+      "id": "hero_selene", "hero": "hero_selene", "fixed": true, "note": "그림자 궁수 셀레네 — 어둠의 후드 망토 + 은발 + 복면 + 장궁", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["f0d0c0", "d0a898", "9ef0dc", "e8a0a0", "f4f0ff", "d0c8f0", "9a90c0", "2c4a3a", "1d3a2c", "102418", "1d4a2c", "0f2a18", "e8ecf4", "8a91a2", "c8d0dc", "7a8494", "ffffff", "5a3a24", "3a2418", "6b4a2e", "3a2418", "102418", "6fd67f", "9ef0dc", "1a1a24"],
+      "rows": [
+        "......rrrR........",
+        ".....rrRRRR.......",
+        "....rrRRRRRR......",
+        "...rrRRRRRRRR....n",
+        "...rRRhhhhhhRR...n",
+        "..rRRhHsSSSSSR...n",
+        "..rRhHHsSSSSSR..N.",
+        "..rRhHHseSSeSR..N.",
+        "..rRhHHxxxxxxR..N.",
+        "..rRhHHxxxxxR...N.",
+        "..rRhHdcCCCcR..wN.",
+        ".rRhHdcCgCCCcR.wN.",
+        ".rRhHd.cCCCCcSSwN.",
+        ".rRhd..ckkgkc..wN.",
+        ".rRd...cCCCCc..N..",
+        "..R....qCCCCq..N..",
+        "..R....qC..Cq....n",
+        ".......kK..Kk.....",
+        ".......kK..Kk.....",
+        "......ooo..ooo...."
+      ]
+    },
+    {
+      "id": "hero_finn", "hero": "hero_finn", "fixed": true, "note": "바람의 사수 핀 — 깃털 모자 + 휘날리는 머플러 + 초록 튜닉", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["ffd2a8", "f0b48c", "241724", "f39a9a", "f0a050", "c97b3a", "8a5020", "5fbf6f", "3a9a8a", "1f6a5a", "f2d27a", "c9a03a", "e8ecf4", "8a91a2", "f2bd41", "b8862a", "ffffff", "8a5539", "5a3a24", "a06a3a", "6a4224", "3a9a8a", "1f6a5a", "fff5d6", "4a3020"],
+      "rows": [
+        "..........w.......",
+        "......xxxxww......",
+        ".....xxxxxxXw.....",
+        "....XXXXXXXXXX....",
+        "....hHHHHHHHdd....",
+        "...hHHsSSSSSSd....",
+        "...hHHsSSSSSSd....",
+        "...hHHsesSSeSd....",
+        "....hHbesSSebd....",
+        ".....hSbSSSbS.....",
+        "rrr...rRsSsr......",
+        ".rRRrrcCCCCCc.....",
+        "...rRcCCgCCCcSn...",
+        ".....cCCgCCCcSnN..",
+        ".....kKkgkKkk.n...",
+        ".....qCCCCCCq.....",
+        "......qC..Cq......",
+        "......kK..Kk......",
+        "......kK..Kk......",
+        ".....ooo..ooo....."
+      ]
+    },
+    {
+      "id": "hero_orka", "hero": "hero_orka", "fixed": true, "note": "마물 사냥꾼 오르카 — 늑대 머리 가죽 후드 + 흉터 + 가죽 갑옷", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["e0b090", "c09070", "ffd84a", "c08070", "e8e0d0", "c8c0b0", "9a9080", "8a6a4a", "6b4a35", "4a2c1f", "9aa0a8", "5c6470", "e8ecf4", "8a91a2", "d9a12c", "8a5a1a", "ffffff", "6b4226", "3a2418", "7a5a3a", "4a3020", "241724", "c94a46", "ffd84a", "2c1a14"],
+      "rows": [
+        "....R.....R.......",
+        "....RR...RR.......",
+        "....RrrrrrRR......",
+        "...RrrrrrrrrRwRR..",
+        "...RrrxrrrrrrRRx..",
+        "..RRrhhhhhhRRR....",
+        "..RrhHsSSSSSSd....",
+        "..RrhHseSSeXSd....",
+        "..RrhHbeSSebd.....",
+        "..Rr.hSSSSSS......",
+        ".RRr..cCsSCc...n..",
+        ".RrrrcCCCCCCc..nN.",
+        ".Rrr.cCkKkCCcSSnN.",
+        ".Rr..cCCgCCCc..n..",
+        ".R...kKkgkKkk.....",
+        ".....qCCCCCCq.....",
+        "......qC..Cq......",
+        "......kK..Kk......",
+        "......KK..KK......",
+        ".....ooo..ooo....."
+      ]
+    },
+    {
+      "id": "hero_lyra", "hero": "hero_lyra", "fixed": true, "note": "대마도사 리라 — 별 장식 고깔모자 + 하늘색 긴 머리 + 오브 지팡이", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["ffe0c8", "f0c0a0", "3b1f66", "f3a0c0", "e0f0ff", "bfe0ff", "7aa0d0", "7a55c0", "5a3aa0", "3b1f66", "2c1f50", "1d1438", "e8ecf4", "8a91a2", "ffd84a", "c9962a", "ffffff", "6b4226", "3a2418", "8a5a3a", "5a3a24", "c28aff", "ffffff", "9ed4ff", "2c1f50"],
+      "rows": [
+        ".........qC......x",
+        "........qCCg....xX",
+        ".......qCCCCC...xx",
+        "......qCCgCCC....n",
+        "....qqCCCCCCCqq..n",
+        "...hHHsSSSSSSHh..n",
+        "..hHHHsSSSSSSHh..n",
+        "..hHHHsesSSeSHh..n",
+        "..hHHHbesSSebHh..n",
+        "..hHHH.SbSSbSHh..n",
+        "..hHHd.cCgCCc.Hd.n",
+        "..hHd.cCCgCCCc..Sn",
+        "..hd..cCCCgCCCc..n",
+        "..d..cCCCCgCCCCc.n",
+        ".....cCCCCgCCCCc.n",
+        "....cCCCCCgCCCCCcn",
+        "....qCCCCCCCCCCCqN",
+        "....qqqqqqqqqqqqqN",
+        ".....gggggggggg..N",
+        "......ooo..ooo...."
+      ]
+    },
+    {
+      "id": "hero_ignis", "hero": "hero_ignis", "fixed": true, "note": "화염술사 이그니스 — 타오르는 불꽃 머리 + 붉은 로브 + 손 위의 화염구", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["f0c8a0", "d8a080", "241724", "e06a6a", "ffe699", "ff9b3a", "c9452c", "e05a3a", "a3302c", "5e1d26", "2c1a18", "1a1020", "e8ecf4", "8a91a2", "f2bd41", "b8862a", "ffffff", "6b4226", "3a2418", "8a5a3a", "5a3a24", "ffe699", "ff9b3a", "ff5a2a", "2c1a18"],
+      "rows": [
+        "......h...h.......",
+        ".....hH.hHh..x....",
+        "....hHHhHHHh.xXx..",
+        "...hHHHdHHHHdxXyX.",
+        "...hHddHHHddd.XyX.",
+        "...dHHsSSSSSSd..S.",
+        "...dHHsSSSSSSd..S.",
+        "...dHHsesSSeSd.cS.",
+        "....dHbesSSebd.c..",
+        ".....dSSSSSSd..c..",
+        "......cCsSCcCCc...",
+        ".....cCCgCCCCc....",
+        ".....cCgggCCCc....",
+        ".....rRRgRRRRr....",
+        ".....cCCgCCCCc....",
+        "....cCCCgCCCCCc...",
+        "....qCCCCCCCCCq...",
+        "....qqgqqgqqgqq...",
+        "......qq..qq......",
+        ".....ooo..ooo....."
+      ]
+    },
+    {
+      "id": "hero_freya", "hero": "hero_freya", "fixed": true, "note": "얼음 마녀 프레야 — 얼음 왕관 + 서리 로브 + 결정 지팡이", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["fff0e8", "e0d0d8", "3f7fd0", "f0b8c8", "9ec0e0", "6a8fb0", "3a5a80", "f4fbff", "cfe6f8", "8ab0d8", "2c304f", "1d2038", "e8ecf4", "8a91a2", "c8f0ff", "9ed4ff", "ffffff", "6b4226", "3a2418", "bfe0ff", "7aa0d0", "e0f8ff", "9ed4ff", "5fb8ff", "2c304f"],
+      "rows": [
+        "......x.x.x.....x.",
+        "......xXxXx....xXx",
+        ".....hXXXXXh....X.",
+        "....hHHHHHHHh...n.",
+        "...hHHHHHHHHHd..n.",
+        "..hHHHsSSSSSSHd.n.",
+        "..hHHHsSSSSSSHd.n.",
+        "..hHHHsesSSeSHd.n.",
+        "..hHHHbesSSebHd.n.",
+        "..hHHH.SSSSSSHd.n.",
+        "..hHHd.cgCCgc.d.n.",
+        "..hHd.cCCCCCCcSSn.",
+        "..hd.cCCCgCCCCc.n.",
+        "..d..cCCCgCCCCc.n.",
+        ".....cCCCgCCCCc.n.",
+        "....cCCCCgCCCCCc.n",
+        "...cCCCCCgCCCCCCcN",
+        "...qqqqqqqqqqqqqqN",
+        "...XgXgXgXgXgXgX..",
+        "......ooo..ooo...."
+      ]
+    },
+    {
+      "id": "hero_amelia", "hero": "hero_amelia", "fixed": true, "note": "성녀 아멜리아 — 빛나는 후광 + 흰 베일 + 금빛 성장(聖杖)", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["ffe0c8", "f0c0a0", "3f7fd0", "f3a0b0", "fff2a0", "f2bd41", "c98a1e", "ffffff", "f4ecd8", "c9b285", "ffffff", "d8d0c0", "e8ecf4", "8a91a2", "ffd84a", "c9962a", "ffffff", "8a5539", "5a3a24", "c9962a", "8a5a1a", "fff5a0", "ffe066", "ffffff", "c9b285"],
+      "rows": [
+        ".....xXXXXXx....g.",
+        "......rrrrr....ggg",
+        ".....rrrrrrR....g.",
+        "....rrhhhhhhR...n.",
+        "...rrhHHHHHHRR..n.",
+        "...rhHsSSSSSSR..n.",
+        "...rhHsSSSSSSR..n.",
+        "...rhHsesSSeSR..n.",
+        "...rhHbesSSebR..n.",
+        "...rhH.SSSSSS.R.n.",
+        "...rRh.cCgCCc..Sn.",
+        "...rR.cCCgCCCc..n.",
+        "...rR.cCgggCCc..n.",
+        "...R..cCCgCCCc..n.",
+        "......cCCgCCCc..n.",
+        ".....cCCCgCCCCc.n.",
+        "....cCCCCgCCCCCc.N",
+        "....qqqqqqqqqqqq.N",
+        ".....gggggggggg...",
+        "......ooo..ooo...."
+      ]
+    },
+    {
+      "id": "hero_theodor", "hero": "hero_theodor", "fixed": true, "note": "대주교 테오도르 — 높은 주교관 + 긴 흰 수염 + 금빛 목자 지팡이", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["f0c8a0", "d8a080", "241724", "e09a8a", "ffffff", "e8e0d0", "b8b0a0", "c94a46", "8c2f2f", "5e1d26", "f4ecd8", "d8c8a0", "e8ecf4", "8a91a2", "ffd84a", "c9962a", "ffffff", "8a5539", "5a3a24", "ffd84a", "c9962a", "c94a46", "8c2f2f", "ffffff", "3a2418"],
+      "rows": [
+        "........r......gg.",
+        ".......rgr....g..g",
+        "......rrgrr.....gN",
+        "......rxgxr.....g.",
+        ".....rrrgrrR....g.",
+        ".....RRRRRRR....n.",
+        "....HHsSSSSSS...n.",
+        "....HHsesSSeS...n.",
+        "....HHSSSSSSS...n.",
+        "....hhhSSSShhh..n.",
+        "....hhhhhhhhhh.Sn.",
+        "...cChhhhhhhhCcCn.",
+        "...cCChhhhhhCCc.n.",
+        "...cCCghhhhgCCc.n.",
+        "...cCCCgggCCCCc.n.",
+        "...cCCCCgCCCCCc.n.",
+        "...cCCCCgCCCCCc.N.",
+        "...qqqqqgqqqqqq.N.",
+        "....gggggggggg....",
+        "......ooo..ooo...."
+      ]
+    },
+    {
+      "id": "hero_mika", "hero": "hero_mika", "fixed": true, "note": "순례자 미카 — 챙 넓은 여행 모자 + 분홍 머리 + 배낭 + 방울 지팡이", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["ffe0c8", "f0c0a0", "6b35a8", "f3a0c0", "ffb6d8", "f087b5", "c05a8a", "bcdcff", "6a8fb0", "3a5a80", "f4ecd8", "d8c8a0", "e8ecf4", "8a91a2", "ffd84a", "c9962a", "ffffff", "b07a3e", "7a4a2e", "a06a3a", "6a4224", "9ed4ff", "3f7fd0", "ffffff", "5a3a24"],
+      "rows": [
+        "......kkkkk......g",
+        ".....kKKKKKk.....n",
+        "..kkkkkkkkkkkkk..n",
+        "....hHHHHHHHhd...n",
+        "...hHHsSSSSSShd..n",
+        "...hHHsSSSSSShd..n",
+        "...hHHsesSSeShd..n",
+        "...hHHbesSSebhd..n",
+        "...hH..SSSSSShd..n",
+        "..hHd...sSSs.hd..n",
+        ".kKhd.rcCCCcr.d.Sn",
+        ".kKKk.rcCgCCcr..n.",
+        ".kKKk.rcCCCCcr..n.",
+        ".kKKk.rcCgCCcr..n.",
+        "..kk..rcCCCCcr..n.",
+        "......rqCCCCqr..n.",
+        "......rqC..Cqr..N.",
+        ".......kK..Kk...N.",
+        ".......kK..Kk.....",
+        "......ooo..ooo...."
+      ]
+    },
+    {
+      "id": "hero_bark", "hero": "hero_bark", "fixed": true, "note": "권왕 바르크 — 민머리 상투 + 흰 팔자수염 + 우람한 근육 + 붕대 주먹", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["e8a87a", "c98a5e", "241724", "c97a55", "ffffff", "e8e0d0", "b8b0a0", "e8a87a", "c98a5e", "8a5a3a", "c94a46", "8c2f2f", "e8ecf4", "8a91a2", "f2bd41", "b8862a", "ffffff", "3b323d", "241724", "a06a3a", "6a4224", "ffffff", "d8d0c8", "ffd84a", "241724"],
+      "rows": [
+        "........hh........",
+        ".......hHHh.......",
+        "......sSSSSS......",
+        ".....sSSSSSSS.....",
+        "....sSSSSSSSSS....",
+        "....sSSSSSSSSS....",
+        "....sSeSSSeSSS....",
+        "....sSeSSSeSSS....",
+        "....shhhSShhhS....",
+        "...hh.hhSShh.hh...",
+        "..wwcCCsSSCCcww...",
+        ".wwXcCCCCCCCCcXww.",
+        ".wwXcCqCCCqCCcXww.",
+        "..w.cCCqCqCCCc.w..",
+        "....rRRRgRRRRR....",
+        "....kKkkkkkkKk....",
+        "...kKKk....kKKk...",
+        "...kKk......kKk...",
+        "...kKk......kKk...",
+        "..ooo........ooo.."
+      ]
+    },
+    {
+      "id": "hero_ling", "hero": "hero_ling", "fixed": true, "note": "무희 권사 링 — 리본 달린 양쪽 머리 경단 + 분홍 무희복 + 날리는 금빛 리본", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["ffe0c8", "f0c0a0", "241724", "f3a0b0", "3a3550", "241724", "120c18", "ff9ac0", "d84a7a", "8c2f4f", "f2bd41", "c9962a", "e8ecf4", "8a91a2", "f2bd41", "b8862a", "ffffff", "6b4226", "3a2418", "a06a3a", "6a4224", "c94a46", "8c2f2f", "ffd84a", "241724"],
+      "rows": [
+        "....HH.....HH.....",
+        "...HhHx...xHhH....",
+        "...HHHHHHHHHHH....",
+        "...HHHHHHHHHHHd...",
+        "..HHHHHHHHHHHHd...",
+        "..HHHsSSSSSSHHd...",
+        "..HHHsSSSSSSHd....",
+        "..HHHsesSSeSd.....",
+        "...HHbesSSebd.....",
+        "....H.SSSSSS......",
+        "r.....cCgCCc...r..",
+        ".r...cCCgCCCcSS.r.",
+        "..r.cCCCgCCCCc.r..",
+        "...rcCgggggCCcr...",
+        ".....cCCgCCCc.....",
+        ".....cCCgCCCCc....",
+        ".....qCCg.CCCq....",
+        "......sS...sS.....",
+        "......sS...sS.....",
+        ".....ooo..ooo....."
+      ]
+    },
+    {
+      "id": "hero_dorgan", "hero": "hero_dorgan", "fixed": true, "note": "철권 도르간 — 붉은 모히칸 + 얼굴 흉터 + 거대한 강철 건틀릿", "cx": 8.5, "use": [],
+      "keys": "sSebhHdcCqrRmMgGwkKnNxXyo",
+      "pal": ["e8b090", "c99070", "241724", "c97a55", "ff6a5a", "b8323f", "7a1a24", "6a7ac0", "4a5a9a", "2c3a6a", "5c4033", "3a2418", "e8ecf4", "8a94a8", "f2bd41", "b8862a", "ffffff", "5c4033", "3a2418", "a06a3a", "6a4224", "c94a46", "8c2f2f", "ffd84a", "241724"],
+      "rows": [
+        ".......hH.........",
+        "......hHHd........",
+        "......hHHd........",
+        ".....sShHdS.......",
+        "....sSSSSSSSS.....",
+        "....sSSSSSSSS.....",
+        "....sSeSSSeSS.....",
+        "....sSeSSxeSS.....",
+        "....sSSSSxSSS.....",
+        ".....SSbbbSS......",
+        "..mMm.cCsSCc.mMm..",
+        ".mMMMmcCCCCcmMMMm.",
+        ".mMMMMcCgCCcMMMMm.",
+        ".mMMMmcCCCCcmMMMm.",
+        "..mMm.kKkgkK.mMm..",
+        "......qCCCCq......",
+        "......qC..Cq......",
+        "......kK..Kk......",
+        "......KK..KK......",
+        ".....ooo..ooo....."
+      ]
     }
   ]
 }};
@@ -4217,6 +4635,7 @@ function newState() {
     placements: [{ uid: 1, kind: 'facility', defId: 'guild_reception', floor: GROUND, col: G.initialColLeft, level: 1, totalEarned: 0 }],
     guestHappy: {}, guestSatSum: {}, guestLeft: {}, seenGuests: null,
     run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null,
+    mercHappy: {}, mercLeft: {}, seenClasses: null,
     nextUid: 2,
     tierIdx: 0,
     discovered: [],
@@ -4260,7 +4679,9 @@ function loadGame() {
       if (refund) state.gold += refund;
       state.layout = 2;
     }
-    ['guestHappy', 'guestSatSum', 'guestLeft'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+    ['guestHappy', 'guestSatSum', 'guestLeft', 'mercHappy', 'mercLeft'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+    // 용병 직업 해금 도입 전 세이브: 이미 모든 직업을 만난 것으로 처리
+    if (!s.mercHappy) EXCL_CLASSES.forEach(c => { state.mercHappy[c.id] = 999; });
     state.placements = state.placements.filter(p => (p.kind === 'facility' ? FAC_MAP[p.defId] : DEC_MAP[p.defId]));
     state.placements.forEach(p => { if (p.kind === 'facility') p.level = clamp(p.level | 0, 1, FAC_MAP[p.defId].levels.length); });
     if (!state.open[GROUND]) state.open[GROUND] = { l: G.initialColLeft, r: G.initialColRight };
@@ -4296,6 +4717,8 @@ const guestVisitsOf = id => (state.guestVisits && state.guestVisits[id]) || 0;
 const SAT_CFG = Object.assign({ start: 50, useGain: 6, bonusRate: 0.4, missPenalty: 10, happyAt: 70, angryBelow: 40, faces: { happy: '😊', normal: '🙂', angry: '😠' } }, GAME_DATA.guests.satisfaction || {});
 const happyOf = id => (state.guestHappy && state.guestHappy[id]) || 0;
 const happyTotal = () => Object.values(state.guestHappy || {}).reduce((s, n) => s + n, 0);
+// 용병 직업별: 만족한 채 떠났거나 고용된 용병 수 (직업 해금용)
+const mercHappyOf = cls => (state.mercHappy && state.mercHappy[cls]) || 0;
 const leftOf = id => (state.guestLeft && state.guestLeft[id]) || 0;
 const leftTotal = () => Object.values(state.guestLeft || {}).reduce((s, n) => s + n, 0);
 // 평균 만족도 (해당 유형 또는 전체, 떠난 손님 기준) — 기록이 없으면 null
@@ -4317,6 +4740,7 @@ function isUnlocked(item) {
   if (u.type === 'expedition') return !!state.cleared[u.expeditionId];
   if (u.type === 'guest') return guestVisitsOf(u.guestId) >= (u.visits || 1);
   if (u.type === 'satisfaction') return (u.guestId ? happyOf(u.guestId) : happyTotal()) >= (u.happy || 1);
+  if (u.type === 'mercSat') return mercHappyOf(u.cls) >= (u.happy || 1);
   if (u.type === 'merchant') return !!(state.bought && state.bought[item.id]);
   return true;
 }
@@ -4334,6 +4758,10 @@ function lockReason(item) {
     if (!u.guestId) return `😊 손님 ${need}명 만족시키기 (${Math.min(need, happyTotal())}/${need})`;
     const g = GUEST_MAP[u.guestId], nm = g ? g.name : u.guestId;
     return `😊 「${nm}」 ${need}명 만족시키기 (${Math.min(need, happyOf(u.guestId))}/${need})${g && !isUnlocked(g) ? ' — 아직 오지 않는 손님' : ''}`;
+  }
+  if (u.type === 'mercSat') {
+    const c = CLASS_MAP[u.cls], need = u.happy || 1;
+    return `${c ? c.icon + ' ' + c.name : u.cls} 용병 ${need}명 만족시키기 (${Math.min(need, mercHappyOf(u.cls))}/${need})`;
   }
   if (u.type === 'merchant') return `떠돌이 상인에게 ${fmt(u.price || 0)}G에 구매`;
   return '';
@@ -4609,8 +5037,8 @@ function recomputeLayout(opts = {}) {
   }
   staticDirty = true;
   replanAgents();
-  if (state.tutorial === 2 && nav.reachFloors.has(GROUND - 1)) tutorialEvent('connect');
-  if (state.tutorial === 3 && hasUpperLodging()) tutorialEvent('inn');
+  // 튜토리얼: 층 연결 · 2F 숙소 같은 단계는 배치가 바뀔 때 확인
+  if (state.tutorial >= 0 && typeof tutorialSync === 'function' && tutorialSync()) { renderTutorial(); SoundFX.fanfare(); }
 }
 // ===== js/bake.js =====
 // bake.js — 시설/장식/이동시설 도트 베이킹 + 시설별 애니메이션
@@ -6023,7 +6451,10 @@ const CB = () => GAME_DATA.charbase || { bases: [] };
 const seedOf = o => o.seed || [o.hair, o.cloth, o.color, o.style, o.hat, o.lookId, o.heroId].join('|');
 function baseIdxOf(o) {
   const B = CB().bases;
-  if (!B || !B.length || o.ref != null) return -1;
+  if (!B || !B.length) return -1;
+  // 영웅: 전용 도트(fixed)가 있으면 항상 그것
+  if (o.heroId) { const hi = B.findIndex(b => b.hero === o.heroId); if (hi >= 0) return hi; }
+  if (o.ref != null) return -1;
   if (o.base != null) return o.base;
   const role = (o.weapon && WEAPON_CLASS[o.weapon]) || 'guest';
   let pool = B.map((b, i) => i).filter(i => !B[i].use || B[i].use.includes(role));
@@ -6033,7 +6464,7 @@ function baseIdxOf(o) {
 // 몸 도트 위에 무기 그림을 겹침 (용병·영웅 — weapon 이 있을 때만)
 function withWeapon(b, weapon) {
   const wp = weapon && (CB().weapons || {})[weapon];
-  if (!wp) return b.rows;
+  if (!wp || b.fixed) return b.rows;   // 영웅 전용 도트는 무기까지 직접 그려져 있음
   const g = b.rows.map(r => [...r]);
   wp.rows.forEach((r, dy) => [...r].forEach((ch, dx) => {
     const x = wp.at[0] + dx, y = wp.at[1] + dy;
@@ -6050,6 +6481,7 @@ function bottomOf(o) {
   return list[strHash('p' + seedOf(o)) % list.length];
 }
 function basePalette(bs, o) {
+  if (bs.fixed) return bs.pal.map(h => '#' + h);   // 영웅: 고유 색 그대로
   const b = baseInfo(bs), target = { hair: o.hair, top: o.color, bottom: bottomOf(o) };
   const mean = r => { const ls = b.pal.filter((_, i) => b.roles[i] === r).map(h => rgbToHsl(...hexRgb(h))[2]); return ls.length ? ls.reduce((a, c) => a + c, 0) / ls.length : 0.5; };
   const m = { hair: mean('hair'), top: mean('top'), bottom: mean('bottom') };
@@ -6061,7 +6493,7 @@ function buildSprite(o, frame) {
   const sx = base ? sprScale(o) : D.scaleX || 1.5, sy = base ? sprScale(o) : D.scaleY || 1.65;
   const w = sp.rows[0].length, h = sp.rows.length;
   const W = Math.round(w * sx), H = Math.round(h * sy);
-  const top = o.crown && (base ? CB().crown : D.crown) ? 3 : 0;                // 금관 자리
+  const top = o.crown && !(base && base.fixed) && (base ? CB().crown : D.crown) ? 3 : 0;   // 금관 자리 (영웅 전용 도트는 생략)
   const g = Array.from({ length: H + top }, () => new Array(W).fill(null));
   const pal = base ? basePalette(base, o) : o.keepOutfit ? sp.pal.map(h => '#' + h) : outfitPalette(sp, o);
   const keys = base ? baseInfo(base).keys : KEYS36;
@@ -6397,7 +6829,8 @@ function finishUse(a) {
       p.totalEarned = (p.totalEarned || 0) + earned;
       state.guestsServed++;
       state.fame += st.charm / 45 + (isJackpot ? 2 : 0);
-      a.sat = Math.min(100, a.sat + SAT_CFG.useGain + st.satisfactionAdd * SAT_CFG.bonusRate);
+      // 용병은 손님보다 만족도가 천천히 오름 (guests.js satisfaction.mercGainMult)
+      a.sat = Math.min(100, a.sat + (SAT_CFG.useGain + st.satisfactionAdd * SAT_CFG.bonusRate) * (a.role === 'merc' ? (SAT_CFG.mercGainMult || 1) : 1));
       (a.doneNeeds = a.doneNeeds || []).push(a.curNeed || def.interaction.satisfiesNeed);
       addFloatingText(fx, fy, floatLabel || `+${earned}G`, floatColor);
       if (a.role === 'hero') heroGain(a, def, st);
@@ -6423,6 +6856,7 @@ function finishUse(a) {
 function despawn(a) {
   if (a.role === 'guest' || a.role === 'merc') state.fame += Math.max(0, (a.sat - 40) / 20);
   if (a.role === 'guest' && a.typeId) recordGuestSatisfaction(a);
+  if (a.role === 'merc' && a.merc) recordMercSatisfaction(a);
   if (a.role === 'peddler') pushNews(`🧳 ${PEDDLER.name}이(가) 다음 장터로 떠났습니다.`);
   if (a.role === 'merc' && a.merc) pushNews(`🚪 용병 ${a.merc.name}(${CLASS_MAP[a.merc.cls].name})이(가) 고용되지 않은 채 길드를 떠났습니다.`);
   if (a.role === 'hero' && state.heroes[a.heroId]) {
@@ -6451,7 +6885,7 @@ function satMaxReward(a) {
   spawnParticles(a.x, a.y - CHAR_H(), 14, [PAL.goldHi, PAL.rubyHi, PAL.cream]);
   // 영웅 소개: 손님은 데이터의 heroIntro, 용병은 같은 직업의 영웅
   const heroIds = gt ? gt.heroIntro || [] : HEROES_DATA.filter(h => a.merc && h.cls === a.merc.cls).map(h => h.id);
-  const heroes = heroIds.map(id => HERO_MAP[id]).filter(h => h && heroInRun(h) && !heroState(h.id).joined && !heroState(h.id).visiting);
+  const heroes = heroIds.map(id => HERO_MAP[id]).filter(h => h && heroInRun(h) && heroRankOk(h) && !heroState(h.id).joined && !heroState(h.id).visiting);
   if (heroes.length && !heroVisiting() && Math.random() < MAX_REWARD.heroChance) {
     const h = pick(heroes);
     showEventBanner('🌟 영웅 소개!', `${who} → ${h.icon} ${h.name}`, `"제가 아는 분을 소개해 드릴게요!" — 곧 길드를 찾아옵니다`);
@@ -6489,6 +6923,17 @@ function satMaxReward(a) {
     SoundFX.coin();
   }
   SoundFX.fanfare();
+}
+// 용병 직업별 만족 기록 (떠날 때 또는 고용될 때 한 번) → 새 직업 해금 확인
+function recordMercSatisfaction(a) {
+  if (a.mercRecorded || !a.merc) return;
+  a.mercRecorded = true;
+  const cls = a.merc.cls;
+  state.mercLeft[cls] = (state.mercLeft[cls] || 0) + 1;
+  if (clamp(a.sat, 0, 100) >= SAT_CFG.happyAt) {
+    state.mercHappy[cls] = (state.mercHappy[cls] || 0) + 1;
+    checkNewUnlocks(`🗡️ ${CLASS_MAP[cls].name} 용병 만족`);
+  }
 }
 // 떠나는 손님의 만족도를 유형별로 기록 → 만족 해금(시설·새 손님) 확인
 function recordGuestSatisfaction(a) {
@@ -6617,6 +7062,7 @@ function hireMercAgent(agentId) {
   state.gold -= m.cost;
   const e = { id: state.nextExclId++, name: m.name, cls: m.cls, atk: m.atk, def: m.def, hp: m.hp, luck: m.luck, hair: m.hair, style: m.style, cloth: m.cloth, injured: 0, away: false };
   state.exclusives.push(e);
+  recordMercSatisfaction(a);   // 고용 순간의 만족도도 직업 해금에 반영
   a.role = 'excl'; a.exclId = e.id; a.merc = null; a.needs = []; a.leaving = false;
   if (a.state !== 'use') decideNext(a);
   SoundFX.fanfare();
@@ -6651,10 +7097,13 @@ const heroState = id => state.heroes[id] || (state.heroes[id] = { sat: 0, joined
 const tagCount = tag => state.placements.filter(p => p.kind === 'facility' && !isTransit(p) && FAC_MAP[p.defId].tags.includes(tag)).length;
 function heroReqStatus(h) {
   const facs = (h.req.facilities || []).map(r => ({ tag: r.tag, need: r.count, have: tagCount(r.tag) }));
-  return { fameOk: state.fame >= h.req.fame, facs, ok: state.fame >= h.req.fame && facs.every(f => f.have >= f.need) };
+  const rankOk = heroRankOk(h);
+  return { rankOk, fameOk: state.fame >= h.req.fame, facs, ok: rankOk && state.fame >= h.req.fame && facs.every(f => f.have >= f.need) };
 }
 const heroReqMet = h => heroReqStatus(h).ok;
 const heroInRun = h => (state.run || 1) >= minRunOf(h.id);   // 회차 전용 영웅
+// 영웅마다 필요한 협회 등급 (소개·초대장도 이 등급 전에는 불가)
+const heroRankOk = h => !h.req.rank || state.tierIdx >= tierIdxOf(h.req.rank);
 const heroVisiting = () => agents.some(a => a.role === 'hero');
 const heroHireChance = h => clamp(h.hireChance + state.tierIdx * 0.06 + gmBonus().heroHireBonus, 0.05, 0.95);
 const heroHireCost = h => Math.round(h.hireCost * gmBonus().hireCostMult);
@@ -6742,6 +7191,7 @@ function inviteHero(heroId) {
   const h = HERO_MAP[heroId], hs = heroState(heroId);
   if (!h || hs.joined || hs.visiting) return false;
   if (!heroInRun(h)) { showToast(`🔁 ${minRunOf(h.id)}회차부터 만날 수 있는 영웅이에요`); return false; }
+  if (!heroRankOk(h)) { showToast(`🎖️ 협회 ${h.req.rank}등급이 되어야 초대할 수 있어요`); return false; }
   if (state.inviteTickets <= 0) { showToast('🎟️ 초대장이 없어요'); return false; }
   if (heroVisiting()) { showToast('이미 다른 영웅이 방문 중이에요'); return false; }
   state.inviteTickets--;
@@ -6759,7 +7209,8 @@ function grantInvite(reason) {
 
 /* 용병 생성 (공격력·방어력·체력·운) */
 function genCandidate() {
-  const c = pick(EXCL_CLASSES);
+  // 해금된 직업 중에서만 (data/classes.js 의 unlock)
+  const pool = EXCL_CLASSES.filter(isUnlocked), c = pick(pool.length ? pool : EXCL_CLASSES.slice(0, 1));
   const lvl = 1 + state.tierIdx * 0.35;
   const b = c.bias;
   const atk = Math.round(rand(8, 13) * b.atk * lvl), def = Math.round(rand(6, 10) * b.def * lvl), hp = Math.round(rand(40, 58) * b.hp * lvl);
@@ -6787,6 +7238,7 @@ function startExpedition(expId, partyIds) {
   state.activeExp = { id: expId, party: partyIds.slice(), remaining: ex.durationSec, total: ex.durationSec };
   partyIds.forEach(id => { const e = exclById(id); if (e) { e.away = true; removeExclAgent(id); } });
   SoundFX.march();
+  tutorialEvent('expedition');
   pushNews(`⚔️ 토벌대가 「${ex.name}」(으)로 출정했습니다!`);
   showToast(`⚔️ ${ex.name} 출정!`);
   closeModal();
@@ -6847,9 +7299,21 @@ function checkNewGuests(reason) {
   SoundFX.fanfare();
   return names;
 }
+// 새 용병 직업 해금 (반환: 이름 목록)
+function checkNewClasses(reason) {
+  const now = EXCL_CLASSES.filter(isUnlocked).map(c => c.id);
+  if (!Array.isArray(state.seenClasses)) { state.seenClasses = now; return []; }
+  const fresh = now.filter(id => !state.seenClasses.includes(id));
+  if (!fresh.length) return [];
+  state.seenClasses = now;
+  const names = fresh.map(id => CLASS_MAP[id].icon + ' ' + CLASS_MAP[id].name + ' 용병');
+  pushNews(`🗡️ 새로운 용병이 찾아오기 시작했어요: ${names.join(', ')}${reason ? ` (${reason})` : ''}`);
+  SoundFX.fanfare();
+  return names;
+}
 function checkNewUnlocks(reason) {
-  const guestNames = checkNewGuests(reason);
-  const guestBanner = () => { if (guestNames.length) showEventBanner('👥 새 손님 등장!', guestNames.join(' · '), `${reason ? reason + ' — ' : ''}이제 길드에 찾아오기 시작해요 (📖 도감에서 확인)`); };
+  const guestNames = [...checkNewGuests(reason), ...checkNewClasses(reason)];
+  const guestBanner = () => { if (guestNames.length) showEventBanner('👥 새 손님·용병 등장!', guestNames.join(' · '), `${reason ? reason + ' — ' : ''}이제 길드에 찾아오기 시작해요 (📖 도감에서 확인)`); };
   const now = unlockables().filter(isUnlocked).map(it => it.id);
   if (!Array.isArray(state.seenUnlocks)) { state.seenUnlocks = now; guestBanner(); return []; }
   const seen = new Set(state.seenUnlocks), fresh = now.filter(id => !seen.has(id));
@@ -7704,6 +8168,7 @@ function digInfo(floor, col) {
 function doDig(di) {
   if (state.gold < di.cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
   state.gold -= di.cost;
+  state.tutDug = true;   // 튜토리얼 '넓히기' 단계
   if (di.type === 'down' || di.type === 'up') state.open[di.floor] = { l: di.l, r: di.r };
   else { const o = state.open[di.floor]; o.l = Math.min(o.l, di.l); o.r = Math.max(o.r, di.r); }
   recomputeLayout();
@@ -8239,34 +8704,97 @@ function exclRow(e, actions, where) {
 }
 let mercModalSig = '';
 const mercSig = () => visitingMercs().map(a => a.id).join(',') + '|' + state.exclusives.length;
+/* 🛡️ 용병단 창 — 탭: 소속 용병 · 방문 용병 · 직업 도감 / 목록에서 고르면 아래에 초상화 + 스탯창 */
+let mercTab = 'roster', mercSel = null;   // mercSel: 'e:소속ID' 또는 'a:에이전트ID'
+// 소속 용병의 겉모습 (게임 화면과 같은 도트)
+function exclLook(e) {
+  const a = agents.find(x => x.role === 'excl' && x.exclId === e.id);
+  if (a) return Object.assign({}, agentLook(a), { ui: true, badge: false });
+  let look;
+  if (e.heroId) { const h = HERO_MAP[e.heroId]; look = { hat: h.hat, color: h.color, hi: h.hi, hair: h.hair, weapon: h.weapon, cape: h.cape, style: h.style ?? 1 }; }
+  else { const c = CLASS_MAP[e.cls]; look = { hat: c.hat, cloth: e.cloth || null, color: c.color, hi: c.hi, hair: e.hair || PAL.walnut, weapon: c.weapon, style: e.style || 0 }; }
+  return Object.assign(lookOpts(Object.assign({ role: 'excl', heroId: e.heroId || null, crown: !!e.heroId }, look)), { ui: true });
+}
+const mercStatusText = e => (e.away ? '⚔️ 원정 중' : e.injured > 0 ? `🩹 요양 ${e.injured}일` : '🏠 길드');
+// 직업 성향 막대 (공격·방어·체력·운 배율)
+const biasBars = b => [['⚔️공격', b.atk, '#d9534f'], ['🛡️방어', b.def, '#3f7fd0'], ['❤️체력', b.hp, '#52b867'], ['🍀운', b.luck || 1, '#e0a83a']]
+  .map(([n, v, c]) => `<div class="text-[10px] flex justify-between"><span>${n}</span><span>×${v}</span></div>${bar(v, 1.5, c)}`).join('');
+function mercListRow(key, icon, name, sub, right, selected) {
+  return `<button class="px-card w-full text-left px-2 py-1 flex items-center gap-2 ${selected ? 'ring-2 ring-[#f2bd41]' : ''}" onclick="DG.mercSelect('${key}')">
+    <span class="text-base">${icon}</span><span class="flex-1 min-w-0"><b class="truncate">${name}</b> <span class="text-[10px]">${sub}</span></span><span class="text-[10px] shrink-0">${right}</span></button>`;
+}
 function renderExclusive() {
-  const full = regularExclCount() >= exclCapacity();
-  const roster = state.exclusives.map(e => exclRow(e, e.heroId || e.away ? '' : `<button class="px-btn px-btn-red px-1.5 py-0.5 text-[10px]" onclick="DG.dismiss(${e.id})">해고</button>`)).join('') || '<div class="text-[11px] text-[#5c3626]">아직 소속 용병이 없어요.</div>';
-  const vis = visitingMercs();
-  const cands = vis.map(a => exclRow(a.merc,
-    `<div class="flex flex-col gap-1"><button class="px-btn px-btn-green px-1.5 py-1 text-[10px]" ${full || state.gold < a.merc.cost ? 'disabled' : ''} onclick="DG.hireMerc(${a.id})">고용<br>${fmt(a.merc.cost)}G</button>
-     <button class="px-btn px-1 py-0.5 text-[9px]" onclick="DG.focusAgent(${a.id})">📍위치</button></div>`,
-    `<span class="text-[#3566b8]">${a.leaving ? '🚪 떠나는 중' : `🍺 ${floorLabel(a.floor)} 체류 중`}</span>`)).join('')
-    || `<div class="px-card p-2 text-[10px] text-[#5c3626]">지금 길드에 머무는 용병이 없어요. 용병은 수시로 찾아오며, 머리 위에 <b class="text-[#3566b8]">🗡️파란 배지</b>가 있어요.</div>`;
+  const full = regularExclCount() >= exclCapacity(), vis = visitingMercs();
   const heroOffer = agents.filter(a => a.role === 'hero' && state.heroes[a.heroId] && state.heroes[a.heroId].offer).map(a => {
     const h = HERO_MAP[a.heroId];
     return `<div class="px-card p-2 ring-2 ring-[#f2bd41] flex items-center gap-2"><div class="text-lg">${h.icon}</div><div class="flex-1 text-[11px]"><b>${h.name}</b> — 고용 제안 가능!<div class="text-[10px]">성공률 ${Math.round(heroHireChance(h) * 100)}% • ${fmt(heroHireCost(h))}G</div></div>
       <button class="px-btn px-btn-gold px-1.5 py-1 text-[10px]" ${state.gold < heroHireCost(h) ? 'disabled' : ''} onclick="DG.hireHero('${h.id}')">🤝 제안</button></div>`;
   }).join('');
+  const clsUn = EXCL_CLASSES.filter(isUnlocked).length;
+  const tabs = [['roster', `🛡️ 소속 ${regularExclCount()}/${exclCapacity()}`], ['visit', `🍺 방문 ${vis.length}`], ['classes', `📖 직업 ${clsUn}/${EXCL_CLASSES.length}`]];
+  let body = '', detail = '', portrait = null;
+  if (mercTab === 'roster') {
+    const list = state.exclusives.slice().sort((x, y) => powerOf(y) - powerOf(x));
+    if (!list.some(e => 'e:' + e.id === mercSel)) mercSel = list.length ? 'e:' + list[0].id : null;
+    body = list.map(e => { const c = e.heroId ? { icon: HERO_MAP[e.heroId].icon, name: '영웅' } : CLASS_MAP[e.cls]; return mercListRow('e:' + e.id, c.icon, e.name, c.name, `💪${powerOf(e)} · ${mercStatusText(e)}`, mercSel === 'e:' + e.id); }).join('')
+      || '<div class="px-card p-2 text-[11px] text-[#5c3626]">아직 소속 용병이 없어요. [🍺 방문] 탭에서 길드에 들른 용병을 고용하세요.</div>';
+    const e = mercSel && exclById(+mercSel.slice(2));
+    if (e) {
+      const c = e.heroId ? { icon: HERO_MAP[e.heroId].icon, name: '영웅 용병', desc: HERO_MAP[e.heroId].desc } : CLASS_MAP[e.cls];
+      const a = agents.find(x => x.role === 'excl' && x.exclId === e.id);
+      portrait = exclLook(e);
+      detail = `<div class="px-card p-2 flex gap-2 items-start">${portraitCanvas()}<div class="flex-1 min-w-0 space-y-0.5">
+          <div class="flex justify-between gap-1"><b>${e.name}</b><span class="text-[10px]">${mercStatusText(e)}</span></div>
+          <div class="text-[10px] text-[#5c3626]">${c.icon} ${c.name} • 전투력 <b>${powerOf(e)}</b></div>
+          <div class="text-[10px] leading-snug">${c.desc || ''}</div></div></div>
+        ${statBlock(e, 0, true)}
+        <div class="flex gap-1.5">${a ? `<button class="px-btn flex-1 py-1 text-[11px]" onclick="DG.focusAgent(${a.id})">📍 위치 보기</button>` : ''}
+          ${e.heroId || e.away ? '' : `<button class="px-btn px-btn-red flex-1 py-1 text-[11px]" onclick="DG.dismiss(${e.id})">해고</button>`}</div>`;
+    }
+  } else if (mercTab === 'visit') {
+    if (!vis.some(a => 'a:' + a.id === mercSel)) mercSel = vis.length ? 'a:' + vis[0].id : null;
+    body = vis.map(a => mercListRow('a:' + a.id, CLASS_MAP[a.merc.cls].icon, a.merc.name, CLASS_MAP[a.merc.cls].name, `💪${powerOf(a.merc)} · ${fmt(a.merc.cost)}G`, mercSel === 'a:' + a.id)).join('')
+      || `<div class="px-card p-2 text-[10px] text-[#5c3626]">지금 길드에 머무는 용병이 없어요. 용병은 수시로 찾아오며, 머리 위에 <b>🗡️파란 배지</b>가 있어요.</div>`;
+    const a = mercSel && vis.find(x => 'a:' + x.id === mercSel);
+    if (a) {
+      const m = a.merc, c = CLASS_MAP[m.cls];
+      portrait = Object.assign({}, agentLook(a), { ui: true, badge: false });
+      detail = `<div class="px-card p-2 flex gap-2 items-start">${portraitCanvas()}<div class="flex-1 min-w-0 space-y-0.5">
+          <div class="flex justify-between gap-1"><b>${m.name}</b><span class="text-[10px]">${a.leaving ? '🚪 떠나는 중' : `🍺 ${floorLabel(a.floor)}`}</span></div>
+          <div class="text-[10px] text-[#5c3626]">${c.icon} ${c.name} • 고용비 ${fmt(m.cost)}G</div>
+          ${satHtml(a.sat, '만족해서 떠나면 직업 해금에 반영')}</div></div>
+        ${statBlock(m, 0, true)}
+        <div class="flex gap-1.5"><button class="px-btn flex-1 py-1 text-[11px]" onclick="DG.focusAgent(${a.id})">📍 위치</button>
+          <button class="px-btn px-btn-green flex-1 py-1 text-[11px]" ${full || state.gold < m.cost ? 'disabled' : ''} onclick="DG.hireMerc(${a.id})">🛡️ ${fmt(m.cost)}G 고용</button></div>
+        ${full ? '<div class="text-[10px] text-[#b8323f]">⚠️ 정원이 가득 찼어요 (등급이 오르면 늘어나요)</div>' : ''}`;
+    }
+  } else {
+    body = EXCL_CLASSES.map(c => {
+      const un = isUnlocked(c), met = (state.mercLeft || {})[c.id] || 0, hp = mercHappyOf(c.id);
+      const opens = EXCL_CLASSES.filter(x => x.unlock && x.unlock.type === 'mercSat' && x.unlock.cls === c.id && !isUnlocked(x));
+      return `<div class="px-card p-2 space-y-1 ${un ? '' : 'opacity-60'}">
+        <div class="flex justify-between"><b>${un ? c.icon + ' ' + c.name : '🔒 ???'}</b><span class="text-[10px]">${un ? '찾아옴' : '잠김'}</span></div>
+        ${un ? `<div class="text-[10px] leading-snug">${c.desc || ''}</div>${biasBars(c.bias)}
+          <div class="text-[10px]">만난 용병 ${met}명 • 😊 만족 ${hp >= 999 ? '-' : hp}명</div>
+          ${opens.map(x => `<div class="text-[10px] text-[#6b35a8]">🔓 다음: ??? — ${lockReason(x)}</div>`).join('')}`
+          : `<div class="text-[10px] font-bold text-[#b8323f]">${lockReason(c)}</div>`}</div>`;
+    }).join('');
+  }
   mercModalSig = mercSig();
   openModal('🛡️ 용병단', `
-    <div class="text-[11px] px-card p-2">손님은 <b>일반 모험가</b>와 <b>용병</b>으로 나뉩니다. 용병은 시설을 이용하다 떠나는데, <b>머무는 동안만 고용</b>할 수 있어요 (캐릭터를 직접 눌러도 됨). 고용한 용병은 시설에서 단련하고 <b>⚔️ 토벌</b>에 나섭니다.
-    <div class="mt-1">정원 <b>${regularExclCount()}/${exclCapacity()}</b> (등급이 오르면 증가, 영웅 별도) • 전투력 = ${powerFormula()}</div></div>
+    <div class="text-[11px] px-card p-2">용병은 길드에 <b>머무는 동안만 고용</b>할 수 있어요. 고용한 용병은 시설에서 단련하고 <b>⚔️ 토벌</b>에 나섭니다. 새 직업의 용병은 지금 오는 용병을 <b>만족시키면</b> 찾아와요 (용병은 손님보다 만족도가 천천히 올라요).
+    <div class="mt-1 text-[10px]">정원 <b>${regularExclCount()}/${exclCapacity()}</b> (등급이 오르면 증가, 영웅 별도) • 전투력 = ${powerFormula()}</div></div>
     ${heroOffer}
-    <div class="font-bold">🍺 지금 길드에 머무는 용병 (${vis.length})</div>${cands}
-    <div class="font-bold pt-1">📋 소속 용병</div>${roster}`, { refresh: renderExclusive });
+    <div class="flex gap-1">${tabs.map(([k, n]) => `<button class="px-btn ${k === mercTab ? 'px-btn-gold' : ''} px-2 py-1 text-[11px] flex-1" onclick="DG.mercTab('${k}')">${n}</button>`).join('')}</div>
+    ${mercTab === 'classes' ? `<div class="grid sm:grid-cols-2 gap-1.5">${body}</div>` : `<div class="space-y-1">${body}</div>${detail ? `<div class="font-bold text-[11px] pt-1">📊 선택한 용병</div>${detail}` : ''}`}`, { refresh: renderExclusive });
+  if (portrait) drawPortrait($('agent-portrait'), portrait);
 }
 /* 캐릭터 정보창 — 손님: 이름(직업)·좋아하는 것·이번 방문·만족도 / 용병·영웅·소속 용병: + 스탯창 토글 */
 let agentStatsOpen = false;
 const TAG_NAME = { rest: '♨️휴식', lodging: '🛏️숙박', combat: '⚔️전투', food: '🍖음식', equipment: '🗡️장비', landmark: '🏛️랜드마크', entertainment: '🎲오락', social: '🍻사교', nature: '🌿자연', intel: '📰정보', mana: '✨마법', luxury: '💎고급', alchemy: '🧪연금', training: '🏋️훈련', sanitation: '🚻위생', shop: '🛍️상점', basic: '기본', decor: '🌼장식' };
 const tagName = t => TAG_NAME[t] || t;
 const needLabel = k => `${NEED_ICON[k] || ''}${(GAME_DATA.guests.needNames || {})[k] || k}`;
-const portraitCanvas = () => '<canvas id="agent-portrait" width="40" height="40" class="rounded border-2 border-[#241724] bg-[#2f2338] shrink-0" style="image-rendering:pixelated;width:72px;height:72px"></canvas>';
+const portraitCanvas = () => '<canvas id="agent-portrait" width="46" height="46" class="rounded border-2 border-[#241724] bg-[#2f2338] shrink-0" style="image-rendering:pixelated;width:72px;height:72px"></canvas>';
 function drawAgentPortrait(a) { drawPortrait($('agent-portrait'), Object.assign({}, agentLook(a), { ui: true, badge: false })); }
 // 스탯창 (접기/펼치기) — 막대는 전투력 기여도(스탯 × 가중치)
 function statBlock(e, agentId, alwaysOpen) {
@@ -8291,6 +8819,7 @@ function satHtml(sat, note) {
 const whereHtml = a => (a.leaving ? '🚪 떠나는 중' : a.state === 'use' && a.targetUid && placementByUid(a.targetUid) ? `${FAC_MAP[placementByUid(a.targetUid).defId].icon} ${floorLabel(a.floor)} 이용 중` : `🚶 ${floorLabel(a.floor)}`);
 function openAgentInfo(a) {
   if (a.role === 'peddler') { renderPeddler(); return; }
+  if (a.role === 'guest' || a.role === 'merc') tutorialEvent('agentInfo');
   const head = (body) => `<div class="px-card p-2 flex gap-2 items-start">${portraitCanvas()}<div class="flex-1 min-w-0 space-y-1">${body}</div></div>`;
   const maxNote = a.maxed ? '💯 만점 보상 받음' : '100이면 특별 보상!';
   if (a.role === 'guest') {
@@ -8387,7 +8916,10 @@ function renderSubjugation() {
     const ex = EXP_MAP[selExp];
     const pct = Math.round(successChance(power, ex.recPower) * 100);
     html += `<div class="px-card p-2 space-y-1"><div class="font-bold">👥 토벌대 편성 (최대 3명) — ${ex.name}</div>
-      ${avail.length ? avail.map(e => `<label class="flex items-center gap-2 text-[11px]"><input type="checkbox" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})"> ${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name} <span class="text-[10px]">(전투력 ${powerOf(e)} • 🍀${(e.luck || 0).toFixed(0)})</span></label>`).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
+      ${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => `<label class="px-card flex items-start gap-2 text-[11px] px-2 py-1 ${partySel.has(e.id) ? 'ring-2 ring-[#9c5de0]' : ''}"><input type="checkbox" class="mt-1" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})">
+          <span class="flex-1 min-w-0"><b>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name}</b> <span class="text-[10px]">${e.heroId ? '영웅' : CLASS_MAP[e.cls].name} • 전투력 <b>${powerOf(e)}</b></span>
+          <span class="block text-[10px]">⚔️${e.atk.toFixed(0)} 🛡️${e.def.toFixed(0)} ❤️${e.hp.toFixed(0)} 🍀${(e.luck || 0).toFixed(0)}</span></span></label>`).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
+      ${members.length ? `<div class="text-[10px] px-card p-1.5">파티 능력치 합계: ⚔️공격 <b>${members.reduce((s, e) => s + e.atk, 0).toFixed(0)}</b> · 🛡️방어 <b>${members.reduce((s, e) => s + e.def, 0).toFixed(0)}</b> · ❤️체력 <b>${members.reduce((s, e) => s + e.hp, 0).toFixed(0)}</b> · 🍀운 <b>${members.reduce((s, e) => s + (e.luck || 0), 0).toFixed(0)}</b>${staffEffect('powerMult') > 1 ? ` · 💂경비대장 +${Math.round((staffEffect('powerMult') - 1) * 100)}%` : ''}</div>` : ''}
       <div class="text-[11px]">파티 전투력 <b>${power}</b>${gmBonus().partyPowerMult > 1 ? ` <span class="text-[10px]">(길드장 +${Math.round((gmBonus().partyPowerMult - 1) * 100)}%)</span>` : ''} / 권장 ${ex.recPower} • 성공 확률 <b class="${pct >= 70 ? 'text-[#2f8243]' : 'text-[#b8323f]'}">${partySel.size ? pct : 0}%</b></div>
       <div class="text-[10px]">🍀 행운 보너스(보상 +20%) 확률 <b>${Math.round(luckyChance(members) * 100)}%</b> • 권장 전투력을 넘길수록 성공 확률이 올라가요</div>
       ${bar(power, ex.recPower, pct >= 70 ? '#52b867' : '#d9534f')}
@@ -8494,6 +9026,7 @@ function openDex(tab) {
   if (tab) dexTab = tab;
   SoundFX.click();
   renderDex();
+  tutorialEvent('dex');
 }
 function renderDex() {
   const gUn = GUEST_TYPES.filter(g => guestVisitsOf(g.id) > 0).length;
@@ -8516,15 +9049,22 @@ function renderHeroes() {
     if (hs.offer) action = `<button class="px-btn px-btn-gold w-full py-1 text-[11px]" ${state.gold < heroHireCost(h) ? 'disabled' : ''} onclick="DG.hireHero('${h.id}')">🤝 고용 제안 (${fmt(heroHireCost(h))}G • 성공률 ${Math.round(heroHireChance(h) * 100)}%)</button>`;
     else if (!hs.joined && !hs.visiting) action = `<button class="px-btn px-btn-purple w-full py-1 text-[11px]" ${state.inviteTickets <= 0 || busy ? 'disabled' : ''} onclick="DG.inviteHero('${h.id}')">🎟️ 초대장으로 지금 초대하기 ${busy ? '(다른 영웅 방문 중)' : ''}</button>`;
     return `<div class="px-card p-2 space-y-1 ${hs.joined ? 'ring-2 ring-[#f2bd41]' : hs.offer ? 'ring-2 ring-[#f087b5]' : ''}">
-      <div class="flex justify-between"><b>${h.icon} ${h.name} <span class="text-[10px] font-normal">${CLASS_MAP[h.cls] ? CLASS_MAP[h.cls].icon + CLASS_MAP[h.cls].name : ''}</span></b><span class="text-[10px] font-bold">${status}</span></div>
-      <div class="text-[10px]">${h.desc}</div>
-      <div class="text-[10px]">방문 조건: ${rs.fameOk ? '✅' : '❌'} ★명성 ${fmt(state.fame)}/${h.req.fame} • ${facTxt}</div>
+      <div class="flex gap-2 items-start"><canvas id="hero-pv-${h.id}" width="46" height="46" class="rounded border-2 border-[#241724] bg-[#2f2338] shrink-0" style="image-rendering:pixelated;width:56px;height:56px"></canvas>
+      <div class="flex-1 min-w-0 space-y-0.5"><div class="flex justify-between gap-1"><b>${hs.met ? h.icon + ' ' + h.name : '❓ ' + h.name} <span class="text-[10px] font-normal">${CLASS_MAP[h.cls] ? CLASS_MAP[h.cls].icon + CLASS_MAP[h.cls].name : ''}</span></b><span class="text-[10px] font-bold shrink-0">${status}</span></div>
+      <div class="text-[10px]">${h.desc}${hs.met ? '' : ' <span class="text-[#8a5539]">(아직 만나지 못함)</span>'}</div></div></div>
+      <div class="text-[10px]">방문 조건: ${h.req.rank ? `${rs.rankOk ? '✅' : '❌'} 🎖️협회 ${h.req.rank}등급 • ` : ''}${rs.fameOk ? '✅' : '❌'} ★명성 ${fmt(state.fame)}/${fmt(h.req.fame)} • ${facTxt}</div>
       <div class="text-[10px]">만족도 ${Math.round(hs.sat)}/100 ${hs.sat >= 100 && !hs.joined ? '(최대 — 다음 방문 때 바로 제안 가능)' : ''}</div>${bar(hs.sat, 100, '#f087b5')}
       <div class="text-[10px]">능력치: ${statLine({ atk: h.stats.atk, def: h.stats.def, hp: h.stats.hp, luck: h.stats.luck })} • 고용비 ${fmt(heroHireCost(h))}G</div>
       ${action}</div>`;
   }).join('');
   openModal('🌟 영웅 용병', `<div class="px-card p-2 text-[11px]">영웅 용병은 <b>원하는 시설 조건</b>을 갖추면 가끔 길드를 찾아옵니다 (🎟️초대장으로 바로 부를 수도 있어요). 좋아하는 시설을 이용하며 만족도가 오르고, <b>만족도 100</b>이 되면 머무는 동안 고용을 제안할 수 있어요. 협상이 결렬돼도 만족도는 유지됩니다.
     <div class="mt-1 font-bold">🎟️ 보유 초대장: ${state.inviteTickets}장 <span class="font-normal text-[10px]">(첫 토벌 클리어 · 반기 평가 5위 이내 · 협회 이벤트로 획득)</span></div></div>${html}`, { refresh: renderHeroes });
+  // 영웅 초상화 — 아직 만나지 못한 영웅은 실루엣
+  HEROES_DATA.forEach(h => {
+    const cv = $('hero-pv-' + h.id); if (!cv) return;
+    drawPortrait(cv, lookOpts({ role: 'hero', heroId: h.id, crown: true, ui: true }));
+    if (!heroState(h.id).met) { const c = cv.getContext('2d'); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#120c18'; c.fillRect(0, 0, cv.width, cv.height); c.globalCompositeOperation = 'source-over'; }
+  });
 }
 function renderRanking() {
   const list = rankingList();
@@ -8644,14 +9184,39 @@ function openResetConfirmModal() {
 /* =========================================================================
    14. 튜토리얼 (협회 수습 서기 레온)
    ========================================================================= */
+// 처음 하는 사람도 따라올 수 있게: 설명(btn) 단계와 직접 해 보기(wait) 단계를 섞음. wait 단계는 해내면 자동으로 넘어감
 const TUT = [
   { text: '어서 오세요, 길드장님! 저는 협회 수습 서기 레온입니다. 이 미궁 길드를 대륙 최고의 S급 길드로 키우는 걸 도와드릴게요!', btn: '좋아요!' },
-  { text: '먼저 손님이 쓸 시설이 필요해요. 하단 [🏗️ 시설]을 누르거나 1F의 빈 칸(+)을 눌러 선술집이나 모험가 상점을 지어보세요.', wait: 'build', pulse: 'dock-btn-facility' },
+  { text: '이 게임은 길드에 시설을 지어 모험가 손님을 받고, 손님이 쓰는 돈과 명성으로 협회 등급(F → S)을 올리는 경영 게임이에요. 화면은 드래그로 이동, 휠(또는 Ctrl+드래그)로 확대할 수 있어요.', btn: '알겠어요' },
+  { text: '먼저 시설을 지어요. 하단 [🏗️ 시설]을 누르거나 1F의 빈 칸(+)을 눌러 🍺 선술집이나 🎒 모험가 상점을 지어보세요. 손님이 이용할 때마다 돈이 들어와요!', wait: 'build', pulse: 'dock-btn-facility' },
   { text: '2F를 쓰려면 층을 이어야 해요! [🪜 이동]에서 나무 계단을 골라 1F에 하나 지으면 바로 위 2F와 연결돼요. (R 키로 좌우 반전)', wait: 'connect', pulse: 'dock-btn-transit' },
-  { text: '좋아요! 이제 2F에 숙소를 지어 볼까요? [🏗️ 시설]에서 모험가 여관을 골라 2F 빈 칸에 지으세요. 2F~3F 생활 구역은 숙박 시설 ★선호 구역이에요!', wait: 'inn', pulse: 'dock-btn-facility' },
-  { text: '훌륭해요! 손님 중 머리 위에 🗡️파란 배지가 있는 건 용병이에요. 머무는 동안 캐릭터를 누르거나 [🛡️ 용병단]에서 고용하세요. 단련 후 [⚔️ 토벌]에 보내면 새 시설이 해금됩니다!', wait: 'hire', pulse: 'dock-btn-exclusive' },
-  { text: '완벽합니다! 콤보 조건은 비밀이라 시설을 이리저리 붙여 지으며 찾아야 해요. 선호 구역에 지으면 ★보너스! 시설 조건을 갖추면 🌟영웅 용병도 찾아온답니다. 건승을 빕니다!', btn: '시작하기' }
+  { text: '좋아요! 이제 2F에 숙소를 지어 볼까요? [🏗️ 시설]에서 모험가 여관을 골라 2F 빈 칸에 지으세요. 2F~3F 생활 구역은 숙박 시설의 ★선호 구역이라 보너스가 붙어요!', wait: 'inn', pulse: 'dock-btn-facility' },
+  { text: '길드를 돌아다니는 손님을 직접 눌러 보세요! 이름·직업과 💗좋아하는 것(욕구), 만족도를 볼 수 있어요. 머리 위 아이콘(🍺🛍️💤 등)은 지금 찾고 있는 시설이에요.', wait: 'agentInfo' },
+  { text: '손님이 원하는 시설을 이용하면 만족도가 오르고, 못 찾으면 실망해요. 만족도 75 이상으로 떠난 😊만족 손님이 쌓이면 새 시설·새 손님이 해금돼요! 하단 [📖 도감]에서 다음 목표를 확인해 보세요.', wait: 'dex', pulse: 'dock-btn-dex' },
+  { text: '길드가 좁아지면 넓혀요! 열린 칸 바로 옆, 맨 위층의 위(🏗️ 증축), 맨 아래층의 아래(⛏️ 굴착)를 누르면 공사할 수 있어요. 돈이 모이면 한 번 넓혀 보세요.', wait: 'dig' },
+  { text: '손님 중 머리 위에 🗡️파란 배지가 있는 건 용병이에요. 머무는 동안 캐릭터를 누르거나 [🛡️ 용병단]에서 고용하세요!', wait: 'hire', pulse: 'dock-btn-exclusive' },
+  { text: '고용한 용병은 길드 시설을 이용하며 저절로 강해져요. [⚔️ 토벌]에서 토벌을 고르고 파티를 편성해 출정해 보세요! 처음 클리어하면 새 시설이 열려요.', wait: 'expedition', pulse: 'dock-btn-subjugation' },
+  { text: '기본은 끝이에요! 💡 시설을 나란히 지으면 숨은 🔗콤보가, 구역에 맞게 지으면 ★보너스가 붙어요. 등급이 오르면 🌟영웅과 👔경영도 열려요. 막히면 상단 [❓ 안내서]를 펼쳐 보세요. 건승을 빕니다!', btn: '시작하기' }
 ];
+// 각 wait 단계를 이미 해냈는지 (해냈으면 자동으로 다음 단계)
+const TUT_DONE = {
+  build: () => state.placements.some(p => p.kind === 'facility' && !isTransit(p) && p.defId !== 'guild_reception'),
+  connect: () => nav.reachFloors.has(GROUND - 1),
+  inn: () => hasUpperLodging(),
+  dig: () => !!state.tutDug,
+  hire: () => state.exclusives.some(e => !e.heroId),
+  expedition: () => clearedCount() > 0 || !!state.activeExp
+};
+function tutorialSync() {
+  let moved = false;
+  while (state.tutorial >= 0 && state.tutorial < TUT.length) {
+    const t = TUT[state.tutorial];
+    if (!t.wait || !TUT_DONE[t.wait] || !TUT_DONE[t.wait]()) break;
+    state.tutorial++; moved = true;
+  }
+  if (state.tutorial >= TUT.length) state.tutorial = -1;
+  return moved;
+}
 function renderTutorial() {
   document.querySelectorAll('.tutorial-pulse').forEach(el => el.classList.remove('tutorial-pulse'));
   const box = $('tutorial-box');
@@ -8668,7 +9233,8 @@ function renderTutorial() {
 function tutorialEvent(ev) {
   if (state.tutorial < 0) return;
   const t = TUT[state.tutorial];
-  if (t && t.wait === ev) { state.tutorial++; SoundFX.fanfare(); renderTutorial(); saveGame(); }
+  if (t && t.wait === ev) { state.tutorial++; tutorialSync(); SoundFX.fanfare(); renderTutorial(); saveGame(); }
+  else if (tutorialSync()) { renderTutorial(); saveGame(); }
 }
 function onTutorialActionClick() {
   SoundFX.click();
@@ -8676,11 +9242,55 @@ function onTutorialActionClick() {
   if (!t || !t.btn) return;
   state.tutorial++;
   if (state.tutorial >= TUT.length) state.tutorial = -1;
-  // 이미 조건을 만족한 단계는 자동 통과
-  if (state.tutorial === 2 && nav.reachFloors.has(GROUND - 1)) state.tutorial = 3;
-  if (state.tutorial === 3 && hasUpperLodging()) state.tutorial = 4;
+  tutorialSync();   // 이미 해낸 단계는 자동 통과
   renderTutorial();
   saveGame();
+}
+/* ❓ 길드 안내서 — 언제든 열어 보는 도움말 (처음 하는 사람용) */
+const GUIDE = [
+  { id: 'basics', t: '🏁 기본 흐름', h: `<ol class="space-y-1" style="list-style:decimal;padding-left:18px">
+      <li><b>시설을 짓는다</b> — 빈 칸(+)을 누르거나 하단 [🏗️ 시설].</li>
+      <li><b>손님이 찾아와</b> 원하는 시설을 이용하고 <b>돈(🪙)</b>과 <b>명성(★)</b>을 남겨요.</li>
+      <li>돈으로 시설을 더 짓고, 강화하고(시설을 눌러 ⬆️), 길드를 넓혀요.</li>
+      <li>명성·매력·콤보·토벌로 <b>길드 점수</b>가 오르면 <b>협회 등급</b>이 F → S로 올라가요. <b>S등급이 목표!</b></li>
+      <li>등급이 오를수록 새 시설·손님·영웅·경영 기능이 열려요.</li></ol>` },
+  { id: 'guests', t: '👥 손님과 욕구', h: `<div>손님마다 <b>좋아하는 것(욕구)</b>이 있어요. 손님을 눌러 확인하세요.</div>
+      <div>${Object.entries(GAME_DATA.guests.needNames || {}).map(([k, n]) => `${NEED_ICON[k] || ''}${n}`).join(' · ')}</div>
+      <div>머리 위 아이콘은 <b>지금 찾는 시설</b>이에요. 그런 시설이 없거나 갈 수 없으면(계단 미연결) 만족도가 떨어져요.</div>
+      <div>💡 다양한 욕구를 채울 수 있게 여러 종류의 시설을 골고루 지으세요.</div>` },
+  { id: 'sat', t: '😊 만족도와 해금', h: `<div>손님은 만족도 <b>50</b>에서 시작해 원하는 시설을 이용할 때마다 올라요. 장식·콤보·★선호 구역은 더 크게 올려 줘요.</div>
+      <div>만족도 <b>${SAT_CFG.happyAt} 이상</b>으로 떠난 손님 = <b>😊 만족 손님</b>. 이 수가 쌓이면 <b>새 시설·새 손님</b>이 해금돼요 (📖 도감에서 조건 확인).</div>
+      <div>만족도 <b>100</b>을 찍은 손님은 팁·용병 소개·새 손님 소개·설계도, 가끔은 <b>🌟영웅 소개</b>까지 해 줘요.</div>` },
+  { id: 'build', t: '🏗️ 층과 공사', h: `<div>위에서부터 <b>6F~2F(지상)</b> · <b>1F(입구)</b> · <b>B1~B6(지하)</b>.</div>
+      <div>🏗️ <b>증축</b>: 맨 위층의 바로 위 칸 · ⛏️ <b>굴착</b>: 맨 아래층의 바로 아래 칸 · 좌우 확장: 열린 칸 바로 옆.</div>
+      <div>🪜 <b>계단</b>은 지은 층과 <b>바로 위층</b>을 이어요 (2F로 가려면 1F에, B1로 가려면 B1에). 연결되지 않은 층의 시설은 ⚠️ 단절 — 손님이 못 가요.</div>
+      <div>🛗 승강기는 같은 열로 위아래 이어 쌓으면 더 빠르게 이동해요.</div>` },
+  { id: 'combo', t: '🔗 콤보와 구역', h: `<div><b>콤보</b>: 특정 시설을 나란히·같은 층·위아래로 지으면 발동하는 숨은 보너스(수익·매력·만족). 조건은 비밀 — 직접 찾아보세요!</div>
+      <div><b>구역</b>: 층마다 구역이 있어요 (지상 상권·생활·마탑·단련·심층). 시설의 <b>★선호 구역</b>에 지으면 수익·만족 보너스.</div>
+      <div><b>장식</b>: 양옆 시설에 매력·만족 오라를 줘요.</div>` },
+  { id: 'merc', t: '🛡️ 용병과 토벌', h: `<div>🗡️ 파란 배지 = 길드에 들른 <b>용병</b>. 머무는 동안만 고용할 수 있어요 (캐릭터 클릭 또는 [🛡️ 용병단]).</div>
+      <div>고용한 용병은 시설을 이용하며 <b>자동으로 단련</b>돼요. 전투력 = ${powerFormula()}.</div>
+      <div>[⚔️ 토벌]에서 최대 3명을 보내요. <b>권장 전투력</b>을 넘길수록 성공 확률↑. 처음 클리어하면 새 시설이 열려요.</div>
+      <div>새 직업의 용병은 지금 오는 용병을 <b>만족시키면</b> 찾아와요 ([🛡️ 용병단] → 📖 직업 탭).</div>` },
+  { id: 'hero', t: '🌟 영웅', h: `<div>영웅은 <b>협회 등급 · 명성 · 좋아하는 시설</b> 조건을 채우면 가끔 길드를 찾아와요 ([🌟 영웅]에서 조건 확인).</div>
+      <div>좋아하는 시설을 이용할수록 만족도가 오르고, <b>100</b>이 되면 머무는 동안 고용을 제안할 수 있어요. 실패해도 만족도는 유지돼요.</div>
+      <div>🎟️ 초대장이나 만족도 100 손님의 소개로도 만날 수 있어요.</div>` },
+  { id: 'manage', t: '👔 경영 (후반)', h: `<div>협회 <b>${MANAGE.unlockRank}등급</b>부터 [👔 경영]이 열려요.</div>
+      <div><b>직원</b>: 매일 급여를 받는 대신 수입·만족도·손님 수·유지비·단련·토벌을 도와요.</div>
+      <div><b>축제</b>: 큰돈을 들여 며칠간 손님을 크게 늘려요 (쿨타임 있음).</div>
+      <div><b>시설 Lv.4·5</b>: 높은 등급이 되면 시설 정보 창에서 강화할 수 있어요.</div>` },
+  { id: 'run', t: '🔁 회차', h: `<div><b>${RUNS.clearRank}등급</b>을 달성하면 회차 클리어! 계속 플레이하거나 다음 회차를 시작할 수 있어요.</div>
+      <div>2회차부터: ⏩ 배속 해금 · 시작 자금 보너스 · 지난 회차 콤보 힌트 · 새 손님과 영웅 · 진 엔딩.</div>` }
+];
+let guideTopic = 'basics';
+function openGuide(topic) {
+  if (mode) cancelInteractionMode();
+  if (topic) guideTopic = topic;
+  SoundFX.click();
+  const g = GUIDE.find(x => x.id === guideTopic) || GUIDE[0];
+  openModal('📘 길드 안내서', `<div class="flex flex-wrap gap-1">${GUIDE.map(x => `<button class="px-btn ${x.id === g.id ? 'px-btn-gold' : ''} px-2 py-0.5 text-[10px]" onclick="DG.guide('${x.id}')">${x.t}</button>`).join('')}</div>
+    <div class="px-card p-2.5 text-[11px] space-y-1.5 leading-relaxed"><div class="font-bold text-[12px]">${g.t}</div>${g.h}</div>
+    ${state.tutorial < 0 ? '<button class="px-btn w-full py-1 text-[11px]" onclick="DG.restartTutorial()">🎓 튜토리얼 처음부터 다시 보기</button>' : ''}`);
 }
 function skipTutorial() { state.tutorial = -1; renderTutorial(); saveGame(); }
 function drawLeonPortrait() {
@@ -8750,6 +9360,10 @@ function updateDockBadges() {
 const DG = {
   confirmDig() { if (pendingDig) doDig(pendingDig); },
   catalogTab(k) { catalogKind = k; SoundFX.click(); renderCatalog(); },
+  guide(id) { openGuide(id); },
+  restartTutorial() { state.tutorial = 0; closeModal(); renderTutorial(); saveGame(); },
+  mercTab(k) { mercTab = k; mercSel = null; SoundFX.click(); renderExclusive(); },
+  mercSelect(key) { mercSel = key; SoundFX.click(); const b = $('modal-body'), st = b.scrollTop; renderExclusive(); b.scrollTop = st; },
   hireStaff(id) { hireStaff(id); renderManage(); },
   fireStaff(id) { fireStaff(id); renderManage(); },
   startFestival() { startFestival(); renderManage(); },
@@ -8840,7 +9454,7 @@ const DG = {
 };
 Object.assign(window, {
   DG, closeModal, openModal, openGuildMasterProfile, openDockModal, focusFirstUnreachable, focusCameraZone, setZoom, setSpeed,
-  toggleMute, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex
+  toggleMute, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide
 });
 // ===== js/title.js =====
 // title.js — 첫 화면(게임 시작 · 불러오기 · 설정) + 길드장 선임(유형 3종) + 설정 저장
