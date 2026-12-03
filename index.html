@@ -2939,6 +2939,7 @@ window.GAME_DATA = {"config":{
 },"charbase":{
   "schemaVersion": 2,
   "scale": 2,
+  "outline": 2,
   "crown": true,
   "keys":  "hHdsSebtTwpPkKmMgonNcCx",
   "pal":   ["817575", "635757", "3b2f2f", "ebaf82", "ffc396", "191919", "ffb6c1", "ac3a3a", "8e1c1c", "ffffff", "2980b9", "1f6390", "6b4226", "4a2c1a", "dfe3ea", "8a91a2", "e0b040", "2c1a14", "b07a3e", "6b4a2a", "7fe6f5", "2a8ab0", "e8e0d0"],
@@ -5242,14 +5243,31 @@ function buildSprite(o, frame) {
     [[cx - 3, y1], [cx + 3, y1], [cx - 3, y0], [cx + 3, y0], [cx - 1, y0], [cx + 1, y0]].forEach(([x, y]) => { if (x >= 0 && x < W && !g[y][x]) g[y][x] = PAL.ink; });
     for (let x = cx - 2; x <= cx + 2; x += 2) if (y0 - 1 >= 0 && !g[y0 - 1][x]) g[y0 - 1][x] = PAL.ink;
   }
-  const cv = newCanvas(W, H + top), c = cv.getContext('2d');
-  for (let y = 0; y < H + top; y++) for (let x = 0; x < W; x++) if (g[y][x]) { c.fillStyle = g[y][x]; c.fillRect(x, y, 1, 1); }
-  cv.foot = H + top - 1; cv.cx = cx;
+  // 검은 테두리 (outline 칸 두께 · 0 = 없음): 몸 바깥 빈칸 중 몸에 닿은 칸을 잉크색으로, 두께만큼 반복
+  const t = outlineOf(o);
+  const GW = W + t * 2, GH = H + top + t * 2;
+  let gg = g;
+  if (t) {
+    gg = Array.from({ length: GH }, (_, y) => Array.from({ length: GW }, (_, x) => (g[y - t] && g[y - t][x - t]) || null));
+    for (let pass = 0; pass < t; pass++) {
+      const add = [];
+      for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) {
+        if (gg[y][x]) continue;
+        if ((gg[y - 1] && gg[y - 1][x]) || (gg[y + 1] && gg[y + 1][x]) || gg[y][x - 1] || gg[y][x + 1]) add.push([x, y]);
+      }
+      add.forEach(([x, y]) => { gg[y][x] = OUTLINE_INK; });
+    }
+  }
+  const cv = newCanvas(GW, GH), c = cv.getContext('2d');
+  for (let y = 0; y < GH; y++) for (let x = 0; x < GW; x++) if (gg[y][x]) { c.fillStyle = gg[y][x]; c.fillRect(x, y, 1, 1); }
+  cv.foot = H + top - 1 + t; cv.cx = cx + t;
   return cv;
 }
+const OUTLINE_INK = '#1a1020';
+const outlineOf = o => (o.outline != null ? o.outline : CB().outline || 0);
 function spriteKeyOf(o) {
   const bi = baseIdxOf(o);
-  if (bi >= 0) return 'base' + bi + '|' + (o.crown ? 1 : 0) + '|' + (o.weapon || '') + '|' + (o.keepOutfit ? 'orig' : [o.hair, o.color, bottomOf(o)].join(','));
+  if (bi >= 0) return 'base' + bi + '|' + (o.crown ? 1 : 0) + '|' + (o.weapon || '') + '|o' + outlineOf(o) + '|' + (o.keepOutfit ? 'orig' : [o.hair, o.color, bottomOf(o)].join(','));
   return 'ref' + refSpriteOf(o) + '|' + (o.crown ? 1 : 0) + '|' + (o.keepOutfit ? 'orig' : [o.color, o.cape, o.pants].join(','));
 }
 
@@ -7319,7 +7337,7 @@ function drawLeonPortrait() {
   const look = { base: bi >= 0 ? bi : null, seed: 'leon', hair: '#c97b3a', color: PAL.sapphireMid, pants: '#3a3550', weapon: 'scroll' };
   const s = getSprite(look, 0, 1);
   c.imageSmoothingEnabled = false;
-  c.drawImage(s, 22 - s.cx * 1.5, 44 - (s.foot - 3) * 1.5, s.width * 1.5, s.height * 1.5);
+  c.drawImage(s, 22 - s.cx * 1.5, 44 - (s.foot - 5) * 1.5, s.width * 1.5, s.height * 1.5);
 }
 
 /* =========================================================================
