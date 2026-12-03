@@ -326,14 +326,18 @@ function drawAgent(c, a) {
     }
   }
 }
-// 클릭 판정용: 월드 좌표 근처의 고용 가능한 캐릭터
+// 클릭 판정용: 월드 좌표 근처의 캐릭터 (손님·용병·영웅·소속 용병·상인)
+// 고용 가능한 용병·영웅·상인은 판정을 넉넉하게, 손님·소속 용병은 몸 크기만큼만 (시설 클릭을 너무 가리지 않게)
 function agentAt(wx, wy) {
   let best = null, bd = Infinity;
+  const ch = CHAR_H();
   agents.forEach(a => {
-    if (a.x < 0 || !(a.role === 'merc' || a.role === 'hero' || a.role === 'peddler')) return;
-    // 작은 캐릭터도 누르기 쉽게 판정은 몸보다 조금 넉넉하게
-    const ch = CHAR_H(), dx = Math.abs(wx - a.x), dy = (a.y - ch * 0.45) - wy;
-    if (dx <= Math.max(7, ch * 0.25) && Math.abs(dy) <= Math.max(11, ch * 0.45) && dx + Math.abs(dy) < bd) { bd = dx + Math.abs(dy); best = a; }
+    if (a.x < 0 || a.alpha < 0.5) return;
+    const vip = a.role === 'merc' || a.role === 'hero' || a.role === 'peddler';
+    const rx = vip ? Math.max(7, ch * 0.25) : Math.max(5, ch * 0.22), ry = vip ? Math.max(11, ch * 0.45) : ch * 0.5;
+    const dx = Math.abs(wx - a.x), dy = (a.y - ch * 0.45) - wy;
+    const d = dx + Math.abs(dy) - (vip ? 4 : 0);
+    if (dx <= rx && Math.abs(dy) <= ry && d < bd) { bd = d; best = a; }
   });
   return best;
 }

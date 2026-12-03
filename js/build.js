@@ -258,7 +258,7 @@ canvas.addEventListener('pointerdown', e => {
     const [a, b] = [...pointers.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: cam.zoom };
     drag = null;
-  } else drag = { sx: e.offsetX, sy: e.offsetY, cx: cam.x, cy: cam.y, moved: false };
+  } else drag = { sx: e.offsetX, sy: e.offsetY, cx: cam.x, cy: cam.y, z0: cam.zoom, zoom: e.ctrlKey || e.metaKey, moved: false };
 });
 canvas.addEventListener('pointermove', e => {
   const pt = pointers.get(e.pointerId);
@@ -272,7 +272,9 @@ canvas.addEventListener('pointermove', e => {
   if (drag) {
     const dx = e.offsetX - drag.sx, dy = e.offsetY - drag.sy;
     if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
-    if (drag.moved) { cam.x = drag.cx - dx / cam.zoom; cam.y = drag.cy - dy / cam.zoom; clampCam(); }
+    // 드래그 = 화면 이동 · Ctrl(맥은 ⌘)+드래그 = 확대/축소 (위로 끌면 확대, 처음 누른 곳 기준)
+    if (drag.moved && drag.zoom) zoomAt(drag.sx, drag.sy, clamp(drag.z0 * Math.exp(-dy * 0.006), 0.6, 3));
+    else if (drag.moved) { cam.x = drag.cx - dx / cam.zoom; cam.y = drag.cy - dy / cam.zoom; clampCam(); }
   }
   const w = screenToWorld(e.offsetX, e.offsetY);
   hover = cellAt(w.x, w.y);

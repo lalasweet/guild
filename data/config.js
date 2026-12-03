@@ -10,10 +10,11 @@ GAME_DATA.config = {
     "skyH": 76,
     "bottomMargin": 48,
     "groundFloor": 5,
-    "initialOpenFloors": [5, 6],
+    "initialOpenFloors": [4, 5],
     "initialColLeft": 6,
     "initialColRight": 13
   },
+  "powerWeights": { "atk": 1.1, "def": 1, "hp": 1.1, "luck": 1 },
   "guestFlow": {
     "baseSec": 14,
     "minSec": 2.4,
@@ -100,7 +101,7 @@ GAME_DATA.config = {
   "excavation": {
     "horizontalBaseCost": 140,
     "horizontalFloorStep": 45,
-    "floorDigCosts": [2600, 1900, 1350, 900, 520, 0, 0, 420, 680, 1000, 1450, 2100]
+    "floorDigCosts": [2600, 1900, 1350, 900, 0, 0, 320, 520, 800, 1150, 1600, 2200]
   },
   "ranks": [
     { "tier": "F", "minScore": 0, "prize": 250 },

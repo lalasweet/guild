@@ -27,6 +27,8 @@ const colToPxX = (c, w = 1) => cellX(c) + w * TILE_W / 2;
 // 층 번호(f)는 위에서부터 0,1,2... — GROUND 층이 1F(입구), 그 위는 2F~, 그 아래는 B1~
 const GROUND = G.groundFloor || 0;
 const isAboveGround = f => f < GROUND;
+// 튜토리얼: 2F 이상에 숙박 시설(여관 등)을 지었는지
+const hasUpperLodging = () => state.placements.some(p => p.kind === 'facility' && isAboveGround(p.floor) && FAC_MAP[p.defId].tags.includes('lodging'));
 const floorLabel = f => (f <= GROUND ? `${GROUND - f + 1}F` : 'B' + (f - GROUND));
 const fmt = n => Math.floor(n).toLocaleString('ko-KR');
 const rand = (a, b) => a + Math.random() * (b - a);
@@ -142,6 +144,8 @@ function avgSat(id) {
 //           · satisfaction(특정 손님/전체 손님을 N명 만족시킴) · merchant(떠돌이 상인에게 구매)
 function isUnlocked(item) {
   const u = item.unlock || { type: 'default' };
+  // 만족도 만점 손님의 소개로 미리 열린 손님·시설
+  if (state.referred && (state.referred[(GUEST_MAP[item.id] === item ? 'guest:' : 'fac:') + item.id])) return true;
   if (u.type === 'rank') return state.tierIdx >= tierIdxOf(u.rank);
   if (u.type === 'expedition') return !!state.cleared[u.expeditionId];
   if (u.type === 'guest') return guestVisitsOf(u.guestId) >= (u.visits || 1);
@@ -171,8 +175,10 @@ const widthOf = p => (p.kind === 'decoration' ? 1 : FAC_MAP[p.defId].width);
 const isTransit = p => p.kind === 'facility' && FAC_MAP[p.defId].category === 'transit';
 const placementByUid = uid => state.placements.find(p => p.uid === uid);
 const exclById = id => state.exclusives.find(e => e.id === id);
-// 전투력 = 공격력×3 + 방어력×2 + 체력×0.5 + 운×2
-const powerOf = e => Math.round(e.atk * 3 + e.def * 2 + e.hp * 0.5 + (e.luck || 0) * 2);
+// 전투력 = 공격력×1.1 + 방어력×1 + 체력×1.1 + 운×1 (가중치는 data/config.js 의 powerWeights)
+const POWER_W = Object.assign({ atk: 1.1, def: 1, hp: 1.1, luck: 1 }, CONFIG_DATA.powerWeights || {});
+const powerOf = e => Math.round(e.atk * POWER_W.atk + e.def * POWER_W.def + e.hp * POWER_W.hp + (e.luck || 0) * POWER_W.luck);
+const powerFormula = () => `공격×${POWER_W.atk} + 방어×${POWER_W.def} + 체력×${POWER_W.hp} + 운×${POWER_W.luck}`;
 // 길드장 유형 보너스 (선택 전이면 보너스 없음)
 const GM_NEUTRAL = { incomeMult: 1, hireCostMult: 1, partyPowerMult: 1, mercSpawnMult: 1, expRewardMult: 1, heroHireBonus: 0 };
 const gmBonus = () => (state.gmType && GM_MAP[state.gmType] ? Object.assign({}, GM_NEUTRAL, GM_MAP[state.gmType].bonus) : GM_NEUTRAL);
@@ -435,5 +441,6 @@ function recomputeLayout(opts = {}) {
   }
   staticDirty = true;
   replanAgents();
-  if (state.tutorial === 2 && nav.reachFloors.has(GROUND + 1)) tutorialEvent('connect');
+  if (state.tutorial === 2 && nav.reachFloors.has(GROUND - 1)) tutorialEvent('connect');
+  if (state.tutorial === 3 && hasUpperLodging()) tutorialEvent('inn');
 }
