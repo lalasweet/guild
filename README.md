@@ -1,7 +1,7 @@
 # 미궁 길드 스토리 (Dungeon Guild Story)
 
 지상으로 건물을 올리고 지하로 미궁을 파 내려가며 시설을 짓고, 모험가 손님을 만족시켜 길드를 S등급으로 키우는 경영 시뮬레이션입니다.
-20칸 × 12층 (지상 6F ~ 1F + 지하 B1 ~ B6) · 손님 15종 · 시설 49종 · 장식 6종 · 콤보 35종 · 토벌 5단계 · 영웅 4명.
+20칸 × 12층 (지상 6F ~ 1F + 지하 B1 ~ B6) · 손님 30종 · 시설 49종 · 장식 6종 · 콤보 35종 · 토벌 5단계 · 영웅 4명.
 
 ## 실행하기
 
@@ -38,14 +38,14 @@ data/                 ★ 밸런스·콘텐츠는 전부 여기 ('GAME_DATA.이�
   combos.js           콤보 시너지 35종
   decorations.js      장식 6종 (양옆 시설 오라)
   expeditions.js      토벌 5단계
-  guests.js           손님 15종 (설명·욕구·지출·해금 조건) + 만족도 설정(satisfaction) + 떠돌이 상인
+  guests.js           손님 30종 (설명·욕구·지출·해금 조건·전용 도트 bases) + 만족도 설정(satisfaction) + 떠돌이 상인
   heroes.js           영웅 4명
   classes.js          전속 용병 직업 + 이름 목록
   guildmasters.js     길드장 유형 3종
   rivals.js           라이벌 길드
   chats.js            선술집·사교 시설 대사
   art.js              시설·배경·지붕 도트 그림 (base64)
-  charbase.js         캐릭터 도트 베이스·무기 (base64)
+  charbase.js         캐릭터 16×16 글자 도트 36종 + 무기 (손님별 전용 도트 포함)
 js/
   loader.js           데이터를 읽고 아래 스크립트를 순서대로 실행 (파일 추가 시 목록 수정)
   data.js             GAME_DATA → 코드에서 쓰는 상수 이름 연결
@@ -77,7 +77,9 @@ old/                  분할 이전의 옛 모듈 버전 (참고용, 안 씀)
 - **수치 조정**: `data/*.js`만 고치고 새로고침. (`'=' 뒤는 순수 JSON` — 큰따옴표, 마지막 항목 뒤 쉼표 금지, 주석 금지)
   - 손님 오는 속도: `config.js` → `guestFlow.baseSec`(클수록 느림) · `minSec` · `maxBase`/`maxPerFacility`(최대 동시 손님)
   - 만족도 난이도: `guests.js` → `satisfaction` (useGain · missPenalty · happyAt)
-- **새 손님 추가**: `guests.js` 의 `guestTypes` 에 항목 추가 (looks 는 위 `looks` 목록의 id).
+- **새 손님 추가**: `guests.js` 의 `guestTypes` 에 항목 추가. 모습은 `bases` 에 `charbase.js` 도트 id를 적음 (옷 색 clothColors · 머리 색 hairColors 는 선택).
+  - 욕구는 기본 6종(drink·shop·sleep·quest·bath·train) 외에 `"tag:시설태그"` 도 됨 (예: tag:food 🍖 · tag:entertainment 🎲 · tag:mana ✨ · tag:luxury 💎 · tag:intel 📰 · tag:nature 🌿) — 아이콘은 needIcons 에 추가.
+- **새 캐릭터 도트**: `charbase.js` 의 `bases` 에 16줄×16칸 추가. 글자 뜻은 keys/roles 참고 (h·H·d 머리, s·S 피부, e 눈, t·T 윗옷, p·P 아랫옷, k·K 가죽, m·M 금속, g 금, w 흰색, o 신발…). 머리·윗옷·아랫옷 글자는 사람마다 색이 바뀜.
 - **새 시설 추가**: `facilities.js`에 항목 추가 → 그림은 `js/bake.js`의 `bakeRoom()` 분기 또는 `data/art.js`.
 - **수정 후 검사**: 게임 상단 `{} 데이터` → 무결성 검사에서 없는 ID 참조를 바로 확인할 수 있어요.
 - **Tailwind 클래스를 새로 썼다면**: `npm install` 후 `npm run css`. (안 하면 새 클래스가 적용되지 않음 — 급하면 style="" 인라인으로)

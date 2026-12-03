@@ -97,14 +97,15 @@ function pickFacility(a, need) {
   });
   return best;
 }
-function goTo(a, p) {
+function goTo(a, p, need) {
   const slot = freeSlot(p);
   if (slot < 0) return false;
   const tx = slotX(p, slot);
   const steps = findPath(a.floor, a.x, p.floor, tx);
   if (!steps) return false;
   a.targetUid = p.uid; a.slot = slot; a.goal = { floor: p.floor, x: tx }; a.steps = steps; a.state = 'walk';
-  a.needIcon = NEED_ICON[FAC_MAP[p.defId].interaction.satisfiesNeed] || null;
+  // 머리 위 아이콘: 태그 욕구(🎲·🍖·✨ 등)면 그 아이콘, 아니면 시설이 채워 주는 욕구 아이콘
+  a.needIcon = (need && NEED_ICON[need]) || NEED_ICON[FAC_MAP[p.defId].interaction.satisfiesNeed] || null;
   return true;
 }
 function wander(a) {
@@ -140,7 +141,7 @@ function decideNext(a) {
   while (a.needs.length) {
     const need = a.needs.shift();
     const t = pickFacility(a, need);
-    if (t && goTo(a, t)) return;
+    if (t && goTo(a, t, need)) return;
     a.sat -= SAT_CFG.missPenalty;
     if (Math.random() < 0.35 && a.x > 0) showBubble(a, '😞 ' + (NEED_ICON[need] || '') + ' 없나...');
   }
@@ -315,7 +316,9 @@ function spawnGuest() {
   if (!state.metGuests[gt.id]) { state.metGuests[gt.id] = true; checkNewUnlocks(`👤 ${gt.name} 첫 방문`); }
   else checkNewUnlocks(`👤 ${gt.name} ${nVisit}번째 방문`);
   const lk = pickGuestLook(gt);
-  const a = makeAgent({ role: 'guest', typeId: gt.id, lookId: lk.id, sprite: lk.sprite, cloth: pick(GUEST_CLOTH), color: gt.color, hi: gt.hi, hair: pick(HAIR_COLORS), hat: lk.hat, pack: lk.pack, style: pick(lk.long ? [1, 3] : [0, 2]), needs, x: -14 });
+  // 손님 유형 전용 도트(bases) · 옷 색(clothColors) · 머리 색(hairColors)이 있으면 그걸로
+  const baseIds = (gt.bases || []).map(id => CB().bases.findIndex(b => b.id === id)).filter(i => i >= 0);
+  const a = makeAgent({ role: 'guest', typeId: gt.id, lookId: lk.id, sprite: lk.sprite, cloth: pick(gt.clothColors || GUEST_CLOTH), color: gt.color, hi: gt.hi, hair: pick(gt.hairColors || HAIR_COLORS), hat: lk.hat, pack: lk.pack, style: pick(lk.long ? [1, 3] : [0, 2]), base: baseIds.length ? pick(baseIds) : null, needs, x: -14 });
   agents.push(a);
   decideNext(a);
 }

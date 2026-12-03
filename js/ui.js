@@ -321,7 +321,8 @@ function guestDexHtml() {
   const avg = avgSat(), recent = state.satRecent;
   const globalNext = [...FACILITIES_DATA.facilities, ...DECORATIONS_DATA.decorations, ...GUEST_TYPES].filter(it => it.unlock && it.unlock.type === 'satisfaction' && !it.unlock.guestId && !isUnlocked(it));
   let html = `<div class="px-card p-2 text-[11px] space-y-1">
-    <div>손님은 원하는 시설(🍺🛍️💤📜♨️⚔️)을 이용할수록 만족하고, 못 찾으면 실망해요. 만족도 <b>${SAT_CFG.happyAt}</b> 이상으로 떠난 손님은 <b>😊 만족 손님</b>으로 기록되고, 일정 수를 채우면 <b>새 시설과 새 손님</b>이 해금돼요.</div>
+    <div class="text-[10px] text-[#5c3626]">욕구: ${Object.entries(GAME_DATA.guests.needNames || {}).map(([k, n]) => `${NEED_ICON[k] || ''}${n}`).join(' · ')}</div>
+    <div>손님은 원하는 시설을 이용할수록 만족하고, 못 찾으면 실망해요. 만족도 <b>${SAT_CFG.happyAt}</b> 이상으로 떠난 손님은 <b>😊 만족 손님</b>으로 기록되고, 일정 수를 채우면 <b>새 시설과 새 손님</b>이 해금돼요.</div>
     <div>만난 손님 <b>${met}/${GUEST_TYPES.length}</b> • 오는 손님 <b>${unlocked}</b>종 • 😊 만족 손님 <b>${fmt(happyTotal())}</b>명 / 다녀간 손님 ${fmt(leftTotal())}명</div>
     <div>평균 만족도 <b style="color:${satColor(avg)}">${avg == null ? '-' : Math.round(avg)}</b> • 최근 만족도 <b style="color:${satColor(recent)}">${recent == null ? '-' : Math.round(recent)}</b></div>
     ${globalNext.map(it => `<div class="text-[10px] text-[#6b35a8]">🔓 다음 목표: ${GUEST_TYPES.includes(it) ? '👥 새 손님' : '🏗️ 새 시설'} ??? — ${lockReason(it)}</div>`).join('')}

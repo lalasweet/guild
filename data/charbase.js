@@ -312,6 +312,468 @@ GAME_DATA.charbase = {
         ".....MMMMMM.....",
         ".....M...M......"
       ]
+    },
+    {
+      "id": "priest", "note": "순례 성직자 — 흰 두건 + 금실 영대", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        ".....wwwwww.....",
+        "....wwwwwwww....",
+        "...wwwwwwwwww...",
+        "...wwgHHHHdgw...",
+        "...wwHsSSSSSw...",
+        "...wwHsSSSSSw...",
+        "...wwwsesSeSw...",
+        "...wwwbeSSeb....",
+        "...wwSbbSSbb....",
+        "...wwwtgwtT.....",
+        "...wwtTgTTT.....",
+        "....ttTgTTTT....",
+        "....SSTgTTTS....",
+        "....tTTTTTTT....",
+        "....oo...oo....."
+      ]
+    },
+    {
+      "id": "bard", "note": "음유시인 — 깃털 베레모 + 등에 멘 류트", "cx": 7.5, "use": [],
+      "rows": [
+        "..........w.....",
+        ".....kkkkkww....",
+        "....kKKKKKKw....",
+        "...kkKKKKKKKk...",
+        "....hhHHHddddd..",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSeS....",
+        ".....HbeSSeb....",
+        ".....SbbSSbb....",
+        "......twwwT.....",
+        "...n.ttwTTT.....",
+        "..nNnttTTTTT....",
+        "..nNnSSkgkkS....",
+        "...n.pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "scholar", "note": "마도 학자 — 둥근 안경 + 로브 + 마도서", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        ".....HHHHHd.....",
+        "....hHHHHHdd....",
+        "...hhHHHHHddd...",
+        "...hhHHHHHdddd..",
+        "...HHHsSSSSSd...",
+        "...HHHsSSSSSd...",
+        "...HHHmemmem....",
+        "...HHHbeSSeb....",
+        "...HH.SbbSSbb...",
+        "......ttwwT.....",
+        ".....ttTTTT.....",
+        "....ttTTTTccC...",
+        "....SStTTTccC...",
+        "....tTTTTTTT....",
+        "....gggggggg...."
+      ]
+    },
+    {
+      "id": "dwarf", "note": "드워프 장인 — 철투구 + 덥수룩한 수염 + 땅딸막한 몸", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "................",
+        "......mmmm......",
+        ".....mmmmMM.....",
+        "....mmmmmMMM....",
+        "....gggggggg....",
+        "....HHsSSSSS....",
+        "....HHsesSeS....",
+        "....HHHHSSHH....",
+        "....HHHHHHHH....",
+        "...tHHHHHHHHt...",
+        "...ttHHHHHHTT...",
+        "..SttkkgkkTTS...",
+        "...ttTTTTTTT....",
+        "....pppppppp....",
+        "....oo....oo...."
+      ]
+    },
+    {
+      "id": "abyss_mask", "note": "심연 사냥꾼 — 깊은 두건 + 빛나는 눈의 가면", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        ".....tttTTT.....",
+        "....ttTTTTTT....",
+        "...ttTTTTTTTT...",
+        "...tTTHHHHHdTT..",
+        "...tTHKKKKKKdT..",
+        "...tTHKKKKKKTT..",
+        "...tTTKcKKcKT...",
+        "...tTTKKKKKKT...",
+        "...tTSKKKKKK....",
+        "...tTTttwwT.....",
+        "...tTtTkTTT.....",
+        "...tTtTTkTTT....",
+        "....SSkkgkkS....",
+        ".....pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "noble", "note": "귀족 — 곱슬 옆머리 + 레이스 깃 + 금 브로치", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        ".....hHHHHd.....",
+        "....hHHHHHdd....",
+        "...hhHHHHHddd...",
+        "..hhHHHHHHdddd..",
+        "..hHHHsSSSSSdh..",
+        "..HhHHsSSSSSdH..",
+        "..hHHHsesSeShd..",
+        "..Hh.HbeSSebHd..",
+        "..hH.SbbSSbbd...",
+        ".....wwwwww.....",
+        ".....tTwgTT.....",
+        "....ttTTTTTT....",
+        "....SSTkgkTS....",
+        ".....pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "royal", "note": "왕녀 — 보석 티아라 + 긴 머리 + 드레스", "cx": 7.5, "use": [],
+      "rows": [
+        "......g.c.g.....",
+        ".....gggggg.....",
+        "....hHHHHHdd....",
+        "...hhHHHHHddd...",
+        "..hhhHHHHHdddd..",
+        "..HHHHsSSSSSdd..",
+        "..HHHHsSSSSSdd..",
+        ".HHHHHsesSeSdd..",
+        ".HHHHHbeSSebdd..",
+        ".HHHHSbbSSbbdd..",
+        ".HHddwttwwtwdd..",
+        ".Hdd.tTTgTT.d...",
+        "....ttTTTTTT....",
+        "...tSSTTTTTSt...",
+        "..ttTTTTTTTTTT..",
+        "..gggggggggggg.."
+      ]
+    },
+    {
+      "id": "squire", "note": "견습 기사 — 반투구 + 짧은 튜닉 (작은 키)", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "................",
+        "......mmmm......",
+        ".....mmmmMM.....",
+        "....mmmmmMMM....",
+        "....mmHHHHdM....",
+        "....mHsSSSSS....",
+        "....HHsesSeS....",
+        ".....HbeSSeb....",
+        ".....SbbSSbb....",
+        "......tmmT......",
+        ".....ttTgTT.....",
+        "....SttTTTTS....",
+        ".....kkkgkk.....",
+        ".....pp..pp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "glutton", "note": "대식가 — 둥근 배 + 턱받이", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "......HHHHd.....",
+        ".....hhHHHdd....",
+        "....hhhHHHddd...",
+        "....hhHHHddddd..",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSSS..",
+        "....HHsesSeSSS..",
+        ".....HbeSSebS...",
+        "....SSbbSSbbS...",
+        "...ttttwwwTTT...",
+        "..ttTTTwwwTTTT..",
+        "..tTTTTTTTTTTT..",
+        "..SSTkkgkkTTSS..",
+        "....pppppppp....",
+        "....oo....oo...."
+      ]
+    },
+    {
+      "id": "gambler", "note": "도박꾼 — 실크햇 + 조끼 + 손에 든 카드", "cx": 7.5, "use": [],
+      "rows": [
+        ".....kkkkk......",
+        ".....kKKKK......",
+        ".....kKKKK......",
+        ".....ggggg......",
+        "...kkkkkkkkk....",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSeS....",
+        ".....HbeSSeb....",
+        ".....SbbSSbb....",
+        "......kwwwk.....",
+        ".....tkwgkT.....",
+        "....ttkwwkTTw...",
+        "....SSkkgkkSc...",
+        ".....pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "cartographer", "note": "지도 제작자 — 베레모 + 옆구리에 낀 두루마리 지도", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "......tTTT......",
+        ".....tTTTTTT....",
+        "....tTTTTTTTT...",
+        "....hhHHHddddd..",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSeS....",
+        ".....HbeSSeb....",
+        ".....SbbSSbb....",
+        "......kwwwk.....",
+        ".....kKwwKkxxx..",
+        "....wwKwwKxggx..",
+        "....SSkkgkkSxx..",
+        ".....pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "goggles", "note": "연금술 견습생 — 이마의 보안경 + 앞치마 + 물약", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "......HHHHd.....",
+        ".....hhHHHdd....",
+        "....hhhHHHddd...",
+        "....kmcmmcmk....",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSeS....",
+        ".....HbeSSeb....",
+        ".....SbbSSbb....",
+        "......twwwT.....",
+        ".....tTwwwT.c...",
+        "....ttTwwwTcCc..",
+        "....SSTwwwTSc...",
+        ".....pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "wolf_ears", "note": "늑대 수인 — 뾰족한 큰 귀 + 꼬리 + 털 조끼", "cx": 7.5, "use": [],
+      "rows": [
+        "....hH....Hd....",
+        "....hHH..HHd....",
+        ".....hHHHHdd....",
+        "....hhhHHHddd...",
+        "...hhhHHHddddd..",
+        "...hHHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSeS....",
+        ".....HbeSSeb....",
+        ".....SbbSSbb....",
+        "......kkkkk.....",
+        "..H..kKtTKk.....",
+        ".HH.kktTTTkk....",
+        ".hH.SSkkgkkS....",
+        "..H..pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "informant", "note": "정보상 — 어두운 후드 + 입을 가린 목도리", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        ".....KKKkkk.....",
+        "....KKkkkkkk....",
+        "...KKkkkkkkkk...",
+        "...KkKHHHHdkk...",
+        "...KkHsSSSSSk...",
+        "...KkHsSSSSSk...",
+        "...KkHsesSeS....",
+        "...KktTTTTTT....",
+        "...KktTTTTTT....",
+        "...Kk.tTTTT.....",
+        "...KkkKkkkk.....",
+        "...KkkKkkkkk....",
+        "....SSkkgkkS....",
+        ".....pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "witch", "note": "마녀 — 끝이 꺾인 챙 넓은 모자 + 들쭉날쭉한 치맛단", "cx": 7.5, "use": [],
+      "rows": [
+        "........tT......",
+        ".......tTT.T....",
+        "......tTTTT.....",
+        ".....tTgggT.....",
+        "..ttttTTTTTTTt..",
+        "...hHHsSSSSSdd..",
+        "..hHHHsSSSSSdd..",
+        "..HHHHsesSeSdd..",
+        "..HHHHbeSSebd...",
+        "..HHHSbbSSbb....",
+        "..Hd..ttwwT.....",
+        ".....ttTTTT.....",
+        "....ttTTTTTT....",
+        "....SStTcTTS....",
+        "....tTTTTTTT....",
+        "....tTtTtTtT...."
+      ]
+    },
+    {
+      "id": "paladin", "note": "성기사 — 금 십자 투구 + 흰 외투", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "......mmmm......",
+        ".....mmgmMM.....",
+        "....mmgggMMM....",
+        "....mmmgMMMM....",
+        "....mmsSSSSSM...",
+        "....mmsSSSSSM...",
+        "....mMsesSeS....",
+        ".....MbeSSeb....",
+        ".....SbbSSbb....",
+        "......mwwwM.....",
+        ".....mwwgwwM....",
+        "....mmwgggwM....",
+        "....SSwwgwwS....",
+        ".....MtTTTM.....",
+        ".....M...M......"
+      ]
+    },
+    {
+      "id": "pirate", "note": "해적 선장 — 삼각모 + 안대 + 나무 의족", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "....k.kkkk.k....",
+        "....kkkwkkkk....",
+        "...kkKKKKKKkk...",
+        "....hhHHHddddd..",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSkS....",
+        ".....HbeSSkb....",
+        ".....SbbSSbb....",
+        "......twwwT.....",
+        ".....tTwwwTT....",
+        "....ttTgTgTTT...",
+        "....SSkkgkkS....",
+        ".....pppppp.....",
+        ".....o...nN....."
+      ]
+    },
+    {
+      "id": "dragon_helm", "note": "용 사냥꾼 — 뿔 달린 투구 + 모피 어깨", "cx": 7.5, "use": [],
+      "rows": [
+        ".w..........w...",
+        ".ww...mmmm..ww..",
+        "..ww.mmmmMMww...",
+        "...wmmmmmMMMw...",
+        "....mmMMMMMM....",
+        "....mmsSSSSSM...",
+        "....mmsSSSSSM...",
+        "....mMsesSeS....",
+        ".....MbeSSeb....",
+        ".....SbbSSbb....",
+        "....kKkmmMkKk...",
+        "...kKKmtTMMKk...",
+        "....mmMtTTMM....",
+        "....SSkkgkkS....",
+        ".....pppppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "jester", "note": "유랑 극단 — 방울 달린 두 갈래 모자 + 두 색 옷", "cx": 7.5, "use": [],
+      "rows": [
+        ".g..........g...",
+        "..tT......pP....",
+        "...tTT..ppPP....",
+        "....tTTTpPPP....",
+        "....tTTTpPPPP...",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSeS....",
+        ".....HbeSSeb....",
+        ".....SbbSSbb....",
+        ".....gwgwgwg....",
+        ".....tTTpPP.....",
+        "....ttTTpPPP....",
+        "....SSTTpPPS....",
+        ".....ttpppp.....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "cursed", "note": "저주받은 기사 — 검은 갑주 + 빛나는 눈 + 해진 망토", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "......MMMM......",
+        ".....MMMMMm.....",
+        "....MMMMMMmm....",
+        "....MMMMMMMm....",
+        "....MMKKKKKK....",
+        "....MMKcKKcK....",
+        "....MMKKKKKK....",
+        ".....MMMMMMM....",
+        "....tTMMMMMM....",
+        "...tTTMMKMM.....",
+        "...tTMMcMMM.....",
+        "...tTMMMMMMM....",
+        "...tTSMMKMMS....",
+        "...t.TMMMMM.....",
+        "..t.t.M...M....."
+      ]
+    },
+    {
+      "id": "fairy", "note": "요정 여행자 — 투명한 날개 + 머리에 꽂은 꽃", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "......HHHHd.....",
+        ".c...hhHHHdd....",
+        "cwc.hhhHHHddd...",
+        ".c..hhHHHddddd..",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSeS....",
+        "..ww.HbeSSeb....",
+        ".wcww.bbSSbb....",
+        ".wccwttwwT......",
+        "..wwtTTTTT......",
+        "...wttTTTTTT....",
+        "....SStTTTTS....",
+        "....tTtTtTtT....",
+        ".....o...o......"
+      ]
+    },
+    {
+      "id": "legend", "note": "전설의 은퇴 모험가 — 챙 넓은 모자 + 흰 수염 + 지팡이", "cx": 7.5, "use": [],
+      "rows": [
+        "................",
+        "......kkkk......",
+        ".....kKKKKk.....",
+        "....kkggggkk....",
+        "..kkkkkkkkkkkk..",
+        "....HHsSSSSSd...",
+        "....HHsSSSSSd...",
+        "....HHsesSeS....",
+        ".....HHHSSHH....",
+        ".....HHHHHHH....",
+        "...tTTHHHHHT....",
+        "..tTTkHHHkkT....",
+        "..tTktTHTTkTn...",
+        "..tTSSkkgkkSn...",
+        "..t..pppppp.n...",
+        ".....o...o..n..."
+      ]
     }
   ]
 };
