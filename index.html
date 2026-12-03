@@ -6634,28 +6634,10 @@ function flipStairs(uid) {
   }
   if (mode && mode.type === 'place' && mode.kind === 'facility' && isStairsDef(mode.defId)) { mode.flip = !mode.flip; SoundFX.click(); }
 }
-// 계단 그림: 좌우 반전 지원 + 위층 바닥의 출구 구멍
+// 계단 그림: 좌우 반전 지원 · 자기 칸 안에만 그림 (위층 바닥은 건드리지 않음)
 const STAIRS_ALPHA = 0.6;
 function drawStairs(c, p, b, alpha) {
   const x = cellX(p.col), y = floorTop(p.floor);
-  c.globalAlpha = alpha == null ? 1 : alpha;
-  if (p.floor > 0) {
-    // 천장 구멍: 검은 박스 대신 계단이 위층 바닥을 뚫고 이어지는 모습 (계단 그림을 대각선으로 한 칸 올려 구멍 안에만 그림)
-    const hx = p.flip ? x + 2 : x + TILE_W - 20, hy = y - 9;
-    rect(c, hx, hy, 18, 9, '#2a1a16');
-    c.save(); c.beginPath(); c.rect(hx, hy, 18, 9); c.clip();
-    if (p.flip) { c.save(); c.translate(x + TILE_W, 0); c.scale(-1, 1); c.drawImage(b.bg, 5, hy - 1); c.restore(); }
-    else c.drawImage(b.bg, x + 5, hy - 1);
-    const g = c.createLinearGradient(0, hy, 0, y);
-    g.addColorStop(0, 'rgba(20,12,18,0.75)'); g.addColorStop(1, 'rgba(20,12,18,0.1)');
-    c.fillStyle = g; c.fillRect(hx, hy, 18, 9);
-    c.restore();
-    rect(c, hx, hy, 18, 1, PAL.oakDk);
-    // 위층 난간: 양 끝·가운데 기둥 + 손잡이 (바닥에 붙여서)
-    const post = (px) => { rect(c, px, y - 16, 2, 7, PAL.oakDk); rect(c, px, y - 16, 1, 7, PAL.oakLt); };
-    post(hx); post(hx + 8); post(hx + 16);
-    rect(c, hx, y - 16, 18, 2, PAL.oakDk); rect(c, hx, y - 16, 18, 1, PAL.oakLt);
-  }
   // 계단 몸체는 반투명 (뒤쪽 방이 비쳐 보이게)
   c.globalAlpha = (alpha == null ? 1 : alpha) * STAIRS_ALPHA;
   if (p.flip) { c.save(); c.translate(x + TILE_W, y); c.scale(-1, 1); c.drawImage(b.bg, 0, 0); c.restore(); }
