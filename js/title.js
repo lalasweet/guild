@@ -62,7 +62,7 @@ function renderTitlePanel(kind, opts = {}) {
       <div class="px-parch title-box">
         <div class="title-h">⚙️ 설정</div>
         <div class="title-row"><span>효과음</span><button class="px-btn ${gameSettings.muted ? '' : 'px-btn-gold'}" onclick="TitleUI.toggle('muted')">${gameSettings.muted ? '🔇 끔' : '🔊 켬'}</button></div>
-        <div class="title-row"><span>시작 배속</span><span>${[1, 2, 4].map(v => `<button class="px-btn ${sp === v ? 'px-btn-gold' : ''}" onclick="TitleUI.speed(${v})">${v}▶</button>`).join(' ')}</span></div>
+        <div class="title-row"><span>시작 배속</span><span>${speedUnlocked() ? [1, 2, 4].map(v => `<button class="px-btn ${sp === v ? 'px-btn-gold' : ''}" onclick="TitleUI.speed(${v})">${v}▶</button>`).join(' ') : '<span style="font-size:11px">🔒 1회차 클리어 후 해금</span>'}</span></div>
         <div class="title-row"><span>새 게임 튜토리얼</span><button class="px-btn ${gameSettings.tutorial ? 'px-btn-gold' : ''}" onclick="TitleUI.toggle('tutorial')">${gameSettings.tutorial ? '표시' : '생략'}</button></div>
         <div class="title-row"><span>저장 데이터</span><button class="px-btn px-btn-red" ${hasSave() ? '' : 'disabled'} onclick="TitleUI.wipeAsk()">🗑️ 삭제</button></div>
       </div>

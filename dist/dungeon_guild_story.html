@@ -289,6 +289,16 @@ pre.json-view {
       </div>
     </div>
 
+    <!-- 떠돌이 상인 측면 탭 (상인이 와 있는 동안만 표시) -->
+    <button id="peddler-tab" onclick="DG.openPeddler()" class="hidden absolute left-0 z-20 px-2 py-2 text-[11px] font-bold anim-pop" style="top:42%;background:#6b35a8;color:#ffe699;border:3px solid #241724;border-left:none;border-radius:0 8px 8px 0;box-shadow:3px 3px 0 #241724;line-height:1.25" title="떠돌이 상인의 좌판 열기">
+      <div style="font-size:18px">🧳</div>
+      <div>상인</div>
+      <div id="peddler-tab-time" style="font-size:10px;color:#ffd6f0">0:00</div>
+    </button>
+
+    <!-- 축제 진행 표시 -->
+    <div id="festival-badge" class="hidden absolute top-2.5 right-2.5 z-20 px-2 py-1 text-[11px] font-bold pointer-events-none" style="background:#b8508a;color:#fff5d6;border:2px solid #241724;border-radius:6px">🎉 축제 중</div>
+
     <!-- 토스트 알림 -->
     <div id="toast-box" class="hidden absolute bottom-3 right-3 z-30 px-frame border-[#f2bd41] px-3 py-1.5 text-xs font-bold text-[#ffe699] shadow-xl anim-pop pointer-events-none"></div>
 
@@ -310,6 +320,7 @@ pre.json-view {
       <button id="dock-btn-exclusive" onclick="openDockModal('exclusive')" class="px-btn px-2 py-1 text-[11px]">🛡️ 용병단 <span id="dock-excl-badge" class="text-[#ffe08c]">(0)</span></button>
       <button id="dock-btn-subjugation" onclick="openDockModal('subjugation')" class="px-btn px-btn-purple px-2 py-1 text-[11px]">⚔️ 토벌</button>
       <button onclick="openDockModal('synergy')" class="px-btn px-2 py-1 text-[11px]">🔗 콤보</button>
+      <button id="dock-btn-manage" onclick="openDockModal('manage')" class="px-btn px-2 py-1 text-[11px]">👔 경영</button>
       <button id="dock-btn-dex" onclick="openDex()" class="px-btn px-btn-green px-2 py-1 text-[11px]">📖 도감</button>
       <button onclick="openDockModal('heroes')" class="px-btn px-2 py-1 text-[11px]">🌟 영웅 <span id="dock-hero-badge" class="text-[#ffe08c]">(0/4)</span></button>
       <button onclick="openDockModal('ranking')" class="px-btn px-btn-gold px-2 py-1 text-[11px]">🏆 협회 랭킹</button>
@@ -364,12 +375,12 @@ window.GAME_DATA = {"config":{
   "powerWeights": { "atk": 1.1, "def": 1, "hp": 1.1, "luck": 1 },
   "guestFlow": {
     "baseSec": 14,
-    "minSec": 2.4,
+    "minSec": 3.5,
     "charmPerStep": 450,
     "tierBonus": 0.06,
     "maxBase": 4,
     "maxPerFacility": 2,
-    "maxCap": 40
+    "maxCap": 24
   },
   "time": {
     "realSecondsPerGameDay": 40,
@@ -446,18 +457,18 @@ window.GAME_DATA = {"config":{
     }
   ],
   "excavation": {
-    "horizontalBaseCost": 140,
-    "horizontalFloorStep": 45,
-    "floorDigCosts": [2600, 1900, 1350, 900, 0, 0, 320, 520, 800, 1150, 1600, 2200]
+    "horizontalBaseCost": 220,
+    "horizontalFloorStep": 70,
+    "floorDigCosts": [4160, 3040, 2160, 1440, 0, 0, 510, 830, 1280, 1840, 2560, 3520]
   },
   "ranks": [
     { "tier": "F", "minScore": 0, "prize": 250 },
-    { "tier": "E", "minScore": 550, "prize": 500 },
-    { "tier": "D", "minScore": 1350, "prize": 950 },
-    { "tier": "C", "minScore": 2600, "prize": 1650 },
-    { "tier": "B", "minScore": 4400, "prize": 2700 },
-    { "tier": "A", "minScore": 6800, "prize": 4200 },
-    { "tier": "S", "minScore": 9800, "prize": 7000 }
+    { "tier": "E", "minScore": 3000, "prize": 500 },
+    { "tier": "D", "minScore": 15000, "prize": 950 },
+    { "tier": "C", "minScore": 50000, "prize": 1650 },
+    { "tier": "B", "minScore": 95000, "prize": 2700 },
+    { "tier": "A", "minScore": 150000, "prize": 4200 },
+    { "tier": "S", "minScore": 200000, "prize": 7000 }
   ]
 },"facilities":{
   "schemaVersion": 1,
@@ -476,7 +487,7 @@ window.GAME_DATA = {"config":{
       "useDurationSec": 1,
       "preferredZones": [],
       "zoneBonus": null,
-      "levels": [{ "level": 1, "upgradeCost": 0, "income": 0, "charm": 2, "upkeep": 2 }],
+      "levels": [{ "level": 1, "upgradeCost": 0, "income": 0, "charm": 2, "upkeep": 6 }],
       "interaction": null,
       "transit": { "kind": "stairs", "speedMult": 1, "requiresVerticalStack": true, "maxSpanFloors": 12 },
       "desc": "내려갈 층에 지으면 바로 위층과 연결되는 기본 나무 계단. 시설 위에 겹쳐 지을 수 있고 좌우 반전 가능.",
@@ -496,13 +507,13 @@ window.GAME_DATA = {"config":{
       "tags": ["transit", "vertical"],
       "width": 1,
       "unlock": { "type": "rank", "rank": "E", "expeditionId": null },
-      "buildCost": 240,
+      "buildCost": 420,
       "moveCost": 35,
       "capacity": 8,
       "useDurationSec": 0.6,
       "preferredZones": [],
       "zoneBonus": null,
-      "levels": [{ "level": 1, "upgradeCost": 0, "income": 0, "charm": 6, "upkeep": 6 }],
+      "levels": [{ "level": 1, "upgradeCost": 0, "income": 0, "charm": 6, "upkeep": 18 }],
       "interaction": null,
       "transit": { "kind": "elevator", "speedMult": 2.6, "requiresVerticalStack": true, "maxSpanFloors": 12 },
       "desc": "수직으로 쌓아 연속 샤프트를 형성! 계단보다 2.6배 빠르게 층간 고속 이동.",
@@ -522,13 +533,13 @@ window.GAME_DATA = {"config":{
       "tags": ["transit", "mana"],
       "width": 1,
       "unlock": { "type": "expedition", "rank": "D", "expeditionId": "exp_3" },
-      "buildCost": 520,
+      "buildCost": 910,
       "moveCost": 60,
       "capacity": 8,
       "useDurationSec": 0.3,
       "preferredZones": ["mana", "abyss"],
       "zoneBonus": { "incomeMult": 1, "charmAdd": 12, "satisfactionAdd": 5, "statGainMult": 1 },
-      "levels": [{ "level": 1, "upgradeCost": 0, "income": 0, "charm": 16, "upkeep": 14 }],
+      "levels": [{ "level": 1, "upgradeCost": 0, "income": 0, "charm": 16, "upkeep": 42 }],
       "interaction": null,
       "transit": { "kind": "teleporter", "speedMult": 10, "requiresVerticalStack": false, "maxSpanFloors": 12 },
       "desc": "길드 어디에 놓아도 다른 마법 전송진과 즉시 순간이동으로 연결!",
@@ -548,16 +559,16 @@ window.GAME_DATA = {"config":{
       "tags": ["sanitation", "rest", "basic"],
       "width": 1,
       "unlock": { "type": "rank", "rank": "E", "expeditionId": null },
-      "buildCost": 110,
+      "buildCost": 190,
       "moveCost": 20,
       "capacity": 1,
       "useDurationSec": 3.5,
       "preferredZones": ["living"],
       "zoneBonus": { "incomeMult": 1.2, "charmAdd": 6, "satisfactionAdd": 10, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 0, "charm": 10, "upkeep": 1 },
-        { "level": 2, "upgradeCost": 160, "income": 0, "charm": 18, "upkeep": 2 },
-        { "level": 3, "upgradeCost": 340, "income": 0, "charm": 28, "upkeep": 3 }
+        { "level": 1, "upgradeCost": 0, "income": 0, "charm": 10, "upkeep": 3 },
+        { "level": 2, "upgradeCost": 240, "income": 0, "charm": 18, "upkeep": 6 },
+        { "level": 3, "upgradeCost": 510, "income": 0, "charm": 28, "upkeep": 9 }
       ],
       "interaction": null,
       "desc": "깔끔하게 관리된 공용 화장실. 손님이 이용하진 않지만 길드의 청결 이미지를 높여 매력도를 올려 줌 (관상용).",
@@ -577,16 +588,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "intel"],
       "width": 1,
       "unlock": { "type": "rank", "rank": "E", "expeditionId": null },
-      "buildCost": 170,
+      "buildCost": 300,
       "moveCost": 25,
       "capacity": 1,
       "useDurationSec": 4.5,
       "preferredZones": ["ground", "abyss"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 8, "satisfactionAdd": 5, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 32, "charm": 10, "upkeep": 4 },
-        { "level": 2, "upgradeCost": 260, "income": 54, "charm": 18, "upkeep": 7 },
-        { "level": 3, "upgradeCost": 540, "income": 85, "charm": 30, "upkeep": 12 }
+        { "level": 1, "upgradeCost": 0, "income": 24, "charm": 10, "upkeep": 12 },
+        { "level": 2, "upgradeCost": 390, "income": 40, "charm": 18, "upkeep": 21 },
+        { "level": 3, "upgradeCost": 810, "income": 64, "charm": 30, "upkeep": 36 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 1, "def": 1, "hp": 0 }, "social": false, "visualState": "shopping" },
       "desc": "1칸 미궁 지형도 전문점. 전속 모험가의 공방 밸런스를 소폭 강화.",
@@ -606,16 +617,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "alchemy", "rest"],
       "width": 1,
       "unlock": { "type": "expedition", "rank": "F", "expeditionId": "exp_1" },
-      "buildCost": 200,
+      "buildCost": 350,
       "moveCost": 25,
       "capacity": 1,
       "useDurationSec": 4.5,
       "preferredZones": ["ground", "living"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 9, "satisfactionAdd": 8, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 38, "charm": 12, "upkeep": 5 },
-        { "level": 2, "upgradeCost": 300, "income": 64, "charm": 22, "upkeep": 8 },
-        { "level": 3, "upgradeCost": 620, "income": 98, "charm": 34, "upkeep": 14 }
+        { "level": 1, "upgradeCost": 0, "income": 28, "charm": 12, "upkeep": 15 },
+        { "level": 2, "upgradeCost": 450, "income": 48, "charm": 22, "upkeep": 24 },
+        { "level": 3, "upgradeCost": 930, "income": 74, "charm": 34, "upkeep": 42 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 0, "def": 0, "hp": 6 }, "social": false, "visualState": "shopping" },
       "desc": "1칸 회복 약초와 포션 판매점. 전속 모험가의 최대 체력 강화.",
@@ -635,16 +646,16 @@ window.GAME_DATA = {"config":{
       "tags": ["rest", "nature", "basic"],
       "width": 1,
       "unlock": { "type": "expedition", "rank": "F", "expeditionId": "exp_1" },
-      "buildCost": 160,
+      "buildCost": 280,
       "moveCost": 20,
       "capacity": 1,
       "useDurationSec": 5,
       "preferredZones": ["living", "ground"],
       "zoneBonus": { "incomeMult": 1.2, "charmAdd": 12, "satisfactionAdd": 15, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 22, "charm": 16, "upkeep": 3 },
-        { "level": 2, "upgradeCost": 240, "income": 38, "charm": 28, "upkeep": 5 },
-        { "level": 3, "upgradeCost": 520, "income": 62, "charm": 46, "upkeep": 9 }
+        { "level": 1, "upgradeCost": 0, "income": 16, "charm": 16, "upkeep": 9 },
+        { "level": 2, "upgradeCost": 360, "income": 28, "charm": 28, "upkeep": 15 },
+        { "level": 3, "upgradeCost": 780, "income": 46, "charm": 46, "upkeep": 27 }
       ],
       "interaction": { "satisfiesNeed": "bath", "statEffects": { "atk": 0, "def": 0, "hp": 4 }, "social": false, "visualState": "resting" },
       "desc": "1칸 아담한 실내 꽃정원. 나비가 날아다니는 화단 옆 벤치에서 지친 마음을 치유합니다.",
@@ -663,17 +674,17 @@ window.GAME_DATA = {"config":{
       "category": "shop",
       "tags": ["intel", "combat", "basic"],
       "width": 1,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "rookie", "happy": 15 },
-      "buildCost": 140,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "rookie", "happy": 360 },
+      "buildCost": 240,
       "moveCost": 20,
       "capacity": 1,
       "useDurationSec": 4,
       "preferredZones": ["ground", "training"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 8, "satisfactionAdd": 6, "statGainMult": 1.15 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 28, "charm": 10, "upkeep": 3 },
-        { "level": 2, "upgradeCost": 220, "income": 48, "charm": 18, "upkeep": 5 },
-        { "level": 3, "upgradeCost": 460, "income": 76, "charm": 30, "upkeep": 8 }
+        { "level": 1, "upgradeCost": 0, "income": 21, "charm": 10, "upkeep": 9 },
+        { "level": 2, "upgradeCost": 330, "income": 36, "charm": 18, "upkeep": 15 },
+        { "level": 3, "upgradeCost": 690, "income": 57, "charm": 30, "upkeep": 24 }
       ],
       "interaction": { "satisfiesNeed": "quest", "statEffects": { "atk": 2, "def": 0, "hp": 0 }, "social": false, "visualState": "reading" },
       "desc": "1칸 몬스터 현상수배 전단지가 빼곡한 정보 보드. 토벌 의욕을 자극해 ATK를 올려줍니다.",
@@ -692,17 +703,17 @@ window.GAME_DATA = {"config":{
       "category": "mana",
       "tags": ["mana", "entertainment", "luxury"],
       "width": 1,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "mage", "happy": 8 },
-      "buildCost": 190,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "mage", "happy": 192 },
+      "buildCost": 330,
       "moveCost": 25,
       "capacity": 1,
       "useDurationSec": 4.5,
       "preferredZones": ["mana", "ground"],
       "zoneBonus": { "incomeMult": 1.28, "charmAdd": 12, "satisfactionAdd": 12, "statGainMult": 1.1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 36, "charm": 15, "upkeep": 4 },
-        { "level": 2, "upgradeCost": 280, "income": 62, "charm": 26, "upkeep": 7 },
-        { "level": 3, "upgradeCost": 580, "income": 98, "charm": 42, "upkeep": 12 }
+        { "level": 1, "upgradeCost": 0, "income": 27, "charm": 15, "upkeep": 12 },
+        { "level": 2, "upgradeCost": 420, "income": 46, "charm": 26, "upkeep": 21 },
+        { "level": 3, "upgradeCost": 870, "income": 74, "charm": 42, "upkeep": 36 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 1, "def": 1, "hp": 2 }, "social": false, "visualState": "reading" },
       "desc": "1칸 신비로운 수정구 운세 부스. 카지노 옆에 두면 대박 운세 시너지가 터집니다!",
@@ -721,17 +732,17 @@ window.GAME_DATA = {"config":{
       "category": "social",
       "tags": ["food", "shop", "basic"],
       "width": 1,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "rookie", "happy": 6 },
-      "buildCost": 150,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "rookie", "happy": 144 },
+      "buildCost": 260,
       "moveCost": 20,
       "capacity": 1,
       "useDurationSec": 3.5,
       "preferredZones": ["ground"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 9, "satisfactionAdd": 10, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 30, "charm": 11, "upkeep": 3 },
-        { "level": 2, "upgradeCost": 230, "income": 52, "charm": 20, "upkeep": 6 },
-        { "level": 3, "upgradeCost": 480, "income": 82, "charm": 32, "upkeep": 10 }
+        { "level": 1, "upgradeCost": 0, "income": 22, "charm": 11, "upkeep": 9 },
+        { "level": 2, "upgradeCost": 340, "income": 39, "charm": 20, "upkeep": 18 },
+        { "level": 3, "upgradeCost": 720, "income": 62, "charm": 32, "upkeep": 30 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 0, "def": 0, "hp": 5 }, "social": false, "visualState": "eating" },
       "desc": "1칸 숯불 꼬치·빵 테이크아웃 노점. 지상 입구 자투리 칸에서 빠른 회전율로 수익을 냅니다.",
@@ -751,16 +762,16 @@ window.GAME_DATA = {"config":{
       "tags": ["rest", "sanitation", "basic"],
       "width": 1,
       "unlock": { "type": "rank", "rank": "E", "expeditionId": null },
-      "buildCost": 130,
+      "buildCost": 230,
       "moveCost": 20,
       "capacity": 1,
       "useDurationSec": 3.5,
       "preferredZones": ["living", "ground"],
       "zoneBonus": { "incomeMult": 1.2, "charmAdd": 8, "satisfactionAdd": 12, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 22, "charm": 9, "upkeep": 2 },
-        { "level": 2, "upgradeCost": 200, "income": 38, "charm": 16, "upkeep": 4 },
-        { "level": 3, "upgradeCost": 420, "income": 60, "charm": 26, "upkeep": 7 }
+        { "level": 1, "upgradeCost": 0, "income": 16, "charm": 9, "upkeep": 6 },
+        { "level": 2, "upgradeCost": 300, "income": 28, "charm": 16, "upkeep": 12 },
+        { "level": 3, "upgradeCost": 630, "income": 45, "charm": 26, "upkeep": 21 }
       ],
       "interaction": { "satisfiesNeed": "bath", "statEffects": { "atk": 0, "def": 1, "hp": 2 }, "social": false, "visualState": "busy" },
       "desc": "1칸 모험가 전용 잠금 보관함. 온천이나 여관 옆에 배치하면 편의성과 만족도가 크게 오릅니다.",
@@ -789,9 +800,9 @@ window.GAME_DATA = {"config":{
       "preferredZones": ["ground"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 12, "satisfactionAdd": 12, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 36, "charm": 18, "upkeep": 4 },
-        { "level": 2, "upgradeCost": 300, "income": 64, "charm": 32, "upkeep": 8 },
-        { "level": 3, "upgradeCost": 680, "income": 105, "charm": 52, "upkeep": 14 }
+        { "level": 1, "upgradeCost": 0, "income": 27, "charm": 18, "upkeep": 12 },
+        { "level": 2, "upgradeCost": 450, "income": 48, "charm": 32, "upkeep": 24 },
+        { "level": 3, "upgradeCost": 1020, "income": 79, "charm": 52, "upkeep": 42 }
       ],
       "interaction": {
         "satisfiesNeed": "quest",
@@ -823,9 +834,9 @@ window.GAME_DATA = {"config":{
       "preferredZones": ["living"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 10, "satisfactionAdd": 15, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 48, "charm": 16, "upkeep": 6 },
-        { "level": 2, "upgradeCost": 340, "income": 82, "charm": 28, "upkeep": 11 },
-        { "level": 3, "upgradeCost": 760, "income": 130, "charm": 45, "upkeep": 18 }
+        { "level": 1, "upgradeCost": 0, "income": 36, "charm": 16, "upkeep": 18 },
+        { "level": 2, "upgradeCost": 510, "income": 62, "charm": 28, "upkeep": 33 },
+        { "level": 3, "upgradeCost": 1140, "income": 98, "charm": 45, "upkeep": 54 }
       ],
       "interaction": { "satisfiesNeed": "sleep", "statEffects": { "atk": 0, "def": 0, "hp": 4 }, "social": false, "visualState": "sleeping" },
       "desc": "2칸 표준 숙박 시설(최대 2명). 이불 속에서 푹 쉬며 체력을 회복.",
@@ -852,9 +863,9 @@ window.GAME_DATA = {"config":{
       "preferredZones": ["ground"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 10, "satisfactionAdd": 10, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 44, "charm": 18, "upkeep": 7 },
-        { "level": 2, "upgradeCost": 380, "income": 76, "charm": 30, "upkeep": 12 },
-        { "level": 3, "upgradeCost": 820, "income": 122, "charm": 48, "upkeep": 20 }
+        { "level": 1, "upgradeCost": 0, "income": 33, "charm": 18, "upkeep": 21 },
+        { "level": 2, "upgradeCost": 570, "income": 57, "charm": 30, "upkeep": 36 },
+        { "level": 3, "upgradeCost": 1230, "income": 92, "charm": 48, "upkeep": 60 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 0, "def": 0, "hp": 3 }, "social": true, "visualState": "drinking" },
       "desc": "2칸 사교 공간(최대 3명). 2명 이상 모이면 모험담 대화가 터지며 추가 팁 발생!",
@@ -881,9 +892,9 @@ window.GAME_DATA = {"config":{
       "preferredZones": ["ground"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 8, "satisfactionAdd": 5, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 42, "charm": 14, "upkeep": 5 },
-        { "level": 2, "upgradeCost": 330, "income": 72, "charm": 25, "upkeep": 9 },
-        { "level": 3, "upgradeCost": 700, "income": 112, "charm": 40, "upkeep": 15 }
+        { "level": 1, "upgradeCost": 0, "income": 32, "charm": 14, "upkeep": 15 },
+        { "level": 2, "upgradeCost": 500, "income": 54, "charm": 25, "upkeep": 27 },
+        { "level": 3, "upgradeCost": 1050, "income": 84, "charm": 40, "upkeep": 45 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 1, "def": 0, "hp": 2 }, "social": false, "visualState": "shopping" },
       "desc": "2칸 종합 탐사 잡화점. 횃불·밧줄·배낭 등 기초 장비를 판매.",
@@ -910,9 +921,9 @@ window.GAME_DATA = {"config":{
       "preferredZones": ["training"],
       "zoneBonus": { "incomeMult": 1.2, "charmAdd": 6, "satisfactionAdd": 5, "statGainMult": 1.35 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 34, "charm": 12, "upkeep": 6 },
-        { "level": 2, "upgradeCost": 400, "income": 58, "charm": 22, "upkeep": 11 },
-        { "level": 3, "upgradeCost": 840, "income": 92, "charm": 34, "upkeep": 18 }
+        { "level": 1, "upgradeCost": 0, "income": 26, "charm": 12, "upkeep": 18 },
+        { "level": 2, "upgradeCost": 600, "income": 44, "charm": 22, "upkeep": 33 },
+        { "level": 3, "upgradeCost": 1260, "income": 69, "charm": 34, "upkeep": 54 }
       ],
       "interaction": { "satisfiesNeed": "train", "statEffects": { "atk": 3, "def": 1, "hp": 0 }, "social": false, "visualState": "training" },
       "desc": "2칸 근접 검술 도장. 이용하는 전속 모험가의 ATK를 대폭 단련!",
@@ -932,16 +943,16 @@ window.GAME_DATA = {"config":{
       "tags": ["training", "combat"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "F", "expeditionId": "exp_1" },
-      "buildCost": 280,
+      "buildCost": 490,
       "moveCost": 30,
       "capacity": 2,
       "useDurationSec": 6,
       "preferredZones": ["training"],
       "zoneBonus": { "incomeMult": 1.2, "charmAdd": 7, "satisfactionAdd": 5, "statGainMult": 1.35 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 38, "charm": 14, "upkeep": 6 },
-        { "level": 2, "upgradeCost": 420, "income": 64, "charm": 24, "upkeep": 11 },
-        { "level": 3, "upgradeCost": 880, "income": 100, "charm": 38, "upkeep": 18 }
+        { "level": 1, "upgradeCost": 0, "income": 28, "charm": 14, "upkeep": 18 },
+        { "level": 2, "upgradeCost": 630, "income": 48, "charm": 24, "upkeep": 33 },
+        { "level": 3, "upgradeCost": 1320, "income": 75, "charm": 38, "upkeep": 54 }
       ],
       "interaction": { "satisfiesNeed": "train", "statEffects": { "atk": 3, "def": 0, "hp": 2 }, "social": false, "visualState": "training" },
       "desc": "2칸 정밀 사격 훈련장. 원거리 공격력과 명중 감각을 단련!",
@@ -968,9 +979,9 @@ window.GAME_DATA = {"config":{
       "preferredZones": ["living", "mana"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 12, "satisfactionAdd": 18, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 52, "charm": 20, "upkeep": 8 },
-        { "level": 2, "upgradeCost": 400, "income": 88, "charm": 34, "upkeep": 14 },
-        { "level": 3, "upgradeCost": 860, "income": 138, "charm": 52, "upkeep": 22 }
+        { "level": 1, "upgradeCost": 0, "income": 39, "charm": 20, "upkeep": 24 },
+        { "level": 2, "upgradeCost": 600, "income": 66, "charm": 34, "upkeep": 42 },
+        { "level": 3, "upgradeCost": 1290, "income": 104, "charm": 52, "upkeep": 66 }
       ],
       "interaction": { "satisfiesNeed": "bath", "statEffects": { "atk": 0, "def": 1, "hp": 5 }, "social": false, "visualState": "bathing" },
       "desc": "2칸 따뜻한 대중탕(최대 2명). 피로를 풀며 영웅 만족도를 빠르게 높임.",
@@ -990,16 +1001,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "equipment", "combat"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "E", "expeditionId": "exp_2" },
-      "buildCost": 360,
+      "buildCost": 630,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 5.5,
       "preferredZones": ["training", "abyss"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 10, "satisfactionAdd": 5, "statGainMult": 1.25 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 68, "charm": 20, "upkeep": 10 },
-        { "level": 2, "upgradeCost": 520, "income": 112, "charm": 34, "upkeep": 16 },
-        { "level": 3, "upgradeCost": 1100, "income": 175, "charm": 54, "upkeep": 26 }
+        { "level": 1, "upgradeCost": 0, "income": 51, "charm": 20, "upkeep": 30 },
+        { "level": 2, "upgradeCost": 780, "income": 84, "charm": 34, "upkeep": 48 },
+        { "level": 3, "upgradeCost": 1650, "income": 131, "charm": 54, "upkeep": 78 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 4, "def": 0, "hp": 0 }, "social": false, "visualState": "shopping" },
       "desc": "2칸 고급 무구 공방. 전속 모험가가 들를 때마다 강력한 무기로 ATK 증가!",
@@ -1019,16 +1030,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "equipment", "combat"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "E", "expeditionId": "exp_2" },
-      "buildCost": 360,
+      "buildCost": 630,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 5.5,
       "preferredZones": ["training", "abyss"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 10, "satisfactionAdd": 5, "statGainMult": 1.25 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 66, "charm": 20, "upkeep": 10 },
-        { "level": 2, "upgradeCost": 520, "income": 110, "charm": 34, "upkeep": 16 },
-        { "level": 3, "upgradeCost": 1100, "income": 172, "charm": 54, "upkeep": 26 }
+        { "level": 1, "upgradeCost": 0, "income": 50, "charm": 20, "upkeep": 30 },
+        { "level": 2, "upgradeCost": 780, "income": 82, "charm": 34, "upkeep": 48 },
+        { "level": 3, "upgradeCost": 1650, "income": 129, "charm": 54, "upkeep": 78 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 0, "def": 4, "hp": 4 }, "social": false, "visualState": "shopping" },
       "desc": "2칸 강철 갑옷·방패 전문점. 전속 모험가의 DEF와 생존력을 크게 향상!",
@@ -1048,16 +1059,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "luxury", "mana"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "D", "expeditionId": "exp_3" },
-      "buildCost": 480,
+      "buildCost": 840,
       "moveCost": 40,
       "capacity": 2,
       "useDurationSec": 5.5,
       "preferredZones": ["mana", "abyss", "ground"],
       "zoneBonus": { "incomeMult": 1.35, "charmAdd": 16, "satisfactionAdd": 15, "statGainMult": 1.2 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 92, "charm": 30, "upkeep": 14 },
-        { "level": 2, "upgradeCost": 680, "income": 152, "charm": 48, "upkeep": 22 },
-        { "level": 3, "upgradeCost": 1400, "income": 240, "charm": 72, "upkeep": 34 }
+        { "level": 1, "upgradeCost": 0, "income": 69, "charm": 30, "upkeep": 42 },
+        { "level": 2, "upgradeCost": 1020, "income": 114, "charm": 48, "upkeep": 66 },
+        { "level": 3, "upgradeCost": 2100, "income": 180, "charm": 72, "upkeep": 102 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 2, "def": 2, "hp": 4 }, "social": false, "visualState": "shopping" },
       "desc": "2칸 마법 반지와 부적 상점. 높은 수익과 함께 영웅 모험가 만족도 대폭 상승!",
@@ -1077,16 +1088,16 @@ window.GAME_DATA = {"config":{
       "tags": ["social", "entertainment", "rest"],
       "width": 2,
       "unlock": { "type": "merchant", "rank": "F", "expeditionId": null, "price": 500 },
-      "buildCost": 270,
+      "buildCost": 470,
       "moveCost": 30,
       "capacity": 2,
       "useDurationSec": 6,
       "preferredZones": ["ground", "living"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 12, "satisfactionAdd": 12, "statGainMult": 1.15 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 54, "charm": 20, "upkeep": 7 },
-        { "level": 2, "upgradeCost": 420, "income": 92, "charm": 34, "upkeep": 12 },
-        { "level": 3, "upgradeCost": 880, "income": 145, "charm": 54, "upkeep": 20 }
+        { "level": 1, "upgradeCost": 0, "income": 40, "charm": 20, "upkeep": 21 },
+        { "level": 2, "upgradeCost": 630, "income": 69, "charm": 34, "upkeep": 36 },
+        { "level": 3, "upgradeCost": 1320, "income": 109, "charm": 54, "upkeep": 60 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 2, "def": 1, "hp": 0 }, "social": true, "visualState": "playing" },
       "desc": "2칸 클래식 당구 클럽(최대 2명). 2명이 대결하면 내기 팁이 터지고 정밀한 각도 감각(ATK·DEF)이 상승!",
@@ -1106,16 +1117,16 @@ window.GAME_DATA = {"config":{
       "tags": ["social", "luxury", "entertainment"],
       "width": 2,
       "unlock": { "type": "merchant", "rank": "F", "expeditionId": null, "price": 1000 },
-      "buildCost": 440,
+      "buildCost": 770,
       "moveCost": 40,
       "capacity": 3,
       "useDurationSec": 5.5,
       "preferredZones": ["ground", "abyss"],
       "zoneBonus": { "incomeMult": 1.35, "charmAdd": 18, "satisfactionAdd": 14, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 86, "charm": 28, "upkeep": 14 },
-        { "level": 2, "upgradeCost": 660, "income": 148, "charm": 48, "upkeep": 24 },
-        { "level": 3, "upgradeCost": 1380, "income": 235, "charm": 74, "upkeep": 38 }
+        { "level": 1, "upgradeCost": 0, "income": 64, "charm": 28, "upkeep": 42 },
+        { "level": 2, "upgradeCost": 990, "income": 111, "charm": 48, "upkeep": 72 },
+        { "level": 3, "upgradeCost": 2070, "income": 176, "charm": 74, "upkeep": 114 }
       ],
       "interaction": {
         "satisfiesNeed": "drink",
@@ -1140,17 +1151,17 @@ window.GAME_DATA = {"config":{
       "category": "rest",
       "tags": ["rest", "social", "basic"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "veteran", "happy": 6 },
-      "buildCost": 190,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "veteran", "happy": 144 },
+      "buildCost": 330,
       "moveCost": 25,
       "capacity": 3,
       "useDurationSec": 6,
       "preferredZones": ["living", "ground"],
       "zoneBonus": { "incomeMult": 1.22, "charmAdd": 12, "satisfactionAdd": 16, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 36, "charm": 18, "upkeep": 4 },
-        { "level": 2, "upgradeCost": 300, "income": 64, "charm": 32, "upkeep": 8 },
-        { "level": 3, "upgradeCost": 660, "income": 104, "charm": 50, "upkeep": 14 }
+        { "level": 1, "upgradeCost": 0, "income": 27, "charm": 18, "upkeep": 12 },
+        { "level": 2, "upgradeCost": 450, "income": 48, "charm": 32, "upkeep": 24 },
+        { "level": 3, "upgradeCost": 990, "income": 78, "charm": 50, "upkeep": 42 }
       ],
       "interaction": { "satisfiesNeed": "sleep", "statEffects": { "atk": 0, "def": 1, "hp": 6 }, "social": true, "visualState": "resting" },
       "desc": "2칸 따뜻한 모닥불과 스튜 솥이 있는 휴식처(최대 3명). 모험가들이 둘러앉아 담소를 나눕니다.",
@@ -1169,17 +1180,17 @@ window.GAME_DATA = {"config":{
       "category": "social",
       "tags": ["social", "entertainment", "luxury"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "bard", "happy": 6 },
-      "buildCost": 310,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "bard", "happy": 144 },
+      "buildCost": 540,
       "moveCost": 30,
       "capacity": 3,
       "useDurationSec": 6.5,
       "preferredZones": ["ground", "living"],
       "zoneBonus": { "incomeMult": 1.28, "charmAdd": 18, "satisfactionAdd": 18, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 58, "charm": 26, "upkeep": 9 },
-        { "level": 2, "upgradeCost": 480, "income": 98, "charm": 44, "upkeep": 15 },
-        { "level": 3, "upgradeCost": 980, "income": 156, "charm": 68, "upkeep": 24 }
+        { "level": 1, "upgradeCost": 0, "income": 44, "charm": 26, "upkeep": 27 },
+        { "level": 2, "upgradeCost": 720, "income": 74, "charm": 44, "upkeep": 45 },
+        { "level": 3, "upgradeCost": 1470, "income": 117, "charm": 68, "upkeep": 72 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 1, "def": 1, "hp": 3 }, "social": true, "visualState": "listening" },
       "desc": "2칸 음유시인의 류트와 하프 선율이 울리는 소극장(최대 3명). 2명 이상 모이면 앵콜 팁이 쏟아집니다!",
@@ -1198,17 +1209,17 @@ window.GAME_DATA = {"config":{
       "category": "mana",
       "tags": ["mana", "intel", "training"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "scholar", "happy": 8 },
-      "buildCost": 340,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "scholar", "happy": 192 },
+      "buildCost": 600,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 6.5,
       "preferredZones": ["mana", "abyss"],
       "zoneBonus": { "incomeMult": 1.28, "charmAdd": 16, "satisfactionAdd": 12, "statGainMult": 1.35 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 60, "charm": 26, "upkeep": 9 },
-        { "level": 2, "upgradeCost": 520, "income": 102, "charm": 44, "upkeep": 16 },
-        { "level": 3, "upgradeCost": 1080, "income": 162, "charm": 70, "upkeep": 25 }
+        { "level": 1, "upgradeCost": 0, "income": 45, "charm": 26, "upkeep": 27 },
+        { "level": 2, "upgradeCost": 780, "income": 76, "charm": 44, "upkeep": 48 },
+        { "level": 3, "upgradeCost": 1620, "income": 122, "charm": 70, "upkeep": 75 }
       ],
       "interaction": { "satisfiesNeed": "train", "statEffects": { "atk": 3, "def": 2, "hp": 2 }, "social": false, "visualState": "studying" },
       "desc": "2칸 고대 마도서와 부유하는 서적이 가득한 서고. 전속 모험가의 공방 지식을 균형 있게 강화!",
@@ -1228,16 +1239,16 @@ window.GAME_DATA = {"config":{
       "tags": ["alchemy", "mana", "shop"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "E", "expeditionId": "exp_3" },
-      "buildCost": 320,
+      "buildCost": 560,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 6,
       "preferredZones": ["mana", "ground"],
       "zoneBonus": { "incomeMult": 1.28, "charmAdd": 14, "satisfactionAdd": 10, "statGainMult": 1.2 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 62, "charm": 22, "upkeep": 9 },
-        { "level": 2, "upgradeCost": 490, "income": 106, "charm": 38, "upkeep": 15 },
-        { "level": 3, "upgradeCost": 1020, "income": 168, "charm": 60, "upkeep": 24 }
+        { "level": 1, "upgradeCost": 0, "income": 46, "charm": 22, "upkeep": 27 },
+        { "level": 2, "upgradeCost": 740, "income": 80, "charm": 38, "upkeep": 45 },
+        { "level": 3, "upgradeCost": 1530, "income": 126, "charm": 60, "upkeep": 72 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 1, "def": 2, "hp": 5 }, "social": false, "visualState": "crafting" },
       "desc": "2칸 에메랄드 가마솥이 보글거리는 연금술 작업실. 시약 정제로 방어력과 체력을 보강합니다.",
@@ -1256,17 +1267,17 @@ window.GAME_DATA = {"config":{
       "category": "mana",
       "tags": ["alchemy", "mana", "shop"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "abyss_hunter", "happy": 6 },
-      "buildCost": 350,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "abyss_hunter", "happy": 144 },
+      "buildCost": 610,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 6,
       "preferredZones": ["mana", "abyss"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 16, "satisfactionAdd": 12, "statGainMult": 1.25 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 68, "charm": 24, "upkeep": 10 },
-        { "level": 2, "upgradeCost": 540, "income": 116, "charm": 42, "upkeep": 17 },
-        { "level": 3, "upgradeCost": 1120, "income": 184, "charm": 66, "upkeep": 27 }
+        { "level": 1, "upgradeCost": 0, "income": 51, "charm": 24, "upkeep": 30 },
+        { "level": 2, "upgradeCost": 810, "income": 87, "charm": 42, "upkeep": 51 },
+        { "level": 3, "upgradeCost": 1680, "income": 138, "charm": 66, "upkeep": 81 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 2, "def": 0, "hp": 8 }, "social": false, "visualState": "shopping" },
       "desc": "2칸 정밀 증류관으로 비약을 개발하는 연구소. 전속 모험가의 최대 체력과 전투 지속력을 크게 높임!",
@@ -1285,17 +1296,17 @@ window.GAME_DATA = {"config":{
       "category": "equipment",
       "tags": ["equipment", "combat", "training"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "dwarf", "happy": 8 },
-      "buildCost": 330,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "dwarf", "happy": 192 },
+      "buildCost": 580,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 6,
       "preferredZones": ["training", "abyss"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 12, "satisfactionAdd": 8, "statGainMult": 1.35 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 64, "charm": 20, "upkeep": 10 },
-        { "level": 2, "upgradeCost": 510, "income": 108, "charm": 34, "upkeep": 16 },
-        { "level": 3, "upgradeCost": 1060, "income": 172, "charm": 54, "upkeep": 26 }
+        { "level": 1, "upgradeCost": 0, "income": 48, "charm": 20, "upkeep": 30 },
+        { "level": 2, "upgradeCost": 760, "income": 81, "charm": 34, "upkeep": 48 },
+        { "level": 3, "upgradeCost": 1590, "income": 129, "charm": 54, "upkeep": 78 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 4, "def": 2, "hp": 0 }, "social": false, "visualState": "forging" },
       "desc": "2칸 불꽃 튀는 용광로와 모루 공방. 무구를 직접 단조·수리해 전속 모험가의 ATK·DEF를 강력 강화!",
@@ -1314,17 +1325,17 @@ window.GAME_DATA = {"config":{
       "category": "shop",
       "tags": ["shop", "rest", "basic"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "merchant", "happy": 8 },
-      "buildCost": 230,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "merchant", "happy": 192 },
+      "buildCost": 400,
       "moveCost": 30,
       "capacity": 2,
       "useDurationSec": 5.5,
       "preferredZones": ["ground"],
       "zoneBonus": { "incomeMult": 1.28, "charmAdd": 14, "satisfactionAdd": 12, "statGainMult": 1.1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 48, "charm": 18, "upkeep": 6 },
-        { "level": 2, "upgradeCost": 360, "income": 82, "charm": 30, "upkeep": 11 },
-        { "level": 3, "upgradeCost": 760, "income": 130, "charm": 48, "upkeep": 18 }
+        { "level": 1, "upgradeCost": 0, "income": 36, "charm": 18, "upkeep": 18 },
+        { "level": 2, "upgradeCost": 540, "income": 62, "charm": 30, "upkeep": 33 },
+        { "level": 3, "upgradeCost": 1140, "income": 98, "charm": 48, "upkeep": 54 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 0, "def": 2, "hp": 4 }, "social": false, "visualState": "resting" },
       "desc": "2칸 원정 군마와 짐수레를 돌보는 마굿간. 지상 상권 배치 시 수익과 만족도가 크게 오릅니다!",
@@ -1343,17 +1354,17 @@ window.GAME_DATA = {"config":{
       "category": "luxury",
       "tags": ["mana", "rest", "luxury"],
       "width": 2,
-      "unlock": { "type": "rank", "rank": "D", "expeditionId": null },
-      "buildCost": 380,
+      "unlock": { "type": "rank", "rank": "B", "expeditionId": null },
+      "buildCost": 660,
       "moveCost": 40,
       "capacity": 2,
       "useDurationSec": 6.5,
       "preferredZones": ["mana", "living", "abyss"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 24, "satisfactionAdd": 22, "statGainMult": 1.25 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 52, "charm": 34, "upkeep": 8 },
-        { "level": 2, "upgradeCost": 580, "income": 90, "charm": 56, "upkeep": 14 },
-        { "level": 3, "upgradeCost": 1200, "income": 148, "charm": 88, "upkeep": 22 }
+        { "level": 1, "upgradeCost": 0, "income": 39, "charm": 34, "upkeep": 24 },
+        { "level": 2, "upgradeCost": 870, "income": 68, "charm": 56, "upkeep": 42 },
+        { "level": 3, "upgradeCost": 1800, "income": 111, "charm": 88, "upkeep": 66 }
       ],
       "interaction": { "satisfiesNeed": "bath", "statEffects": { "atk": 2, "def": 2, "hp": 4 }, "social": false, "visualState": "praying" },
       "desc": "2칸 선대 용사들을 기리는 경건한 추모관. 높은 매력도와 함께 참배하는 모험가들의 전 스탯을 고취!",
@@ -1376,17 +1387,17 @@ window.GAME_DATA = {"config":{
       "category": "lodging",
       "tags": ["lodging", "rest", "luxury"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "noble", "happy": 6 },
-      "buildCost": 460,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "noble", "happy": 144 },
+      "buildCost": 800,
       "moveCost": 40,
       "capacity": 2,
       "useDurationSec": 7.5,
       "preferredZones": ["living", "mana"],
       "zoneBonus": { "incomeMult": 1.32, "charmAdd": 22, "satisfactionAdd": 26, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 96, "charm": 36, "upkeep": 14 },
-        { "level": 2, "upgradeCost": 700, "income": 162, "charm": 58, "upkeep": 24 },
-        { "level": 3, "upgradeCost": 1450, "income": 255, "charm": 90, "upkeep": 38 }
+        { "level": 1, "upgradeCost": 0, "income": 72, "charm": 36, "upkeep": 42 },
+        { "level": 2, "upgradeCost": 1050, "income": 122, "charm": 58, "upkeep": 72 },
+        { "level": 3, "upgradeCost": 2180, "income": 191, "charm": 90, "upkeep": 114 }
       ],
       "interaction": {
         "satisfiesNeed": "sleep",
@@ -1411,16 +1422,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "luxury", "intel"],
       "width": 2,
       "unlock": { "type": "rank", "rank": "E", "expeditionId": null },
-      "buildCost": 420,
+      "buildCost": 740,
       "moveCost": 40,
       "capacity": 2,
       "useDurationSec": 5,
       "preferredZones": ["ground", "abyss"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 18, "satisfactionAdd": 12, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 68, "charm": 26, "upkeep": 10 },
-        { "level": 2, "upgradeCost": 640, "income": 118, "charm": 44, "upkeep": 16 },
-        { "level": 3, "upgradeCost": 1320, "income": 188, "charm": 68, "upkeep": 26 }
+        { "level": 1, "upgradeCost": 0, "income": 51, "charm": 26, "upkeep": 30 },
+        { "level": 2, "upgradeCost": 960, "income": 88, "charm": 44, "upkeep": 48 },
+        { "level": 3, "upgradeCost": 1980, "income": 141, "charm": 68, "upkeep": 78 }
       ],
       "interaction": {
         "satisfiesNeed": "shop",
@@ -1446,16 +1457,16 @@ window.GAME_DATA = {"config":{
       "tags": ["rest", "lodging", "mana"],
       "width": 2,
       "unlock": { "type": "merchant", "rank": "F", "expeditionId": null, "price": 1200 },
-      "buildCost": 390,
+      "buildCost": 680,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 7,
       "preferredZones": ["living", "mana"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 20, "satisfactionAdd": 24, "statGainMult": 1.1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 82, "charm": 32, "upkeep": 12 },
-        { "level": 2, "upgradeCost": 600, "income": 138, "charm": 52, "upkeep": 20 },
-        { "level": 3, "upgradeCost": 1260, "income": 218, "charm": 82, "upkeep": 32 }
+        { "level": 1, "upgradeCost": 0, "income": 62, "charm": 32, "upkeep": 36 },
+        { "level": 2, "upgradeCost": 900, "income": 104, "charm": 52, "upkeep": 60 },
+        { "level": 3, "upgradeCost": 1890, "income": 164, "charm": 82, "upkeep": 96 }
       ],
       "interaction": { "satisfiesNeed": "bath", "statEffects": { "atk": 0, "def": 2, "hp": 9 }, "social": false, "visualState": "bathing" },
       "desc": "2칸 대나무 약수통과 자연석으로 꾸민 천연 지하 온천! 겨울철 수익과 영웅 만족도 상승에 탁월합니다.",
@@ -1475,16 +1486,16 @@ window.GAME_DATA = {"config":{
       "tags": ["food", "social", "rest"],
       "width": 2,
       "unlock": { "type": "rank", "rank": "E", "expeditionId": null },
-      "buildCost": 290,
+      "buildCost": 510,
       "moveCost": 30,
       "capacity": 3,
       "useDurationSec": 6,
       "preferredZones": ["ground", "living"],
       "zoneBonus": { "incomeMult": 1.28, "charmAdd": 14, "satisfactionAdd": 16, "statGainMult": 1.15 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 58, "charm": 22, "upkeep": 8 },
-        { "level": 2, "upgradeCost": 440, "income": 98, "charm": 38, "upkeep": 14 },
-        { "level": 3, "upgradeCost": 920, "income": 155, "charm": 60, "upkeep": 22 }
+        { "level": 1, "upgradeCost": 0, "income": 44, "charm": 22, "upkeep": 24 },
+        { "level": 2, "upgradeCost": 660, "income": 74, "charm": 38, "upkeep": 42 },
+        { "level": 3, "upgradeCost": 1380, "income": 116, "charm": 60, "upkeep": 66 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 1, "def": 1, "hp": 10 }, "social": true, "visualState": "eating" },
       "desc": "2칸 화덕 구이와 미궁 스튜를 내놓는 식당(최대 3명)! 식사로 체력(HP)을 크게 높이고 회식 팁이 터집니다.",
@@ -1503,17 +1514,17 @@ window.GAME_DATA = {"config":{
       "category": "shop",
       "tags": ["shop", "intel", "luxury"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "merchant", "happy": 15 },
-      "buildCost": 340,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "merchant", "happy": 360 },
+      "buildCost": 600,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 5.5,
       "preferredZones": ["ground", "abyss"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 14, "satisfactionAdd": 10, "statGainMult": 1.15 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 66, "charm": 22, "upkeep": 9 },
-        { "level": 2, "upgradeCost": 520, "income": 112, "charm": 38, "upkeep": 16 },
-        { "level": 3, "upgradeCost": 1080, "income": 178, "charm": 60, "upkeep": 25 }
+        { "level": 1, "upgradeCost": 0, "income": 50, "charm": 22, "upkeep": 27 },
+        { "level": 2, "upgradeCost": 780, "income": 84, "charm": 38, "upkeep": 48 },
+        { "level": 3, "upgradeCost": 1620, "income": 134, "charm": 60, "upkeep": 75 }
       ],
       "interaction": {
         "satisfiesNeed": "shop",
@@ -1539,16 +1550,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "food", "combat"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "F", "expeditionId": "exp_2" },
-      "buildCost": 280,
+      "buildCost": 490,
       "moveCost": 30,
       "capacity": 2,
       "useDurationSec": 5,
       "preferredZones": ["ground", "training"],
       "zoneBonus": { "incomeMult": 1.26, "charmAdd": 12, "satisfactionAdd": 8, "statGainMult": 1.2 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 56, "charm": 18, "upkeep": 7 },
-        { "level": 2, "upgradeCost": 430, "income": 96, "charm": 32, "upkeep": 13 },
-        { "level": 3, "upgradeCost": 900, "income": 152, "charm": 50, "upkeep": 21 }
+        { "level": 1, "upgradeCost": 0, "income": 42, "charm": 18, "upkeep": 21 },
+        { "level": 2, "upgradeCost": 640, "income": 72, "charm": 32, "upkeep": 39 },
+        { "level": 3, "upgradeCost": 1350, "income": 114, "charm": 50, "upkeep": 63 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 2, "def": 1, "hp": 4 }, "social": false, "visualState": "shopping" },
       "desc": "2칸 드래곤 고기·슬라임 젤리·뿔을 손질해 파는 던전 특화 소재점! 음식점과 붙이면 미식 콤보 발동.",
@@ -1567,17 +1578,17 @@ window.GAME_DATA = {"config":{
       "category": "rest",
       "tags": ["rest", "mana", "sanitation"],
       "width": 2,
-      "unlock": { "type": "rank", "rank": "D", "expeditionId": null },
-      "buildCost": 350,
+      "unlock": { "type": "rank", "rank": "C", "expeditionId": null },
+      "buildCost": 610,
       "moveCost": 35,
       "capacity": 2,
       "useDurationSec": 6,
       "preferredZones": ["living", "mana"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 20, "satisfactionAdd": 22, "statGainMult": 1.2 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 58, "charm": 28, "upkeep": 8 },
-        { "level": 2, "upgradeCost": 540, "income": 98, "charm": 48, "upkeep": 14 },
-        { "level": 3, "upgradeCost": 1120, "income": 156, "charm": 76, "upkeep": 22 }
+        { "level": 1, "upgradeCost": 0, "income": 44, "charm": 28, "upkeep": 24 },
+        { "level": 2, "upgradeCost": 810, "income": 74, "charm": 48, "upkeep": 42 },
+        { "level": 3, "upgradeCost": 1680, "income": 117, "charm": 76, "upkeep": 66 }
       ],
       "interaction": { "satisfiesNeed": "bath", "statEffects": { "atk": 0, "def": 3, "hp": 10 }, "social": false, "visualState": "praying" },
       "desc": "2칸 성스러운 치유 기도로 부상과 저주를 정화하는 작은 신전. DEF와 최대 체력을 크게 강화합니다.",
@@ -1597,16 +1608,16 @@ window.GAME_DATA = {"config":{
       "tags": ["food", "social", "alchemy"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "D", "expeditionId": "exp_4" },
-      "buildCost": 310,
+      "buildCost": 540,
       "moveCost": 30,
       "capacity": 2,
       "useDurationSec": 5.5,
       "preferredZones": ["living", "training"],
       "zoneBonus": { "incomeMult": 1.28, "charmAdd": 14, "satisfactionAdd": 12, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 62, "charm": 20, "upkeep": 8 },
-        { "level": 2, "upgradeCost": 480, "income": 106, "charm": 34, "upkeep": 14 },
-        { "level": 3, "upgradeCost": 980, "income": 168, "charm": 54, "upkeep": 22 }
+        { "level": 1, "upgradeCost": 0, "income": 46, "charm": 20, "upkeep": 24 },
+        { "level": 2, "upgradeCost": 720, "income": 80, "charm": 34, "upkeep": 42 },
+        { "level": 3, "upgradeCost": 1470, "income": 126, "charm": 54, "upkeep": 66 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 1, "def": 1, "hp": 4 }, "social": true, "visualState": "drinking" },
       "desc": "2칸 오크통 에일과 지하 와인을 숙성하는 저장고. 선술집 바로 아래층에 배치하면 수직 특급 콤보!",
@@ -1625,17 +1636,17 @@ window.GAME_DATA = {"config":{
       "category": "social",
       "tags": ["social", "luxury", "landmark"],
       "width": 3,
-      "unlock": { "type": "rank", "rank": "D", "expeditionId": null },
-      "buildCost": 780,
+      "unlock": { "type": "rank", "rank": "B", "expeditionId": null },
+      "buildCost": 1360,
       "moveCost": 60,
       "capacity": 4,
       "useDurationSec": 7,
       "preferredZones": ["ground", "living"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 24, "satisfactionAdd": 18, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 118, "charm": 45, "upkeep": 22 },
-        { "level": 2, "upgradeCost": 1050, "income": 195, "charm": 72, "upkeep": 34 },
-        { "level": 3, "upgradeCost": 2100, "income": 310, "charm": 110, "upkeep": 50 }
+        { "level": 1, "upgradeCost": 0, "income": 88, "charm": 45, "upkeep": 66 },
+        { "level": 2, "upgradeCost": 1580, "income": 146, "charm": 72, "upkeep": 102 },
+        { "level": 3, "upgradeCost": 3150, "income": 232, "charm": 110, "upkeep": 150 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 1, "def": 1, "hp": 8 }, "social": true, "visualState": "drinking" },
       "desc": "3칸 대형 랜드마크(최대 4명)! 성대한 연회와 샹들리에로 막대한 매력과 팁을 창출.",
@@ -1654,17 +1665,17 @@ window.GAME_DATA = {"config":{
       "category": "training",
       "tags": ["training", "combat", "entertainment", "landmark"],
       "width": 3,
-      "unlock": { "type": "rank", "rank": "D", "expeditionId": null },
-      "buildCost": 760,
+      "unlock": { "type": "rank", "rank": "A", "expeditionId": null },
+      "buildCost": 1330,
       "moveCost": 65,
       "capacity": 3,
       "useDurationSec": 6.5,
       "preferredZones": ["training", "abyss"],
       "zoneBonus": { "incomeMult": 1.32, "charmAdd": 24, "satisfactionAdd": 14, "statGainMult": 1.45 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 128, "charm": 48, "upkeep": 24 },
-        { "level": 2, "upgradeCost": 1150, "income": 215, "charm": 78, "upkeep": 38 },
-        { "level": 3, "upgradeCost": 2350, "income": 345, "charm": 118, "upkeep": 56 }
+        { "level": 1, "upgradeCost": 0, "income": 96, "charm": 48, "upkeep": 72 },
+        { "level": 2, "upgradeCost": 1720, "income": 161, "charm": 78, "upkeep": 114 },
+        { "level": 3, "upgradeCost": 3520, "income": 259, "charm": 118, "upkeep": 168 }
       ],
       "interaction": { "satisfiesNeed": "train", "statEffects": { "atk": 6, "def": 4, "hp": 6 }, "social": true, "visualState": "training" },
       "desc": "3칸 대형 콜로세움 격투장(최대 3명)! 모험가들이 실전 대련을 펼치며 관중 수익과 스탯을 초고속 성장!",
@@ -1684,16 +1695,16 @@ window.GAME_DATA = {"config":{
       "tags": ["luxury", "social", "landmark"],
       "width": 3,
       "unlock": { "type": "expedition", "rank": "C", "expeditionId": "exp_5" },
-      "buildCost": 920,
+      "buildCost": 1610,
       "moveCost": 75,
       "capacity": 4,
       "useDurationSec": 7,
       "preferredZones": ["mana", "abyss", "ground"],
       "zoneBonus": { "incomeMult": 1.36, "charmAdd": 36, "satisfactionAdd": 28, "statGainMult": 1.15 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 165, "charm": 68, "upkeep": 30 },
-        { "level": 2, "upgradeCost": 1400, "income": 278, "charm": 110, "upkeep": 46 },
-        { "level": 3, "upgradeCost": 2800, "income": 430, "charm": 165, "upkeep": 68 }
+        { "level": 1, "upgradeCost": 0, "income": 124, "charm": 68, "upkeep": 90 },
+        { "level": 2, "upgradeCost": 2100, "income": 208, "charm": 110, "upkeep": 138 },
+        { "level": 3, "upgradeCost": 4200, "income": 322, "charm": 165, "upkeep": 204 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 2, "def": 2, "hp": 8 }, "social": true, "visualState": "drinking" },
       "desc": "3칸 왕실 사절과 S급 영웅을 맞이하는 초호화 VIP 라운지(최대 4명)! 압도적인 매력도와 수익을 자랑합니다.",
@@ -1713,16 +1724,16 @@ window.GAME_DATA = {"config":{
       "tags": ["training", "combat"],
       "width": 2,
       "unlock": { "type": "rank", "rank": "E", "expeditionId": null },
-      "buildCost": 300,
+      "buildCost": 520,
       "moveCost": 30,
       "capacity": 2,
       "useDurationSec": 6,
       "preferredZones": ["training"],
       "zoneBonus": { "incomeMult": 1.2, "charmAdd": 7, "satisfactionAdd": 6, "statGainMult": 1.35 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 40, "charm": 14, "upkeep": 7 },
-        { "level": 2, "upgradeCost": 440, "income": 68, "charm": 24, "upkeep": 12 },
-        { "level": 3, "upgradeCost": 900, "income": 106, "charm": 38, "upkeep": 19 }
+        { "level": 1, "upgradeCost": 0, "income": 30, "charm": 14, "upkeep": 21 },
+        { "level": 2, "upgradeCost": 660, "income": 51, "charm": 24, "upkeep": 36 },
+        { "level": 3, "upgradeCost": 1350, "income": 80, "charm": 38, "upkeep": 57 }
       ],
       "interaction": { "satisfiesNeed": "train", "statEffects": { "atk": 1, "def": 1, "hp": 5 }, "social": false, "visualState": "training" },
       "desc": "2칸 근력·지구력 단련장. 바벨과 샌드백으로 체력(HP)을 집중적으로 키움!",
@@ -1736,16 +1747,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "food"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "F", "expeditionId": "exp_2" },
-      "buildCost": 340,
+      "buildCost": 600,
       "moveCost": 32,
       "capacity": 2,
       "useDurationSec": 5,
       "preferredZones": ["ground", "training"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 8, "satisfactionAdd": 8, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 54, "charm": 14, "upkeep": 9 },
-        { "level": 2, "upgradeCost": 480, "income": 90, "charm": 24, "upkeep": 15 },
-        { "level": 3, "upgradeCost": 980, "income": 140, "charm": 38, "upkeep": 24 }
+        { "level": 1, "upgradeCost": 0, "income": 40, "charm": 14, "upkeep": 27 },
+        { "level": 2, "upgradeCost": 720, "income": 68, "charm": 24, "upkeep": 45 },
+        { "level": 3, "upgradeCost": 1470, "income": 105, "charm": 38, "upkeep": 72 }
       ],
       "interaction": { "satisfiesNeed": "drink", "statEffects": { "atk": 1, "def": 0, "hp": 4 }, "social": false, "visualState": "shopping" },
       "desc": "2칸 토벌에서 잡아 온 마물 고기를 손질해 파는 정육점. 든든한 고기로 체력 회복!",
@@ -1759,16 +1770,16 @@ window.GAME_DATA = {"config":{
       "tags": ["shop", "equipment"],
       "width": 2,
       "unlock": { "type": "merchant", "rank": "F", "expeditionId": null, "price": 600 },
-      "buildCost": 380,
+      "buildCost": 660,
       "moveCost": 34,
       "capacity": 2,
       "useDurationSec": 4.5,
       "preferredZones": ["ground"],
       "zoneBonus": { "incomeMult": 1.3, "charmAdd": 6, "satisfactionAdd": 6, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 62, "charm": 12, "upkeep": 10 },
-        { "level": 2, "upgradeCost": 520, "income": 104, "charm": 20, "upkeep": 17 },
-        { "level": 3, "upgradeCost": 1060, "income": 162, "charm": 32, "upkeep": 27 }
+        { "level": 1, "upgradeCost": 0, "income": 46, "charm": 12, "upkeep": 30 },
+        { "level": 2, "upgradeCost": 780, "income": 78, "charm": 20, "upkeep": 51 },
+        { "level": 3, "upgradeCost": 1590, "income": 122, "charm": 32, "upkeep": 81 }
       ],
       "interaction": { "satisfiesNeed": "shop", "statEffects": { "atk": 0, "def": 1, "hp": 0 }, "social": false, "visualState": "shopping" },
       "desc": "2칸 모험가들의 잡동사니를 맡아 주고 돈을 빌려주는 전당포. 회전이 빨라 수익이 쏠쏠!",
@@ -1782,16 +1793,16 @@ window.GAME_DATA = {"config":{
       "tags": ["training", "mana"],
       "width": 2,
       "unlock": { "type": "expedition", "rank": "F", "expeditionId": "exp_3" },
-      "buildCost": 460,
+      "buildCost": 800,
       "moveCost": 40,
       "capacity": 2,
       "useDurationSec": 6,
       "preferredZones": ["mana"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 12, "satisfactionAdd": 8, "statGainMult": 1.4 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 58, "charm": 22, "upkeep": 11 },
-        { "level": 2, "upgradeCost": 620, "income": 98, "charm": 36, "upkeep": 18 },
-        { "level": 3, "upgradeCost": 1240, "income": 152, "charm": 56, "upkeep": 28 }
+        { "level": 1, "upgradeCost": 0, "income": 44, "charm": 22, "upkeep": 33 },
+        { "level": 2, "upgradeCost": 930, "income": 74, "charm": 36, "upkeep": 54 },
+        { "level": 3, "upgradeCost": 1860, "income": 114, "charm": 56, "upkeep": 84 }
       ],
       "interaction": { "satisfiesNeed": "train", "statEffects": { "atk": 4, "def": 2, "hp": 0 }, "social": false, "visualState": "training" },
       "desc": "2칸 마법 결계 속 표적을 향해 주문을 연습하는 훈련장. ATK·DEF를 함께 단련!",
@@ -1804,17 +1815,17 @@ window.GAME_DATA = {"config":{
       "category": "rest",
       "tags": ["rest", "luxury"],
       "width": 2,
-      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "knight", "happy": 6 },
-      "buildCost": 360,
+      "unlock": { "type": "satisfaction", "rank": "F", "expeditionId": null, "guestId": "knight", "happy": 144 },
+      "buildCost": 630,
       "moveCost": 32,
       "capacity": 2,
       "useDurationSec": 7,
       "preferredZones": ["living"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 10, "satisfactionAdd": 16, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 58, "charm": 20, "upkeep": 9 },
-        { "level": 2, "upgradeCost": 500, "income": 96, "charm": 34, "upkeep": 15 },
-        { "level": 3, "upgradeCost": 1020, "income": 150, "charm": 52, "upkeep": 24 }
+        { "level": 1, "upgradeCost": 0, "income": 44, "charm": 20, "upkeep": 27 },
+        { "level": 2, "upgradeCost": 750, "income": 72, "charm": 34, "upkeep": 45 },
+        { "level": 3, "upgradeCost": 1530, "income": 112, "charm": 52, "upkeep": 72 }
       ],
       "interaction": { "satisfiesNeed": "bath", "statEffects": { "atk": 0, "def": 2, "hp": 4 }, "social": false, "visualState": "sleeping" },
       "desc": "2칸 지친 근육을 풀어 주는 안마소. 베테랑 모험가가 비법을 전수해 줌. 만족도 상승폭이 큼!",
@@ -1828,16 +1839,16 @@ window.GAME_DATA = {"config":{
       "tags": ["rest", "sanitation"],
       "width": 2,
       "unlock": { "type": "merchant", "rank": "F", "expeditionId": null, "price": 800 },
-      "buildCost": 420,
+      "buildCost": 740,
       "moveCost": 36,
       "capacity": 3,
       "useDurationSec": 6.5,
       "preferredZones": ["living", "mana"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 12, "satisfactionAdd": 18, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 64, "charm": 22, "upkeep": 11 },
-        { "level": 2, "upgradeCost": 560, "income": 106, "charm": 36, "upkeep": 18 },
-        { "level": 3, "upgradeCost": 1120, "income": 166, "charm": 56, "upkeep": 28 }
+        { "level": 1, "upgradeCost": 0, "income": 48, "charm": 22, "upkeep": 33 },
+        { "level": 2, "upgradeCost": 840, "income": 80, "charm": 36, "upkeep": 54 },
+        { "level": 3, "upgradeCost": 1680, "income": 124, "charm": 56, "upkeep": 84 }
       ],
       "interaction": { "satisfiesNeed": "bath", "statEffects": { "atk": 0, "def": 1, "hp": 6 }, "social": true, "visualState": "bathing" },
       "desc": "2칸 뜨거운 돌에 물을 붓는 증기 사우나(최대 3명). 함께 땀 흘리며 수다가 오감!",
@@ -1851,16 +1862,16 @@ window.GAME_DATA = {"config":{
       "tags": ["social", "rest"],
       "width": 2,
       "unlock": { "type": "rank", "rank": "D", "expeditionId": null },
-      "buildCost": 400,
+      "buildCost": 700,
       "moveCost": 34,
       "capacity": 3,
       "useDurationSec": 5.5,
       "preferredZones": ["ground"],
       "zoneBonus": { "incomeMult": 1.25, "charmAdd": 10, "satisfactionAdd": 10, "statGainMult": 1 },
       "levels": [
-        { "level": 1, "upgradeCost": 0, "income": 56, "charm": 20, "upkeep": 9 },
-        { "level": 2, "upgradeCost": 520, "income": 94, "charm": 34, "upkeep": 15 },
-        { "level": 3, "upgradeCost": 1060, "income": 146, "charm": 52, "upkeep": 24 }
+        { "level": 1, "upgradeCost": 0, "income": 42, "charm": 20, "upkeep": 27 },
+        { "level": 2, "upgradeCost": 780, "income": 70, "charm": 34, "upkeep": 45 },
+        { "level": 3, "upgradeCost": 1590, "income": 110, "charm": 52, "upkeep": 72 }
       ],
       "interaction": { "satisfiesNeed": "quest", "statEffects": { "atk": 0, "def": 0, "hp": 2 }, "social": true, "visualState": "drinking" },
       "desc": "2칸 각지를 오가는 전령들이 쉬어 가며 소식을 전하는 휴게소. 의뢰 정보가 모여 모험가들이 북적!",
@@ -2467,7 +2478,7 @@ window.GAME_DATA = {"config":{
       "id": "exp_3",
       "name": "수정 미궁의 골렘 토벌",
       "floorLabel": "수정 동굴",
-      "reqTier": "E",
+      "reqTier": "D",
       "recPower": 165,
       "durationSec": 20,
       "rewardGold": 820,
@@ -2480,7 +2491,7 @@ window.GAME_DATA = {"config":{
       "id": "exp_4",
       "name": "지하 검투왕 미노타우로스",
       "floorLabel": "암반 심층",
-      "reqTier": "D",
+      "reqTier": "B",
       "recPower": 260,
       "durationSec": 24,
       "rewardGold": 1600,
@@ -2493,7 +2504,7 @@ window.GAME_DATA = {"config":{
       "id": "exp_5",
       "name": "잊혀진 서고의 리치 로드",
       "floorLabel": "고대 마력층",
-      "reqTier": "C",
+      "reqTier": "A",
       "recPower": 380,
       "durationSec": 28,
       "rewardGold": 2100,
@@ -2513,7 +2524,7 @@ window.GAME_DATA = {"config":{
     { "id": "wanderer_m", "name": "방랑자 (남)", "sprite": "adv_wanderer_m", "hat": "hood", "pack": false, "long": false },
     { "id": "wanderer_f", "name": "방랑자 (여)", "sprite": "adv_wanderer_f", "hat": "hood", "pack": false, "long": true }
   ],
-  "peddler": { "name": "떠돌이 상인 모로", "sprite": "npc_peddler", "color": "#6b35a8", "hi": "#c28aff", "hair": "#e8e0d0", "hat": "feather", "pack": true, "firstDay": 3, "minGapDays": 3, "chancePerDay": 0.35, "staySec": 150, "offerCount": 3 },
+  "peddler": { "name": "떠돌이 상인 모로", "sprite": "npc_peddler", "color": "#6b35a8", "hi": "#c28aff", "hair": "#e8e0d0", "hat": "feather", "pack": true, "firstDay": 8, "minGapDays": 6, "chancePerDay": 0.25, "staySec": 150, "offerCount": 3 },
   "clothColors": ["#5fbf6f", "#c94a46", "#3f7fd0", "#d9a12c", "#8a5539", "#7a45c2", "#2c8a8a", "#b8508a", "#5c6470", "#d8c4a0", "#e07a3a", "#4a5a9a"],
   "needIcons": {
     "drink": "🍺", "shop": "🛍️", "sleep": "💤", "quest": "📜", "bath": "♨️", "train": "⚔️",
@@ -2529,11 +2540,11 @@ window.GAME_DATA = {"config":{
     "useGain": 6,
     "bonusRate": 0.4,
     "missPenalty": 10,
-    "happyAt": 70,
+    "happyAt": 75,
     "angryBelow": 40,
     "faces": { "happy": "😊 최고의 길드야!", "normal": "🙂 그럭저럭이네", "angry": "😠 다신 안 와!" },
     "maxRewardNote": "만족도 100을 찍은 손님·용병: heroIntro 가 있으면 heroChance 확률로 영웅 소개, 아니면 weights 비율로 팁/용병 소개/손님 소개/시설 해금",
-    "maxReward": { "heroChance": 0.35, "weights": { "tip": 40, "merc": 20, "guest": 20, "facility": 20 } }
+    "maxReward": { "heroChance": 0.2, "weights": { "tip": 70, "merc": 20, "guest": 5, "facility": 5 } }
   },
   "guestTypes": [
     {
@@ -2581,7 +2592,7 @@ window.GAME_DATA = {"config":{
       "weight": 3, "looks": ["wanderer_m", "wanderer_f"], "bases": ["priest"],
       "clothColors": ["#3f7fd0", "#4a5a9a", "#c94a46", "#d8c4a0"],
       "heroIntro": ["hero_mika", "hero_amelia"],
-      "unlock": { "type": "satisfaction", "guestId": "rookie", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "rookie", "happy": 192 },
       "needs": { "bath": 3, "sleep": 3, "quest": 1, "drink": 1 }
     },
     {
@@ -2592,7 +2603,7 @@ window.GAME_DATA = {"config":{
       "weight": 3, "looks": ["adventurer_m", "adventurer_f", "wanderer_m", "wanderer_f"], "bases": ["hood", "bandana"],
       "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#8a5539"],
       "heroIntro": ["hero_finn"],
-      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 192 },
       "needs": { "train": 3, "quest": 2, "shop": 2, "drink": 2 }
     },
     {
@@ -2601,7 +2612,7 @@ window.GAME_DATA = {"config":{
       "color": "#3f7fd0", "hi": "#9ed4ff", "hair": "#c97b3a",
       "spendMult": 0.85, "hat": "helmet", "pack": false,
       "weight": 3, "looks": ["adventurer_m"], "bases": ["squire"],
-      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 5 },
+      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 120 },
       "needs": { "train": 3, "quest": 2, "tag:food": 1 }
     },
     {
@@ -2610,7 +2621,7 @@ window.GAME_DATA = {"config":{
       "color": "#e07a3a", "hi": "#ffb88a", "hair": "#3a2418",
       "spendMult": 1.1, "hat": "none", "pack": false,
       "weight": 2, "looks": ["adventurer_m"], "bases": ["glutton"],
-      "unlock": { "type": "satisfaction", "happy": 15 },
+      "unlock": { "type": "satisfaction", "happy": 240 },
       "needs": { "tag:food": 4, "drink": 2, "sleep": 1 }
     },
     {
@@ -2619,7 +2630,7 @@ window.GAME_DATA = {"config":{
       "color": "#b8508a", "hi": "#ffa8d8", "hair": "#f2bd41",
       "spendMult": 1.15, "hat": "feather", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f", "merchant_m", "merchant_f"], "bases": ["bard"],
-      "unlock": { "type": "satisfaction", "happy": 25 },
+      "unlock": { "type": "satisfaction", "happy": 480 },
       "needs": { "drink": 4, "sleep": 2, "shop": 1 }
     },
     {
@@ -2630,7 +2641,7 @@ window.GAME_DATA = {"config":{
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["scholar"],
       "clothColors": ["#4a5a9a", "#5c6470", "#7a45c2", "#2c8a8a"],
       "heroIntro": ["hero_lyra"],
-      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 10 },
+      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 240 },
       "needs": { "shop": 3, "sleep": 2, "bath": 1, "train": 1, "tag:mana": 1 }
     },
     {
@@ -2640,7 +2651,7 @@ window.GAME_DATA = {"config":{
       "spendMult": 1.3, "hat": "helmet", "pack": true,
       "weight": 2, "looks": ["merchant_m", "adventurer_m"], "bases": ["dwarf"],
       "hairColors": ["#c97b3a", "#b8323f", "#7a4a2e", "#e8e0d0", "#3a2418"],
-      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 10 },
+      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 240 },
       "needs": { "drink": 3, "shop": 3, "train": 1, "tag:food": 1 }
     },
     {
@@ -2649,7 +2660,7 @@ window.GAME_DATA = {"config":{
       "color": "#5fbf6f", "hi": "#a8ecb2", "hair": "#7a4a2e",
       "spendMult": 1.2, "hat": "none", "pack": true,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["cartographer"],
-      "unlock": { "type": "satisfaction", "guestId": "ranger", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "ranger", "happy": 192 },
       "needs": { "tag:intel": 3, "shop": 2, "quest": 2 }
     },
     {
@@ -2680,7 +2691,7 @@ window.GAME_DATA = {"config":{
       "spendMult": 1.25, "hat": "none", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["goggles"],
       "heroIntro": ["hero_ignis"],
-      "unlock": { "type": "satisfaction", "guestId": "scholar", "happy": 6 },
+      "unlock": { "type": "satisfaction", "guestId": "scholar", "happy": 144 },
       "needs": { "tag:mana": 3, "shop": 2, "sleep": 1 }
     },
     {
@@ -2690,7 +2701,7 @@ window.GAME_DATA = {"config":{
       "spendMult": 1.45, "hat": "hood", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["informant"],
       "heroIntro": ["hero_orka"],
-      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 15 },
+      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 360 },
       "needs": { "tag:intel": 3, "drink": 2, "tag:luxury": 1 }
     },
     {
@@ -2701,7 +2712,7 @@ window.GAME_DATA = {"config":{
       "weight": 2, "looks": ["wanderer_f"], "bases": ["witch"],
       "clothColors": ["#7a45c2", "#241724", "#2c8a8a", "#b8508a"],
       "heroIntro": ["hero_freya", "hero_ignis"],
-      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 15 },
+      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 360 },
       "needs": { "tag:mana": 3, "sleep": 2, "bath": 1 }
     },
     {
@@ -2711,7 +2722,7 @@ window.GAME_DATA = {"config":{
       "spendMult": 1.6, "hat": "helmet", "pack": false,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["knight"],
       "heroIntro": ["hero_brann", "hero_artus"],
-      "unlock": { "type": "satisfaction", "guestId": "veteran", "happy": 10 },
+      "unlock": { "type": "satisfaction", "guestId": "veteran", "happy": 240 },
       "needs": { "train": 3, "sleep": 2, "bath": 2, "drink": 1 }
     },
     {
@@ -2721,7 +2732,7 @@ window.GAME_DATA = {"config":{
       "spendMult": 1.5, "hat": "helmet", "pack": false,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["paladin"],
       "heroIntro": ["hero_artus", "hero_amelia"],
-      "unlock": { "type": "satisfaction", "guestId": "cleric", "happy": 10 },
+      "unlock": { "type": "satisfaction", "guestId": "cleric", "happy": 240 },
       "needs": { "train": 2, "bath": 3, "sleep": 2 }
     },
     {
@@ -2732,7 +2743,7 @@ window.GAME_DATA = {"config":{
       "weight": 2, "looks": ["merchant_m", "merchant_f"], "bases": ["gambler"],
       "clothColors": ["#c94a46", "#241724", "#4a5a9a", "#d9a12c"],
       "heroIntro": ["hero_ling", "hero_selene"],
-      "unlock": { "type": "satisfaction", "happy": 40 },
+      "unlock": { "type": "satisfaction", "happy": 1000 },
       "needs": { "tag:entertainment": 4, "drink": 2, "tag:luxury": 1 }
     },
     {
@@ -2742,7 +2753,7 @@ window.GAME_DATA = {"config":{
       "spendMult": 1.4, "hat": "none", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["jester"],
       "heroIntro": ["hero_ling"],
-      "unlock": { "type": "satisfaction", "guestId": "bard", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "bard", "happy": 192 },
       "needs": { "tag:entertainment": 3, "tag:food": 2, "sleep": 2 }
     },
     {
@@ -2783,7 +2794,7 @@ window.GAME_DATA = {"config":{
       "hairColors": ["#e8e0d0", "#f2bd41", "#5fbf6f", "#c97b3a"],
       "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#d8c4a0"],
       "heroIntro": ["hero_selene", "hero_finn"],
-      "unlock": { "type": "satisfaction", "happy": 80 },
+      "unlock": { "type": "satisfaction", "happy": 2400 },
       "needs": { "bath": 2, "shop": 2, "train": 2, "sleep": 1, "tag:nature": 1 }
     },
     {
@@ -2794,7 +2805,7 @@ window.GAME_DATA = {"config":{
       "weight": 1, "looks": ["adventurer_m"], "bases": ["cursed"],
       "clothColors": ["#4a3a52", "#7a45c2", "#5e1d26"],
       "heroIntro": ["hero_theodor"],
-      "unlock": { "type": "satisfaction", "guestId": "abyss_hunter", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "abyss_hunter", "happy": 192 },
       "needs": { "tag:mana": 2, "bath": 3, "train": 2 }
     },
     {
@@ -2816,7 +2827,7 @@ window.GAME_DATA = {"config":{
       "weight": 1, "looks": ["wanderer_f"], "bases": ["fairy"],
       "hairColors": ["#f2bd41", "#e8e0d0", "#b8508a", "#5fbf6f"],
       "clothColors": ["#5fbf6f", "#b8508a", "#9ed4ff", "#d8c4a0"],
-      "unlock": { "type": "satisfaction", "guestId": "elf", "happy": 6 },
+      "unlock": { "type": "satisfaction", "guestId": "elf", "happy": 144 },
       "needs": { "tag:nature": 2, "tag:mana": 2, "bath": 2 }
     },
     {
@@ -2828,7 +2839,7 @@ window.GAME_DATA = {"config":{
       "hairColors": ["#f2bd41", "#e8e0d0", "#b8323f"],
       "clothColors": ["#3f7fd0", "#b8508a", "#7a45c2", "#f0e4c0"],
       "heroIntro": ["hero_theodor", "hero_brann"],
-      "unlock": { "type": "satisfaction", "guestId": "noble", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "noble", "happy": 192 },
       "needs": { "sleep": 3, "bath": 3, "drink": 2, "shop": 2, "tag:luxury": 2 }
     },
     {
@@ -2839,7 +2850,7 @@ window.GAME_DATA = {"config":{
       "weight": 0.5, "looks": ["wanderer_m"], "bases": ["legend"],
       "hairColors": ["#e8e0d0", "#d8c4a0"],
       "heroIntro": ["hero_bark", "hero_theodor"],
-      "unlock": { "type": "satisfaction", "happy": 200 },
+      "unlock": { "type": "satisfaction", "happy": 3000 },
       "needs": { "quest": 2, "drink": 2, "tag:food": 2, "train": 1, "tag:luxury": 2, "sleep": 1 }
     }
   ]
@@ -3119,6 +3130,57 @@ window.GAME_DATA = {"config":{
       "bonus": { "incomeMult": 1.1, "hireCostMult": 0.88, "partyPowerMult": 1.07, "mercSpawnMult": 1.2, "expRewardMult": 1.05, "heroHireBonus": 0.05 }
     }
   ]
+},"manage":{
+  "schemaVersion": 1,
+  "unlockRank": "D",
+  "highLevelsNote": "시설 Lv.4·5: 각 시설의 Lv.3 수치에 배율을 곱해 자동 생성. rank = 강화에 필요한 협회 등급",
+  "highLevels": [
+    { "level": 4, "rank": "B", "costX": 6, "incomeX": 1.4, "charmX": 1.35, "upkeepX": 1.6 },
+    { "level": 5, "rank": "A", "costX": 16, "incomeX": 1.9, "charmX": 1.8, "upkeepX": 2.3 }
+  ],
+  "staffNote": "effect: satStart(손님 시작 만족도 +값) · incomeMult(수입 ×값) · spawnMult(손님 도착 ×값, 최대 손님 +(값-1)×20) · upkeepMult(유지비 ×값) · trainMult(용병 단련 ×값) · powerMult(토벌 전투력 ×값). cost = 고용/승급 비용, wage = 하루 급여",
+  "staff": [
+    {
+      "id": "host", "name": "접객원", "icon": "🤵", "rank": "D", "effect": "satStart",
+      "desc": "입구에서 손님을 반갑게 맞이해 손님·용병의 시작 만족도가 오릅니다.",
+      "levels": [{ "cost": 7500, "wage": 300, "value": 5 }, { "cost": 21000, "wage": 700, "value": 10 }, { "cost": 54000, "wage": 1500, "value": 15 }]
+    },
+    {
+      "id": "accountant", "name": "회계사", "icon": "🧮", "rank": "D", "effect": "incomeMult",
+      "desc": "장부를 꼼꼼히 관리해 모든 시설의 수입이 늘어납니다.",
+      "levels": [{ "cost": 12000, "wage": 500, "value": 1.06 }, { "cost": 33000, "wage": 1200, "value": 1.12 }, { "cost": 84000, "wage": 2400, "value": 1.18 }]
+    },
+    {
+      "id": "promoter", "name": "홍보 담당", "icon": "📣", "rank": "C", "effect": "spawnMult",
+      "desc": "왕도 게시판과 주점에 전단을 돌려 손님이 더 자주, 더 많이 찾아옵니다.",
+      "levels": [{ "cost": 18000, "wage": 600, "value": 1.1 }, { "cost": 45000, "wage": 1400, "value": 1.2 }, { "cost": 108000, "wage": 2800, "value": 1.3 }]
+    },
+    {
+      "id": "janitor", "name": "청소부", "icon": "🧹", "rank": "C", "effect": "upkeepMult",
+      "desc": "시설을 늘 깨끗하게 관리해 하루 유지비가 줄어듭니다.",
+      "levels": [{ "cost": 15000, "wage": 400, "value": 0.85 }, { "cost": 39000, "wage": 900, "value": 0.72 }, { "cost": 96000, "wage": 1800, "value": 0.6 }]
+    },
+    {
+      "id": "trainer", "name": "전속 트레이너", "icon": "🏋️", "rank": "B", "effect": "trainMult",
+      "desc": "소속 용병의 훈련을 전담해 시설에서 오르는 스탯이 늘어납니다.",
+      "levels": [{ "cost": 27000, "wage": 800, "value": 1.25 }, { "cost": 66000, "wage": 1800, "value": 1.5 }, { "cost": 150000, "wage": 3600, "value": 1.8 }]
+    },
+    {
+      "id": "captain", "name": "경비대장", "icon": "💂", "rank": "B", "effect": "powerMult",
+      "desc": "토벌대를 지휘해 파티 전투력이 오릅니다.",
+      "levels": [{ "cost": 30000, "wage": 900, "value": 1.08 }, { "cost": 75000, "wage": 2000, "value": 1.16 }, { "cost": 180000, "wage": 4000, "value": 1.25 }]
+    }
+  ],
+  "festivalNote": "축제: 비용 = baseCost + costPerTier × 등급 순서(F=0). days 동안 손님 도착 ×spawnMult · 최대 손님 +capAdd · 시작 만족도 +satStart, 끝나면 명성 +fameEnd. 끝난 뒤 cooldownDays 일 쉬어야 다시 열 수 있음",
+  "festival": { "rank": "C", "baseCost": 8000, "costPerTier": 6000, "days": 2, "cooldownDays": 7, "spawnMult": 1.6, "capAdd": 8, "satStart": 15, "fameEnd": 60 },
+  "runsNote": "회차: clearRank 달성 = 그 회차 클리어. speedFromRun 회차부터 배속 해금 (클리어 후 이어 하기도 해금). minRun = 그 회차부터 등장하는 손님·영웅·시설. trueEnd = 2회차 이상에서 clearRank + trueEndGuest 손님을 1명 만족시키면 진 엔딩",
+  "runs": {
+    "clearRank": "S",
+    "speedFromRun": 2,
+    "ngGold": 3000,
+    "minRun": { "legend": 2, "cursed_knight": 2, "hero_bark": 2, "hero_freya": 2, "hero_theodor": 2 },
+    "trueEndGuest": "legend"
+  }
 },"art":{
   "schemaVersion": 1,
   "facilities": {
@@ -4154,6 +4216,7 @@ function newState() {
     open: Array.from({ length: FLOORS }, (_, f) => ((G.initialOpenFloors || [GROUND]).includes(f) ? { l: G.initialColLeft, r: G.initialColRight } : null)),
     placements: [{ uid: 1, kind: 'facility', defId: 'guild_reception', floor: GROUND, col: G.initialColLeft, level: 1, totalEarned: 0 }],
     guestHappy: {}, guestSatSum: {}, guestLeft: {}, seenGuests: null,
+    run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null,
     nextUid: 2,
     tierIdx: 0,
     discovered: [],
@@ -4243,7 +4306,10 @@ function avgSat(id) {
 }
 // 해금 방식: default(처음부터) · rank(협회 등급) · expedition(토벌 클리어) · guest(특정 손님 N번 방문)
 //           · satisfaction(특정 손님/전체 손님을 N명 만족시킴) · merchant(떠돌이 상인에게 구매)
+// 회차 전용 콘텐츠: data/manage.js 의 runs.minRun (예: legend → 2회차부터)
+const minRunOf = id => (((GAME_DATA.manage || {}).runs || {}).minRun || {})[id] || 1;
 function isUnlocked(item) {
+  if ((state.run || 1) < minRunOf(item.id)) return false;
   const u = item.unlock || { type: 'default' };
   // 만족도 만점 손님의 소개로 미리 열린 손님·시설
   if (state.referred && (state.referred[(GUEST_MAP[item.id] === item ? 'guest:' : 'fac:') + item.id])) return true;
@@ -4255,6 +4321,7 @@ function isUnlocked(item) {
   return true;
 }
 function lockReason(item) {
+  if ((state.run || 1) < minRunOf(item.id)) return `🔁 ${minRunOf(item.id)}회차부터 등장`;
   const u = item.unlock || {};
   if (u.type === 'rank') return `협회 ${u.rank}등급 달성 시 해금`;
   if (u.type === 'expedition') return `토벌 「${EXP_MAP[u.expeditionId] ? EXP_MAP[u.expeditionId].name : u.expeditionId}」 클리어 시 해금`;
@@ -6309,7 +6376,7 @@ function finishUse(a) {
     const fx = a.x, fy = a.y - Math.round(CHAR_H() * 0.6);
     if (a.role === 'guest' || a.role === 'hero' || a.role === 'merc') {
       const spend = a.role === 'hero' ? 1.6 : a.role === 'merc' ? MERC_VISIT.spendMult : GUEST_MAP[a.typeId].spendMult;
-      let earned = Math.round(lv.income * st.incomeMult * gmBonus().incomeMult * spend * seasonMultFor(def) * rand(0.9, 1.1) * (0.7 + clamp(a.sat, 0, 100) / 200));
+      let earned = Math.round(lv.income * st.incomeMult * gmBonus().incomeMult * spend * seasonMultFor(def) * staffEffect('incomeMult') * rand(0.9, 1.1) * (0.7 + clamp(a.sat, 0, 100) / 200));
       // 지하 카지노 잭팟 / 감정소 희귀 감정 / 길드 은행 이자 기믹
       let isJackpot = false, floatLabel = null, floatColor = PAL.goldHi;
       const it = def.interaction;
@@ -6340,7 +6407,7 @@ function finishUse(a) {
       const e = exclById(a.exclId);
       const se = def.interaction.statEffects;
       if (e && se) {
-        const m = st.statGainMult * 0.1 * 100 / (100 + powerOf(e) * 0.5); // 강해질수록 성장 둔화
+        const m = st.statGainMult * staffEffect('trainMult') * 0.1 * 100 / (100 + powerOf(e) * 0.5); // 강해질수록 성장 둔화 · 트레이너 보너스
         e.atk += se.atk * m; e.def += se.def * m; e.hp += se.hp * m * 1.5;
         // 유흥·고급 시설은 운을 올려줌
         const luckUp = def.tags.some(t => t === 'entertainment' || t === 'luxury') ? 3 * m : 0.3 * m;
@@ -6372,11 +6439,10 @@ function despawn(a) {
    2) 아니면 가중치(satisfaction.maxReward.weights)로: 💰팁 · 🗡️용병 소개 · 👥새 손님 소개 · 🔓시설 해금 */
 const MAX_REWARD = Object.assign({ heroChance: 0.35, weights: { tip: 40, merc: 20, guest: 20, facility: 20 } }, SAT_CFG.maxReward || {});
 const agentName = a => (a.role === 'merc' && a.merc ? a.merc.name : a.name || (GUEST_MAP[a.typeId] || {}).name || '손님');
-// 아직 잠긴 '만족 해금' 항목 — 이 손님 유형과 이어진 것을 먼저
+// 아직 잠긴 '만족 해금' 항목 중 이 손님 유형과 직접 이어진 것만 (예: 전사 → 견습 기사)
+// (아무 손님이나 소개하면 후반에 해금이 한꺼번에 새어 나가서 막음)
 function referralCands(list, typeId) {
-  const locked = list.filter(it => it.unlock && it.unlock.type === 'satisfaction' && !isUnlocked(it));
-  const mine = locked.filter(it => it.unlock.guestId && it.unlock.guestId === typeId);
-  return mine.length ? mine : locked;
+  return list.filter(it => it.unlock && it.unlock.type === 'satisfaction' && !isUnlocked(it) && it.unlock.guestId && it.unlock.guestId === typeId);
 }
 function satMaxReward(a) {
   const name = agentName(a), gt = a.role === 'guest' ? GUEST_MAP[a.typeId] : null;
@@ -6385,7 +6451,7 @@ function satMaxReward(a) {
   spawnParticles(a.x, a.y - CHAR_H(), 14, [PAL.goldHi, PAL.rubyHi, PAL.cream]);
   // 영웅 소개: 손님은 데이터의 heroIntro, 용병은 같은 직업의 영웅
   const heroIds = gt ? gt.heroIntro || [] : HEROES_DATA.filter(h => a.merc && h.cls === a.merc.cls).map(h => h.id);
-  const heroes = heroIds.map(id => HERO_MAP[id]).filter(h => h && !heroState(h.id).joined && !heroState(h.id).visiting);
+  const heroes = heroIds.map(id => HERO_MAP[id]).filter(h => h && heroInRun(h) && !heroState(h.id).joined && !heroState(h.id).visiting);
   if (heroes.length && !heroVisiting() && Math.random() < MAX_REWARD.heroChance) {
     const h = pick(heroes);
     showEventBanner('🌟 영웅 소개!', `${who} → ${h.icon} ${h.name}`, `"제가 아는 분을 소개해 드릴게요!" — 곧 길드를 찾아옵니다`);
@@ -6522,6 +6588,7 @@ function spawnGuest() {
   // 손님 유형 전용 도트(bases) · 옷 색(clothColors) · 머리 색(hairColors)이 있으면 그걸로
   const baseIds = (gt.bases || []).map(id => CB().bases.findIndex(b => b.id === id)).filter(i => i >= 0);
   const a = makeAgent({ role: 'guest', name: pick(GAME_DATA.guests.names || EXCL_NAMES), visitNeeds: needs.slice(), typeId: gt.id, lookId: lk.id, sprite: lk.sprite, cloth: pick(gt.clothColors || GUEST_CLOTH), color: gt.color, hi: gt.hi, hair: pick(gt.hairColors || HAIR_COLORS), hat: lk.hat, pack: lk.pack, style: pick(lk.long ? [1, 3] : [0, 2]), base: baseIds.length ? pick(baseIds) : null, needs, x: -14 });
+  a.sat += arrivalSatBonus();   // 접객원 · 축제
   agents.push(a);
   decideNext(a);
 }
@@ -6535,7 +6602,7 @@ function spawnMerc() {
   const n = MERC_VISIT.minNeeds + Math.floor(Math.random() * (MERC_VISIT.maxNeeds - MERC_VISIT.minNeeds + 1));
   const pool = ['train', 'train', 'drink', 'drink', 'shop', 'sleep', 'bath', 'quest'];
   while (needs.length < n) { const k = pick(pool); if (needs[needs.length - 1] !== k) needs.push(k); }
-  const a = makeAgent({ role: 'merc', merc: m, sprite: c.sprite, cloth: m.cloth, hat: c.hat, color: c.color, hi: c.hi, hair: m.hair, style: m.style, weapon: c.weapon, needs, x: -14 });
+  const a = makeAgent({ role: 'merc', sat: SAT_CFG.start + arrivalSatBonus(), merc: m, sprite: c.sprite, cloth: m.cloth, hat: c.hat, color: c.color, hi: c.hi, hair: m.hair, style: m.style, weapon: c.weapon, needs, x: -14 });
   agents.push(a);
   decideNext(a);
   pushNews(`🗡️ 용병 ${m.name}(${c.name} • 전투력 ${powerOf(m)})이(가) 길드에 들렀습니다! 머무는 동안 고용할 수 있어요.`);
@@ -6587,6 +6654,7 @@ function heroReqStatus(h) {
   return { fameOk: state.fame >= h.req.fame, facs, ok: state.fame >= h.req.fame && facs.every(f => f.have >= f.need) };
 }
 const heroReqMet = h => heroReqStatus(h).ok;
+const heroInRun = h => (state.run || 1) >= minRunOf(h.id);   // 회차 전용 영웅
 const heroVisiting = () => agents.some(a => a.role === 'hero');
 const heroHireChance = h => clamp(h.hireChance + state.tierIdx * 0.06 + gmBonus().heroHireBonus, 0.05, 0.95);
 const heroHireCost = h => Math.round(h.hireCost * gmBonus().hireCostMult);
@@ -6665,7 +6733,7 @@ function trySpawnHero() {
   if (heroVisiting()) return;
   const cands = HEROES_DATA.filter(h => {
     const hs = heroState(h.id);
-    return !hs.joined && !hs.visiting && hs.cooldown <= 0 && heroReqMet(h);
+    return !hs.joined && !hs.visiting && hs.cooldown <= 0 && heroReqMet(h) && heroInRun(h);
   });
   if (!cands.length || Math.random() > HERO_CFG.visitChance) return;
   spawnHeroAgent(pick(cands));
@@ -6673,6 +6741,7 @@ function trySpawnHero() {
 function inviteHero(heroId) {
   const h = HERO_MAP[heroId], hs = heroState(heroId);
   if (!h || hs.joined || hs.visiting) return false;
+  if (!heroInRun(h)) { showToast(`🔁 ${minRunOf(h.id)}회차부터 만날 수 있는 영웅이에요`); return false; }
   if (state.inviteTickets <= 0) { showToast('🎟️ 초대장이 없어요'); return false; }
   if (heroVisiting()) { showToast('이미 다른 영웅이 방문 중이에요'); return false; }
   state.inviteTickets--;
@@ -6703,7 +6772,7 @@ function genCandidate() {
 }
 
 /* 토벌 — 파티 전투력이 권장 전투력을 넘을수록 성공 확률 상승, 운은 보상 증가 확률 */
-const partyPower = members => Math.round(members.reduce((s, e) => s + powerOf(e), 0) * gmBonus().partyPowerMult);
+const partyPower = members => Math.round(members.reduce((s, e) => s + powerOf(e), 0) * gmBonus().partyPowerMult * staffEffect('powerMult'));
 function successChance(power, rec) { const r = power / rec; return clamp(0.6 * r * r, 0.05, 0.98); }
 const LUCKY_BONUS = 0.2;
 const luckyChance = members => clamp(members.reduce((s, e) => s + (e.luck || 0), 0) * 0.012, 0, 0.6);
@@ -6830,7 +6899,9 @@ function onNewDay(day) {
   if (day >= (PEDDLER.firstDay || 3) && day - (state.peddlerDay || 0) >= (PEDDLER.minGapDays || 3) && Math.random() < (PEDDLER.chancePerDay || 0.3)) spawnPeddler();
   let upkeep = 0;
   state.placements.forEach(p => { if (p.kind === 'facility') upkeep += levelOf(p).upkeep; });
+  upkeep = Math.round(upkeep * staffEffect('upkeepMult'));   // 청소부
   state.gold -= upkeep;
+  manageNewDay();   // 직원 급여 · 축제 종료
   if (upkeep > 0) {
     const rc = state.placements.find(p => p.defId === 'guild_reception');
     if (rc) addFloatingText(colToPxX(rc.col, 2), floorTop(rc.floor) + 6, `유지비 -${upkeep}G`, PAL.rubyHi);
@@ -6860,6 +6931,7 @@ function checkPromotion() {
     SoundFX.fanfare();
     saveGame();
   }
+  checkRunGoals();   // 회차 클리어 · 진 엔딩 (manage.js)
 }
 function halfYearEvaluation() {
   const pos = myPosition();
@@ -6920,6 +6992,7 @@ function addFloatingText(x, y, text, color) {
 let speed = 1, spawnTimer = 2, mercTimer = MERC_VISIT.firstSpawnSec;
 function update(rdt) {
   const dt = rdt * speed;
+  state.playSec = (state.playSec || 0) + rdt;   // 실제 플레이 시간 (엔딩 화면 표시용)
   animTime += dt;
   particles.forEach(p => { p.x += p.vx * rdt; p.y += p.vy * rdt; p.vy += 140 * rdt; p.life -= rdt; });
   for (let i = particles.length - 1; i >= 0; i--) if (particles[i].life <= 0) particles.splice(i, 1);
@@ -6936,12 +7009,12 @@ function update(rdt) {
   const facCount = state.placements.filter(p => p.kind === 'facility' && !isTransit(p)).length;
   // 손님 도착 속도·최대 인원은 data/config.js 의 guestFlow 로 조절
   const GF = CONFIG_DATA.guestFlow || { baseSec: 14, minSec: 2.4, charmPerStep: 450, tierBonus: 0.06, maxBase: 4, maxPerFacility: 2, maxCap: 40 };
-  const maxGuests = Math.min(GF.maxCap, GF.maxBase + facCount * GF.maxPerFacility);
+  const maxGuests = Math.min(GF.maxCap, GF.maxBase + facCount * GF.maxPerFacility) + guestCapAdd();   // 홍보 담당 · 축제는 상한도 늘림
   spawnTimer -= dt;
   if (spawnTimer <= 0) {
     const hour = (state.time % 1) * 24;
     const nightMult = hour < 6 ? 0.45 : hour > 22 ? 0.7 : 1;
-    spawnTimer = Math.max(GF.minSec, GF.baseSec / (1 + layoutStats.totalCharm / GF.charmPerStep) / season().guestRateMult / (1 + state.tierIdx * GF.tierBonus) / nightMult) * rand(0.7, 1.3);
+    spawnTimer = Math.max(GF.minSec, GF.baseSec / (1 + layoutStats.totalCharm / GF.charmPerStep) / season().guestRateMult / (1 + state.tierIdx * GF.tierBonus) / nightMult / spawnRateMult()) * rand(0.7, 1.3);
     if (guests < maxGuests) spawnGuest();
   }
   mercTimer -= dt;
@@ -6952,6 +7025,187 @@ function update(rdt) {
   agents.slice().forEach(a => { updateAgent(a, dt); if (a.remove) despawn(a); });
   updateSocial(dt);
   if (state.activeExp) { state.activeExp.remaining -= dt; if (state.activeExp.remaining <= 0) resolveExpedition(); }
+}
+// ===== js/manage.js =====
+// manage.js — 후반 시스템: 시설 Lv.4~5 · 직원 · 축제 · 회차(엔딩 · 2회차 · 배속 해금)
+// 숫자는 전부 data/manage.js 에서 조절합니다.
+
+
+const MANAGE = GAME_DATA.manage;
+const STAFF_MAP = {}; MANAGE.staff.forEach(s => { STAFF_MAP[s.id] = s; });
+const FEST = MANAGE.festival;
+const RUNS = MANAGE.runs;
+
+/* ── 1. 시설 Lv.4·5 — Lv.3 수치에 배율을 곱해 자동 생성 (data/facilities.js 는 그대로) ── */
+(MANAGE.highLevels || []).forEach(h => FACILITIES_DATA.facilities.forEach(f => {
+  if (f.levels.length < 3 || f.levels.length !== h.level - 1) return;
+  const b = f.levels[2];
+  f.levels.push({
+    level: h.level, rank: h.rank,
+    upgradeCost: Math.round(b.upgradeCost * h.costX / 10) * 10,
+    income: Math.round(b.income * h.incomeX), charm: Math.round(b.charm * h.charmX), upkeep: Math.round(b.upkeep * h.upkeepX)
+  });
+}));
+// 다음 레벨로 강화할 수 없는 이유 (가능하면 '')
+function upgradeLockReason(p) {
+  const nx = FAC_MAP[p.defId].levels[p.level];
+  if (nx && nx.rank && state.tierIdx < tierIdxOf(nx.rank)) return `협회 ${nx.rank}등급부터 Lv.${nx.level} 강화`;
+  return '';
+}
+
+/* ── 2. 직원 ── */
+const staffLv = id => (state.staff && state.staff[id]) || 0;
+// 효과 합산: satStart 는 더하기, 나머지는 곱하기
+function staffEffect(effect) {
+  let v = effect === 'satStart' ? 0 : 1;
+  MANAGE.staff.forEach(s => {
+    const lv = staffLv(s.id);
+    if (!lv || s.effect !== effect) return;
+    const x = s.levels[lv - 1].value;
+    v = effect === 'satStart' ? v + x : v * x;
+  });
+  return v;
+}
+const staffWages = () => MANAGE.staff.reduce((sum, s) => sum + (staffLv(s.id) ? s.levels[staffLv(s.id) - 1].wage : 0), 0);
+const effectText = (effect, v) => ({
+  satStart: `시작 만족도 +${v}`, incomeMult: `수입 +${Math.round((v - 1) * 100)}%`, spawnMult: `손님 도착 +${Math.round((v - 1) * 100)}% · 최대 손님 +${Math.round((v - 1) * 20)}`,
+  upkeepMult: `유지비 -${Math.round((1 - v) * 100)}%`, trainMult: `용병 단련 +${Math.round((v - 1) * 100)}%`, powerMult: `토벌 전투력 +${Math.round((v - 1) * 100)}%`
+}[effect] || effect);
+function hireStaff(id) {
+  const s = STAFF_MAP[id], lv = staffLv(id), nx = s && s.levels[lv];
+  if (!s || !nx) return;
+  if (state.tierIdx < tierIdxOf(s.rank)) { SoundFX.error(); showToast(`🔒 협회 ${s.rank}등급부터 고용할 수 있어요`); return; }
+  if (state.gold < nx.cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
+  state.gold -= nx.cost;
+  state.staff = state.staff || {}; state.staff[id] = lv + 1;
+  SoundFX.fanfare();
+  showToast(lv ? `${s.icon} ${s.name} Lv.${lv + 1} 승급!` : `${s.icon} ${s.name} 고용 완료!`);
+  pushNews(`${s.icon} ${s.name}${lv ? ` Lv.${lv + 1}로 승급` : '을(를) 고용'} — ${effectText(s.effect, nx.value)} (하루 급여 ${fmt(nx.wage)}G)`);
+  saveGame();
+}
+function fireStaff(id) {
+  const s = STAFF_MAP[id]; if (!s || !staffLv(id)) return;
+  state.staff[id] = 0;
+  showToast(`${s.icon} ${s.name}을(를) 내보냈어요 (급여 중단)`);
+  saveGame();
+}
+
+/* ── 3. 축제 ── */
+const festivalActive = () => !!(state.festival && state.time < state.festival.until);
+const festivalCost = () => FEST.baseCost + FEST.costPerTier * state.tierIdx;
+const festivalReadyIn = () => (state.festival ? Math.max(0, Math.ceil(state.festival.until + FEST.cooldownDays - state.time)) : 0);
+function startFestival() {
+  if (state.tierIdx < tierIdxOf(FEST.rank)) { SoundFX.error(); showToast(`🔒 협회 ${FEST.rank}등급부터 열 수 있어요`); return; }
+  if (festivalActive() || festivalReadyIn() > 0) { SoundFX.error(); showToast('🎉 아직 다음 축제를 준비 중이에요'); return; }
+  const cost = festivalCost();
+  if (state.gold < cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
+  state.gold -= cost;
+  state.festival = { until: state.time + FEST.days, done: false };
+  showEventBanner('🎉 길드 축제 개막!', `${FEST.days}일 동안 손님 ×${FEST.spawnMult}`, `시작 만족도 +${FEST.satStart} • 끝나면 명성 +${FEST.fameEnd}`);
+  pushNews(`🎉 ${state.guildName} 축제가 열렸습니다! 온 도시의 모험가들이 몰려듭니다.`);
+  SoundFX.fanfare();
+  saveGame();
+}
+// 하루 경과 때 호출: 직원 급여 · 축제 종료
+function manageNewDay() {
+  const w = staffWages();
+  if (w > 0) {
+    state.gold -= w;
+    const rc = state.placements.find(p => p.defId === 'guild_reception');
+    if (rc) addFloatingText(colToPxX(rc.col, 2), floorTop(rc.floor) + 18, `급여 -${fmt(w)}G`, PAL.rubyHi);
+  }
+  if (state.festival && !state.festival.done && state.time >= state.festival.until) {
+    state.festival.done = true;
+    state.fame += FEST.fameEnd;
+    pushNews(`🎊 축제가 성황리에 끝났습니다! 명성 +${FEST.fameEnd}`);
+  }
+}
+// 손님·용병이 들어올 때 받는 시작 만족도 보너스
+const arrivalSatBonus = () => staffEffect('satStart') + (festivalActive() ? FEST.satStart : 0);
+const spawnRateMult = () => staffEffect('spawnMult') * (festivalActive() ? FEST.spawnMult : 1);
+const guestCapAdd = () => Math.round((staffEffect('spawnMult') - 1) * 20) + (festivalActive() ? FEST.capAdd : 0);
+
+/* ── 4. 회차 (엔딩 · 2회차 · 배속) — 회차 기록은 세이브와 따로 저장 ── */
+const META_KEY = 'dungeon_guild_story_meta';
+const meta = Object.assign({ clears: 0, trueEnd: false, combos: [] }, (() => { try { return JSON.parse(localStorage.getItem(META_KEY)) || {}; } catch (e) { return {}; } })());
+function saveMeta() { try { localStorage.setItem(META_KEY, JSON.stringify(meta)); } catch (e) { /* 저장 불가 환경 */ } }
+const runNo = () => state.run || 1;
+const speedUnlocked = () => meta.clears >= 1 || runNo() >= RUNS.speedFromRun;
+function playTimeText(sec) { const m = Math.floor((sec || 0) / 60); return m >= 60 ? `${Math.floor(m / 60)}시간 ${m % 60}분` : `${m}분`; }
+function runSummaryHtml() {
+  const joined = HEROES_DATA.filter(h => state.heroes[h.id] && state.heroes[h.id].joined).length;
+  return `<div class="grid grid-cols-2 gap-x-2 gap-y-0.5 text-[11px]">
+    <div>⏱️ 플레이 <b>${playTimeText(state.playSec)}</b></div><div>📅 <b>${Math.floor(state.time)}</b>일차</div>
+    <div>💰 누적 수입 <b>${fmt(state.totalGold)}G</b></div><div>😊 만족 손님 <b>${fmt(happyTotal())}</b>명</div>
+    <div>👥 만난 손님 <b>${GUEST_TYPES.filter(g => guestVisitsOf(g.id) > 0).length}/${GUEST_TYPES.length}</b></div><div>🔗 콤보 <b>${state.discovered.length}/${COMBO_DATA.combos.length}</b></div>
+    <div>🌟 영웅 <b>${joined}/${HEROES_DATA.length}</b></div><div>⚔️ 토벌 <b>${clearedCount()}/${EXPEDITIONS_DATA.length}</b></div></div>`;
+}
+// 승급 확인 직후 호출: 회차 클리어 · 진 엔딩
+function checkRunGoals() {
+  if (RANK_ORDER[state.tierIdx] !== RUNS.clearRank) return;
+  if (!state.runCleared) {
+    state.runCleared = true;
+    meta.clears = Math.max(meta.clears, runNo());
+    meta.combos = [...new Set([...(meta.combos || []), ...state.discovered])];
+    saveMeta(); saveGame();
+    SoundFX.fanfare();
+    openModal(`🏆 ${runNo()}회차 클리어!`, `
+      <div class="px-card p-3 text-center space-y-1">
+        <div class="text-[11px] text-[#8a5539]">가랜드 성 길드 관리 협회 공문</div>
+        <div class="text-lg font-bold">「${state.guildName}」 ${RUNS.clearRank}등급 인가</div>
+        <div class="text-[11px]">대륙 최고의 길드로 인정받았습니다! 하지만 심연 깊은 곳에는 아직 아무도 모르는 이야기가 남아 있는데…</div></div>
+      <div class="px-card p-2">${runSummaryHtml()}</div>
+      <div class="px-card p-2 text-[11px] space-y-0.5"><b>🔁 ${runNo() + 1}회차 혜택</b>
+        <div>⏩ 배속(2▶·4▶) 해금 — 지금 이어서 플레이해도 쓸 수 있어요</div>
+        <div>💰 시작 자금 +${fmt(RUNS.ngGold)}G · 🔗 지난 회차에 발견한 콤보는 도감에 힌트로 표시</div>
+        <div>✨ 2회차부터: 새 손님 · 새 영웅 등장, 그리고 진 엔딩</div></div>
+      <div class="flex gap-2"><button class="px-btn flex-1 py-1.5" onclick="closeModal()">계속 플레이</button>
+      <button class="px-btn px-btn-gold flex-1 py-1.5" onclick="DG.nextRun()">🔁 ${runNo() + 1}회차 시작</button></div>`);
+    pushNews(`🏆 ${state.guildName}이(가) ${RUNS.clearRank}등급 길드가 되었습니다! ${runNo()}회차 클리어!`);
+    return;
+  }
+  if (runNo() >= 2 && !state.trueEnd && happyOf(RUNS.trueEndGuest) >= 1) {
+    state.trueEnd = true; meta.trueEnd = true; saveMeta(); saveGame();
+    const g = GUEST_MAP[RUNS.trueEndGuest];
+    SoundFX.fanfare();
+    openModal('🌟 진 엔딩', `
+      <div class="px-card p-3 text-center space-y-1">
+        <div class="text-lg font-bold">${g ? g.icon + ' ' + g.name : '전설'}의 축복</div>
+        <div class="text-[11px]">"이 길드라면 내 마지막 모험담을 맡겨도 되겠군." — 대륙의 모든 미궁을 정복한 전설이 「${state.guildName}」에 머물기로 했습니다. 길드의 이름은 이제 전설이 되었습니다.</div></div>
+      <div class="px-card p-2">${runSummaryHtml()}</div>
+      <div class="px-card p-2 text-[11px] text-center">🎉 플레이해 주셔서 감사합니다! 길드 경영은 계속 이어서 즐길 수 있어요.</div>
+      <button class="px-btn px-btn-gold w-full py-1.5" onclick="closeModal()">계속 플레이</button>`);
+    pushNews(`🌟 진 엔딩 달성! ${state.guildName}의 이름이 대륙의 전설이 되었습니다.`);
+  }
+}
+
+/* ── 5. 경영 창 (직원 · 축제) ── */
+function renderManage() {
+  if (state.tierIdx < tierIdxOf(MANAGE.unlockRank)) {
+    openModal('👔 길드 경영', `<div class="px-card p-3 text-[11px]">🔒 협회 <b>${MANAGE.unlockRank}등급</b>이 되면 직원을 고용하고 축제를 열 수 있어요.<div class="mt-1">직원은 매일 급여를 받는 대신 수입·만족도·손님 수·유지비·용병 단련·토벌을 도와줍니다.</div></div>`);
+    return;
+  }
+  const staffCards = MANAGE.staff.map(s => {
+    const lv = staffLv(s.id), cur = lv ? s.levels[lv - 1] : null, nx = s.levels[lv], locked = state.tierIdx < tierIdxOf(s.rank);
+    const btn = !nx ? '<div class="text-[10px] font-bold text-center">⭐ 최고 레벨</div>'
+      : locked ? `<div class="text-[10px] font-bold text-[#b8323f]">🔒 ${s.rank}등급부터</div>`
+      : `<button class="px-btn ${lv ? 'px-btn-gold' : 'px-btn-green'} w-full py-1 text-[10px]" ${state.gold < nx.cost ? 'disabled' : ''} onclick="DG.hireStaff('${s.id}')">${lv ? `⬆️ Lv.${lv + 1}` : '🤝 고용'} ${fmt(nx.cost)}G<div class="font-normal">${effectText(s.effect, nx.value)} · 급여 ${fmt(nx.wage)}G/일</div></button>`;
+    return `<div class="px-card p-2 space-y-1 ${locked ? 'opacity-60' : ''}">
+      <div class="flex justify-between gap-1"><b>${s.icon} ${s.name}</b><span class="text-[10px] shrink-0">${lv ? `Lv.${lv}/${s.levels.length}` : '미고용'}</span></div>
+      <div class="text-[10px] leading-snug">${s.desc}</div>
+      ${cur ? `<div class="text-[10px] text-[#2f8243]">현재: ${effectText(s.effect, cur.value)} · 급여 ${fmt(cur.wage)}G/일</div>` : ''}
+      ${btn}${lv ? `<button class="text-[10px] underline text-[#8a5539]" onclick="DG.fireStaff('${s.id}')">내보내기 (급여 중단)</button>` : ''}</div>`;
+  }).join('');
+  const fLocked = state.tierIdx < tierIdxOf(FEST.rank), wait = festivalReadyIn();
+  const festCard = `<div class="px-card p-2 space-y-1 ${fLocked ? 'opacity-60' : ''}">
+    <div class="flex justify-between"><b>🎉 길드 축제</b><span class="text-[10px]">${festivalActive() ? `진행 중 (${Math.ceil(state.festival.until - state.time)}일 남음)` : wait ? `다음 축제까지 ${wait}일` : '개최 가능'}</span></div>
+    <div class="text-[10px]">${FEST.days}일 동안 손님 도착 ×${FEST.spawnMult} · 최대 손님 +${FEST.capAdd} · 시작 만족도 +${FEST.satStart} · 끝나면 명성 +${FEST.fameEnd} (끝난 뒤 ${FEST.cooldownDays}일 준비 기간)</div>
+    ${fLocked ? `<div class="text-[10px] font-bold text-[#b8323f]">🔒 ${FEST.rank}등급부터</div>`
+      : `<button class="px-btn px-btn-purple w-full py-1 text-[11px]" ${festivalActive() || wait || state.gold < festivalCost() ? 'disabled' : ''} onclick="DG.startFestival()">🎉 축제 열기 (${fmt(festivalCost())}G)</button>`}</div>`;
+  openModal('👔 길드 경영', `<div class="px-card p-2 text-[11px]">직원은 매일 급여를 받는 대신 길드를 도와줘요. 현재 하루 급여 합계 <b>${fmt(staffWages())}G</b> • 보유 ${fmt(state.gold)}G
+      <div class="text-[10px] text-[#5c3626]">💡 시설 정보 창에서 B등급부터 Lv.4, A등급부터 Lv.5 강화도 할 수 있어요</div></div>
+    ${festCard}
+    <div class="font-bold text-[11px] pt-1">👥 직원</div><div class="grid sm:grid-cols-2 gap-1.5">${staffCards}</div>`, { refresh: renderManage });
 }
 // ===== js/render.js =====
 // render.js — 카메라·하늘·지층·캐릭터·조명 렌더링
@@ -7548,6 +7802,8 @@ function upgrade(uid) {
   const p = placementByUid(uid); if (!p) return;
   const def = FAC_MAP[p.defId], next = def.levels[p.level];
   if (!next) return;
+  const lock = upgradeLockReason(p);
+  if (lock) { SoundFX.error(); showToast('🔒 ' + lock); return; }
   if (state.gold < next.upgradeCost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
   state.gold -= next.upgradeCost;
   p.level++;
@@ -7722,6 +7978,8 @@ function updateZoomUI() {
   });
 }
 function setSpeed(s) {
+  // 배속(2▶·4▶)은 1회차 클리어 후(2회차부터) 해금
+  if (s > 1 && typeof speedUnlocked === 'function' && !speedUnlocked()) { SoundFX.error(); showToast('⏩ 배속은 1회차를 클리어하면(2회차부터) 해금돼요'); return; }
   speed = s;
   [0, 1, 2, 4].forEach(v => $('spd-' + v).classList.toggle('px-btn-gold', v === s));
   SoundFX.click();
@@ -7944,7 +8202,7 @@ function openPlacementInfo(uid) {
       ${combos ? `<div>${combos}</div>` : ''}
     </div>
     <div class="flex gap-1.5">
-      ${!isT && next ? `<button class="px-btn px-btn-gold flex-1 py-1.5" ${state.gold < next.upgradeCost ? 'disabled' : ''} onclick="DG.upgrade(${uid})">⬆️ Lv.${p.level + 1} (${fmt(next.upgradeCost)}G)<div class="text-[9px] font-normal">수익 ${lv.income}→${next.income} • 매력 ${lv.charm}→${next.charm}</div></button>` : (!isT ? '<div class="flex-1 text-center text-[11px] font-bold py-1.5">⭐ 최대 레벨</div>' : '')}
+      ${!isT && next && upgradeLockReason(p) ? `<div class="flex-1 text-center text-[11px] font-bold py-1.5 text-[#b8323f]">🔒 ${upgradeLockReason(p)}</div>` : !isT && next ? `<button class="px-btn px-btn-gold flex-1 py-1.5" ${state.gold < next.upgradeCost ? 'disabled' : ''} onclick="DG.upgrade(${uid})">⬆️ Lv.${p.level + 1} (${fmt(next.upgradeCost)}G)<div class="text-[9px] font-normal">수익 ${lv.income}→${next.income} • 매력 ${lv.charm}→${next.charm}</div></button>` : (!isT ? '<div class="flex-1 text-center text-[11px] font-bold py-1.5">⭐ 최대 레벨</div>' : '')}
       <button class="px-btn flex-1 py-1.5" onclick="DG.startMove(${uid})">🔄 이동 (${def.moveCost}G)</button>
       ${isStairs(p) ? `<button class="px-btn flex-1 py-1.5" onclick="DG.flipStairs(${uid})">↔️ 좌우 반전</button>` : ''}
       ${def.indestructible ? '' : `<button class="px-btn px-btn-red flex-1 py-1.5" onclick="DG.demolish(${uid})">🗑️ 철거 (+${refundOf(p)}G)</button>`}
@@ -7966,7 +8224,7 @@ let partySel = new Set(), selExp = null, jsonView = 'facilities';
 function openDockModal(kind) {
   if (mode) cancelInteractionMode();
   SoundFX.click();
-  const R = { exclusive: renderExclusive, subjugation: renderSubjugation, synergy: renderSynergy, heroes: renderHeroes, ranking: renderRanking, devtools: renderDevtools }[kind];
+  const R = { exclusive: renderExclusive, subjugation: renderSubjugation, synergy: renderSynergy, heroes: renderHeroes, ranking: renderRanking, devtools: renderDevtools, manage: renderManage }[kind];
   if (R) R();
 }
 const statLine = e => `⚔️공격 ${e.atk.toFixed(1)} • 🛡️방어 ${e.def.toFixed(1)} • ❤️체력 ${e.hp.toFixed(0)} • 🍀운 ${(e.luck || 0).toFixed(1)} • <b>전투력 ${powerOf(e)}</b>`;
@@ -8145,8 +8403,11 @@ function comboDexHtml() {
   return `<div class="px-card p-2 text-[11px]">콤보 조건은 <b>비밀</b>입니다! 여러 시설을 이리저리 붙여 지어보세요. 조합이 맞으면 콤보가 발동하며 도감에 공개돼요. 발동 중 <b>${activeIds.size}</b> • 발견 <b>${state.discovered.length}/${COMBO_DATA.combos.length}</b></div>
     <div class="grid sm:grid-cols-2 gap-1.5">${COMBO_DATA.combos.map((cb, i) => {
       const disc = state.discovered.includes(cb.id), act = activeIds.has(cb.id);
-      if (!disc) return `<div class="px-card p-2 opacity-70"><b>❓ 미발견 콤보 #${i + 1}</b><div class="text-[10px] text-[#8a5539]">조건 미공개 — 시설을 지어 직접 찾아보세요</div></div>`;
-      const reqs = cb.rule.requires.map(r => r.kind === 'id' ? ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).icon || '?') + ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).name || r.value) : '🌿장식물').join(' + ');
+      const reqs =cb.rule.requires.map(r => r.kind === 'id' ? ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).icon || '?') + ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).name || r.value) : '🌿장식물').join(' + ');
+      // 미발견: 조건 비공개 — 단, 지난 회차에 찾은 콤보는 조합을 힌트로 보여줌
+      if (!disc) return (meta.combos || []).includes(cb.id)
+        ? `<div class="px-card p-2 opacity-80"><b>🔁 지난 회차의 기억 — ${cb.name}</b><div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}</div><div class="text-[10px] text-[#8a5539]">이번 회차에는 아직 발동하지 않았어요</div></div>`
+        : `<div class="px-card p-2 opacity-70"><b>❓ 미발견 콤보 #${i + 1}</b><div class="text-[10px] text-[#8a5539]">조건 미공개 — 시설을 지어 직접 찾아보세요</div></div>`;
       const b = cb.bonuses;
       return `<div class="px-card p-2 ${act ? 'ring-2 ring-[#9c5de0]' : ''}">
         <div class="flex justify-between gap-1"><b>${cb.name}</b><span class="text-[10px] shrink-0">${act ? '🔗발동' : '💤미발동'}</span></div>
@@ -8248,6 +8509,7 @@ function renderHeroes() {
   const html = HEROES_DATA.map(h => {
     const hs = heroState(h.id);
     const rs = heroReqStatus(h);
+    if (!heroInRun(h)) return `<div class="px-card p-2 opacity-50"><b>❓ 미지의 영웅</b><div class="text-[10px] font-bold text-[#6b35a8]">🔁 ${minRunOf(h.id)}회차부터 만날 수 있어요</div></div>`;
     const status = hs.joined ? '✅ 소속 합류' : hs.offer ? '🤝 고용 제안 가능!' : hs.visiting ? '🚶 방문 중' : hs.cooldown > 0 ? `💤 ${hs.cooldown}일 뒤 재방문` : rs.ok ? '📨 방문 대기' : '🔒 조건 미달';
     const facTxt = rs.facs.map(f => `${f.have >= f.need ? '✅' : '❌'} ${tagName(f.tag)} 시설 ${f.have}/${f.need}`).join(' • ');
     let action = '';
@@ -8452,7 +8714,10 @@ function updateHUD() {
   $('hud-gm-icon').textContent = state.gmIcon;
   $('hud-tier').textContent = `${RANK_ORDER[state.tierIdx]}등급`;
   const gt = GM_MAP[state.gmType];
-  $('hud-gm-label').textContent = `${gt ? gt.name + ' ' : ''}${state.gmName || '길드장'} • 협회 ${myPosition()}위`;
+  $('hud-gm-label').textContent = `${runNo() > 1 ? runNo() + '회차 • ' : ''}${gt ? gt.name + ' ' : ''}${state.gmName || '길드장'} • 협회 ${myPosition()}위`;
+  // 배속 버튼: 잠겨 있으면 🔒 표시
+  const sl = !speedUnlocked();
+  [2, 4].forEach(v => { const el = $('spd-' + v); el.textContent = (sl ? '🔒' : '') + v + '▶'; el.title = sl ? '1회차 클리어 후(2회차부터) 해금' : `${v}배속`; el.style.opacity = sl ? 0.55 : ''; });
   const un = layoutStats.unreachable.length;
   $('hud-unreach-badge').classList.toggle('hidden', un === 0);
   $('hud-unreach-count').textContent = un;
@@ -8468,6 +8733,15 @@ function updateDockBadges() {
   const offer = HEROES_DATA.some(h => state.heroes[h.id] && state.heroes[h.id].offer);
   $('dock-hero-badge').textContent = `(${HEROES_DATA.filter(h => state.heroes[h.id] && state.heroes[h.id].joined).length}/${HEROES_DATA.length})${offer ? ' 🤝!' : ''}`;
   $('dock-btn-subjugation').textContent = state.activeExp ? '⚔️ 토벌 (진행 중)' : '⚔️ 토벌';
+  // 떠돌이 상인 측면 탭: 와 있는 동안 남은 시간 표시
+  const pa = typeof peddlerAgent === 'function' ? peddlerAgent() : null, here = !!(pa && pa.stayLeft > 0 && !inTitle);
+  $('peddler-tab').classList.toggle('hidden', !here);
+  if (here) { const s = Math.ceil(pa.stayLeft); $('peddler-tab-time').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  // 축제 배지
+  const fest = festivalActive();
+  $('festival-badge').classList.toggle('hidden', !fest || inTitle);
+  if (fest) $('festival-badge').textContent = `🎉 축제 중 • ${Math.max(0, Math.ceil(state.festival.until - state.time))}일 남음`;
+  $('dock-btn-manage').textContent = state.tierIdx >= tierIdxOf(MANAGE.unlockRank) ? '👔 경영' : `🔒 경영 (${MANAGE.unlockRank}등급)`;
 }
 
 /* =========================================================================
@@ -8476,6 +8750,12 @@ function updateDockBadges() {
 const DG = {
   confirmDig() { if (pendingDig) doDig(pendingDig); },
   catalogTab(k) { catalogKind = k; SoundFX.click(); renderCatalog(); },
+  hireStaff(id) { hireStaff(id); renderManage(); },
+  fireStaff(id) { fireStaff(id); renderManage(); },
+  startFestival() { startFestival(); renderManage(); },
+  // 다음 회차: 같은 길드장·길드 이름으로 새로 시작 (회차 혜택은 newGame 에서 적용)
+  nextRun() { closeModal(); DG.newGame(state.gmType, state.gmName, state.guildName); hideTitle(); },
+  openPeddler() { SoundFX.click(); if (mode) cancelInteractionMode(); renderPeddler(); },
   toggleAgentStats(agentId) {
     agentStatsOpen = !agentStatsOpen; SoundFX.click();
     const a = agents.find(x => x.id === agentId);
@@ -8543,6 +8823,10 @@ const DG = {
     state.gmName = (gmName || '').trim().slice(0, 10) || '길드장';
     state.guildName = (guildName || '').trim().slice(0, 12) || '미궁 길드';
     state.gold += gt.startGold || 0;
+    // 회차: 지금까지 클리어한 횟수 + 1. 2회차부터 시작 자금 보너스
+    state.run = meta.clears + 1;
+    if (state.run >= 2) { state.gold += RUNS.ngGold; state.tutorial = -1; }   // 2회차부터는 튜토리얼 생략
+    if (!speedUnlocked() && gameSettings.speed > 1) gameSettings.speed = 1;
     state.muted = gameSettings.muted;
     if (!gameSettings.tutorial) state.tutorial = -1;
     agents.length = 0; particles.length = 0; floats.length = 0;
@@ -8623,7 +8907,7 @@ function renderTitlePanel(kind, opts = {}) {
       <div class="px-parch title-box">
         <div class="title-h">⚙️ 설정</div>
         <div class="title-row"><span>효과음</span><button class="px-btn ${gameSettings.muted ? '' : 'px-btn-gold'}" onclick="TitleUI.toggle('muted')">${gameSettings.muted ? '🔇 끔' : '🔊 켬'}</button></div>
-        <div class="title-row"><span>시작 배속</span><span>${[1, 2, 4].map(v => `<button class="px-btn ${sp === v ? 'px-btn-gold' : ''}" onclick="TitleUI.speed(${v})">${v}▶</button>`).join(' ')}</span></div>
+        <div class="title-row"><span>시작 배속</span><span>${speedUnlocked() ? [1, 2, 4].map(v => `<button class="px-btn ${sp === v ? 'px-btn-gold' : ''}" onclick="TitleUI.speed(${v})">${v}▶</button>`).join(' ') : '<span style="font-size:11px">🔒 1회차 클리어 후 해금</span>'}</span></div>
         <div class="title-row"><span>새 게임 튜토리얼</span><button class="px-btn ${gameSettings.tutorial ? 'px-btn-gold' : ''}" onclick="TitleUI.toggle('tutorial')">${gameSettings.tutorial ? '표시' : '생략'}</button></div>
         <div class="title-row"><span>저장 데이터</span><button class="px-btn px-btn-red" ${hasSave() ? '' : 'disabled'} onclick="TitleUI.wipeAsk()">🗑️ 삭제</button></div>
       </div>
@@ -8796,6 +9080,7 @@ function boot(tryLoad) {
   cam.y = Math.max(0, cam.y);
   updateZoomUI();
   speed = gameSettings.speed || 1;
+  if (speed > 1 && !speedUnlocked()) speed = 1;   // 배속은 2회차부터
   [0, 1, 2, 4].forEach(v => $('spd-' + v).classList.toggle('px-btn-gold', v === speed));
   if (loaded) state.muted = gameSettings.muted;
   $('btn-mute').textContent = state.muted ? '🔇' : '🔊';

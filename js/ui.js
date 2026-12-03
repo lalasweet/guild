@@ -157,7 +157,7 @@ function openPlacementInfo(uid) {
       ${combos ? `<div>${combos}</div>` : ''}
     </div>
     <div class="flex gap-1.5">
-      ${!isT && next ? `<button class="px-btn px-btn-gold flex-1 py-1.5" ${state.gold < next.upgradeCost ? 'disabled' : ''} onclick="DG.upgrade(${uid})">⬆️ Lv.${p.level + 1} (${fmt(next.upgradeCost)}G)<div class="text-[9px] font-normal">수익 ${lv.income}→${next.income} • 매력 ${lv.charm}→${next.charm}</div></button>` : (!isT ? '<div class="flex-1 text-center text-[11px] font-bold py-1.5">⭐ 최대 레벨</div>' : '')}
+      ${!isT && next && upgradeLockReason(p) ? `<div class="flex-1 text-center text-[11px] font-bold py-1.5 text-[#b8323f]">🔒 ${upgradeLockReason(p)}</div>` : !isT && next ? `<button class="px-btn px-btn-gold flex-1 py-1.5" ${state.gold < next.upgradeCost ? 'disabled' : ''} onclick="DG.upgrade(${uid})">⬆️ Lv.${p.level + 1} (${fmt(next.upgradeCost)}G)<div class="text-[9px] font-normal">수익 ${lv.income}→${next.income} • 매력 ${lv.charm}→${next.charm}</div></button>` : (!isT ? '<div class="flex-1 text-center text-[11px] font-bold py-1.5">⭐ 최대 레벨</div>' : '')}
       <button class="px-btn flex-1 py-1.5" onclick="DG.startMove(${uid})">🔄 이동 (${def.moveCost}G)</button>
       ${isStairs(p) ? `<button class="px-btn flex-1 py-1.5" onclick="DG.flipStairs(${uid})">↔️ 좌우 반전</button>` : ''}
       ${def.indestructible ? '' : `<button class="px-btn px-btn-red flex-1 py-1.5" onclick="DG.demolish(${uid})">🗑️ 철거 (+${refundOf(p)}G)</button>`}
@@ -179,7 +179,7 @@ let partySel = new Set(), selExp = null, jsonView = 'facilities';
 function openDockModal(kind) {
   if (mode) cancelInteractionMode();
   SoundFX.click();
-  const R = { exclusive: renderExclusive, subjugation: renderSubjugation, synergy: renderSynergy, heroes: renderHeroes, ranking: renderRanking, devtools: renderDevtools }[kind];
+  const R = { exclusive: renderExclusive, subjugation: renderSubjugation, synergy: renderSynergy, heroes: renderHeroes, ranking: renderRanking, devtools: renderDevtools, manage: renderManage }[kind];
   if (R) R();
 }
 const statLine = e => `⚔️공격 ${e.atk.toFixed(1)} • 🛡️방어 ${e.def.toFixed(1)} • ❤️체력 ${e.hp.toFixed(0)} • 🍀운 ${(e.luck || 0).toFixed(1)} • <b>전투력 ${powerOf(e)}</b>`;
@@ -358,8 +358,11 @@ function comboDexHtml() {
   return `<div class="px-card p-2 text-[11px]">콤보 조건은 <b>비밀</b>입니다! 여러 시설을 이리저리 붙여 지어보세요. 조합이 맞으면 콤보가 발동하며 도감에 공개돼요. 발동 중 <b>${activeIds.size}</b> • 발견 <b>${state.discovered.length}/${COMBO_DATA.combos.length}</b></div>
     <div class="grid sm:grid-cols-2 gap-1.5">${COMBO_DATA.combos.map((cb, i) => {
       const disc = state.discovered.includes(cb.id), act = activeIds.has(cb.id);
-      if (!disc) return `<div class="px-card p-2 opacity-70"><b>❓ 미발견 콤보 #${i + 1}</b><div class="text-[10px] text-[#8a5539]">조건 미공개 — 시설을 지어 직접 찾아보세요</div></div>`;
-      const reqs = cb.rule.requires.map(r => r.kind === 'id' ? ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).icon || '?') + ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).name || r.value) : '🌿장식물').join(' + ');
+      const reqs =cb.rule.requires.map(r => r.kind === 'id' ? ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).icon || '?') + ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).name || r.value) : '🌿장식물').join(' + ');
+      // 미발견: 조건 비공개 — 단, 지난 회차에 찾은 콤보는 조합을 힌트로 보여줌
+      if (!disc) return (meta.combos || []).includes(cb.id)
+        ? `<div class="px-card p-2 opacity-80"><b>🔁 지난 회차의 기억 — ${cb.name}</b><div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}</div><div class="text-[10px] text-[#8a5539]">이번 회차에는 아직 발동하지 않았어요</div></div>`
+        : `<div class="px-card p-2 opacity-70"><b>❓ 미발견 콤보 #${i + 1}</b><div class="text-[10px] text-[#8a5539]">조건 미공개 — 시설을 지어 직접 찾아보세요</div></div>`;
       const b = cb.bonuses;
       return `<div class="px-card p-2 ${act ? 'ring-2 ring-[#9c5de0]' : ''}">
         <div class="flex justify-between gap-1"><b>${cb.name}</b><span class="text-[10px] shrink-0">${act ? '🔗발동' : '💤미발동'}</span></div>
@@ -461,6 +464,7 @@ function renderHeroes() {
   const html = HEROES_DATA.map(h => {
     const hs = heroState(h.id);
     const rs = heroReqStatus(h);
+    if (!heroInRun(h)) return `<div class="px-card p-2 opacity-50"><b>❓ 미지의 영웅</b><div class="text-[10px] font-bold text-[#6b35a8]">🔁 ${minRunOf(h.id)}회차부터 만날 수 있어요</div></div>`;
     const status = hs.joined ? '✅ 소속 합류' : hs.offer ? '🤝 고용 제안 가능!' : hs.visiting ? '🚶 방문 중' : hs.cooldown > 0 ? `💤 ${hs.cooldown}일 뒤 재방문` : rs.ok ? '📨 방문 대기' : '🔒 조건 미달';
     const facTxt = rs.facs.map(f => `${f.have >= f.need ? '✅' : '❌'} ${tagName(f.tag)} 시설 ${f.have}/${f.need}`).join(' • ');
     let action = '';
@@ -665,7 +669,10 @@ function updateHUD() {
   $('hud-gm-icon').textContent = state.gmIcon;
   $('hud-tier').textContent = `${RANK_ORDER[state.tierIdx]}등급`;
   const gt = GM_MAP[state.gmType];
-  $('hud-gm-label').textContent = `${gt ? gt.name + ' ' : ''}${state.gmName || '길드장'} • 협회 ${myPosition()}위`;
+  $('hud-gm-label').textContent = `${runNo() > 1 ? runNo() + '회차 • ' : ''}${gt ? gt.name + ' ' : ''}${state.gmName || '길드장'} • 협회 ${myPosition()}위`;
+  // 배속 버튼: 잠겨 있으면 🔒 표시
+  const sl = !speedUnlocked();
+  [2, 4].forEach(v => { const el = $('spd-' + v); el.textContent = (sl ? '🔒' : '') + v + '▶'; el.title = sl ? '1회차 클리어 후(2회차부터) 해금' : `${v}배속`; el.style.opacity = sl ? 0.55 : ''; });
   const un = layoutStats.unreachable.length;
   $('hud-unreach-badge').classList.toggle('hidden', un === 0);
   $('hud-unreach-count').textContent = un;
@@ -681,6 +688,15 @@ function updateDockBadges() {
   const offer = HEROES_DATA.some(h => state.heroes[h.id] && state.heroes[h.id].offer);
   $('dock-hero-badge').textContent = `(${HEROES_DATA.filter(h => state.heroes[h.id] && state.heroes[h.id].joined).length}/${HEROES_DATA.length})${offer ? ' 🤝!' : ''}`;
   $('dock-btn-subjugation').textContent = state.activeExp ? '⚔️ 토벌 (진행 중)' : '⚔️ 토벌';
+  // 떠돌이 상인 측면 탭: 와 있는 동안 남은 시간 표시
+  const pa = typeof peddlerAgent === 'function' ? peddlerAgent() : null, here = !!(pa && pa.stayLeft > 0 && !inTitle);
+  $('peddler-tab').classList.toggle('hidden', !here);
+  if (here) { const s = Math.ceil(pa.stayLeft); $('peddler-tab-time').textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }
+  // 축제 배지
+  const fest = festivalActive();
+  $('festival-badge').classList.toggle('hidden', !fest || inTitle);
+  if (fest) $('festival-badge').textContent = `🎉 축제 중 • ${Math.max(0, Math.ceil(state.festival.until - state.time))}일 남음`;
+  $('dock-btn-manage').textContent = state.tierIdx >= tierIdxOf(MANAGE.unlockRank) ? '👔 경영' : `🔒 경영 (${MANAGE.unlockRank}등급)`;
 }
 
 /* =========================================================================
@@ -689,6 +705,12 @@ function updateDockBadges() {
 const DG = {
   confirmDig() { if (pendingDig) doDig(pendingDig); },
   catalogTab(k) { catalogKind = k; SoundFX.click(); renderCatalog(); },
+  hireStaff(id) { hireStaff(id); renderManage(); },
+  fireStaff(id) { fireStaff(id); renderManage(); },
+  startFestival() { startFestival(); renderManage(); },
+  // 다음 회차: 같은 길드장·길드 이름으로 새로 시작 (회차 혜택은 newGame 에서 적용)
+  nextRun() { closeModal(); DG.newGame(state.gmType, state.gmName, state.guildName); hideTitle(); },
+  openPeddler() { SoundFX.click(); if (mode) cancelInteractionMode(); renderPeddler(); },
   toggleAgentStats(agentId) {
     agentStatsOpen = !agentStatsOpen; SoundFX.click();
     const a = agents.find(x => x.id === agentId);
@@ -756,6 +778,10 @@ const DG = {
     state.gmName = (gmName || '').trim().slice(0, 10) || '길드장';
     state.guildName = (guildName || '').trim().slice(0, 12) || '미궁 길드';
     state.gold += gt.startGold || 0;
+    // 회차: 지금까지 클리어한 횟수 + 1. 2회차부터 시작 자금 보너스
+    state.run = meta.clears + 1;
+    if (state.run >= 2) { state.gold += RUNS.ngGold; state.tutorial = -1; }   // 2회차부터는 튜토리얼 생략
+    if (!speedUnlocked() && gameSettings.speed > 1) gameSettings.speed = 1;
     state.muted = gameSettings.muted;
     if (!gameSettings.tutorial) state.tutorial = -1;
     agents.length = 0; particles.length = 0; floats.length = 0;

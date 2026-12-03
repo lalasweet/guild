@@ -8,7 +8,7 @@ GAME_DATA.guests = {
     { "id": "wanderer_m", "name": "방랑자 (남)", "sprite": "adv_wanderer_m", "hat": "hood", "pack": false, "long": false },
     { "id": "wanderer_f", "name": "방랑자 (여)", "sprite": "adv_wanderer_f", "hat": "hood", "pack": false, "long": true }
   ],
-  "peddler": { "name": "떠돌이 상인 모로", "sprite": "npc_peddler", "color": "#6b35a8", "hi": "#c28aff", "hair": "#e8e0d0", "hat": "feather", "pack": true, "firstDay": 3, "minGapDays": 3, "chancePerDay": 0.35, "staySec": 150, "offerCount": 3 },
+  "peddler": { "name": "떠돌이 상인 모로", "sprite": "npc_peddler", "color": "#6b35a8", "hi": "#c28aff", "hair": "#e8e0d0", "hat": "feather", "pack": true, "firstDay": 8, "minGapDays": 6, "chancePerDay": 0.25, "staySec": 150, "offerCount": 3 },
   "clothColors": ["#5fbf6f", "#c94a46", "#3f7fd0", "#d9a12c", "#8a5539", "#7a45c2", "#2c8a8a", "#b8508a", "#5c6470", "#d8c4a0", "#e07a3a", "#4a5a9a"],
   "needIcons": {
     "drink": "🍺", "shop": "🛍️", "sleep": "💤", "quest": "📜", "bath": "♨️", "train": "⚔️",
@@ -24,11 +24,11 @@ GAME_DATA.guests = {
     "useGain": 6,
     "bonusRate": 0.4,
     "missPenalty": 10,
-    "happyAt": 70,
+    "happyAt": 75,
     "angryBelow": 40,
     "faces": { "happy": "😊 최고의 길드야!", "normal": "🙂 그럭저럭이네", "angry": "😠 다신 안 와!" },
     "maxRewardNote": "만족도 100을 찍은 손님·용병: heroIntro 가 있으면 heroChance 확률로 영웅 소개, 아니면 weights 비율로 팁/용병 소개/손님 소개/시설 해금",
-    "maxReward": { "heroChance": 0.35, "weights": { "tip": 40, "merc": 20, "guest": 20, "facility": 20 } }
+    "maxReward": { "heroChance": 0.2, "weights": { "tip": 70, "merc": 20, "guest": 5, "facility": 5 } }
   },
   "guestTypes": [
     {
@@ -76,7 +76,7 @@ GAME_DATA.guests = {
       "weight": 3, "looks": ["wanderer_m", "wanderer_f"], "bases": ["priest"],
       "clothColors": ["#3f7fd0", "#4a5a9a", "#c94a46", "#d8c4a0"],
       "heroIntro": ["hero_mika", "hero_amelia"],
-      "unlock": { "type": "satisfaction", "guestId": "rookie", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "rookie", "happy": 192 },
       "needs": { "bath": 3, "sleep": 3, "quest": 1, "drink": 1 }
     },
     {
@@ -87,7 +87,7 @@ GAME_DATA.guests = {
       "weight": 3, "looks": ["adventurer_m", "adventurer_f", "wanderer_m", "wanderer_f"], "bases": ["hood", "bandana"],
       "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#8a5539"],
       "heroIntro": ["hero_finn"],
-      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 192 },
       "needs": { "train": 3, "quest": 2, "shop": 2, "drink": 2 }
     },
     {
@@ -96,7 +96,7 @@ GAME_DATA.guests = {
       "color": "#3f7fd0", "hi": "#9ed4ff", "hair": "#c97b3a",
       "spendMult": 0.85, "hat": "helmet", "pack": false,
       "weight": 3, "looks": ["adventurer_m"], "bases": ["squire"],
-      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 5 },
+      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 120 },
       "needs": { "train": 3, "quest": 2, "tag:food": 1 }
     },
     {
@@ -105,7 +105,7 @@ GAME_DATA.guests = {
       "color": "#e07a3a", "hi": "#ffb88a", "hair": "#3a2418",
       "spendMult": 1.1, "hat": "none", "pack": false,
       "weight": 2, "looks": ["adventurer_m"], "bases": ["glutton"],
-      "unlock": { "type": "satisfaction", "happy": 15 },
+      "unlock": { "type": "satisfaction", "happy": 240 },
       "needs": { "tag:food": 4, "drink": 2, "sleep": 1 }
     },
     {
@@ -114,7 +114,7 @@ GAME_DATA.guests = {
       "color": "#b8508a", "hi": "#ffa8d8", "hair": "#f2bd41",
       "spendMult": 1.15, "hat": "feather", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f", "merchant_m", "merchant_f"], "bases": ["bard"],
-      "unlock": { "type": "satisfaction", "happy": 25 },
+      "unlock": { "type": "satisfaction", "happy": 480 },
       "needs": { "drink": 4, "sleep": 2, "shop": 1 }
     },
     {
@@ -125,7 +125,7 @@ GAME_DATA.guests = {
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["scholar"],
       "clothColors": ["#4a5a9a", "#5c6470", "#7a45c2", "#2c8a8a"],
       "heroIntro": ["hero_lyra"],
-      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 10 },
+      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 240 },
       "needs": { "shop": 3, "sleep": 2, "bath": 1, "train": 1, "tag:mana": 1 }
     },
     {
@@ -135,7 +135,7 @@ GAME_DATA.guests = {
       "spendMult": 1.3, "hat": "helmet", "pack": true,
       "weight": 2, "looks": ["merchant_m", "adventurer_m"], "bases": ["dwarf"],
       "hairColors": ["#c97b3a", "#b8323f", "#7a4a2e", "#e8e0d0", "#3a2418"],
-      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 10 },
+      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 240 },
       "needs": { "drink": 3, "shop": 3, "train": 1, "tag:food": 1 }
     },
     {
@@ -144,7 +144,7 @@ GAME_DATA.guests = {
       "color": "#5fbf6f", "hi": "#a8ecb2", "hair": "#7a4a2e",
       "spendMult": 1.2, "hat": "none", "pack": true,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["cartographer"],
-      "unlock": { "type": "satisfaction", "guestId": "ranger", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "ranger", "happy": 192 },
       "needs": { "tag:intel": 3, "shop": 2, "quest": 2 }
     },
     {
@@ -175,7 +175,7 @@ GAME_DATA.guests = {
       "spendMult": 1.25, "hat": "none", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["goggles"],
       "heroIntro": ["hero_ignis"],
-      "unlock": { "type": "satisfaction", "guestId": "scholar", "happy": 6 },
+      "unlock": { "type": "satisfaction", "guestId": "scholar", "happy": 144 },
       "needs": { "tag:mana": 3, "shop": 2, "sleep": 1 }
     },
     {
@@ -185,7 +185,7 @@ GAME_DATA.guests = {
       "spendMult": 1.45, "hat": "hood", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["informant"],
       "heroIntro": ["hero_orka"],
-      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 15 },
+      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 360 },
       "needs": { "tag:intel": 3, "drink": 2, "tag:luxury": 1 }
     },
     {
@@ -196,7 +196,7 @@ GAME_DATA.guests = {
       "weight": 2, "looks": ["wanderer_f"], "bases": ["witch"],
       "clothColors": ["#7a45c2", "#241724", "#2c8a8a", "#b8508a"],
       "heroIntro": ["hero_freya", "hero_ignis"],
-      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 15 },
+      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 360 },
       "needs": { "tag:mana": 3, "sleep": 2, "bath": 1 }
     },
     {
@@ -206,7 +206,7 @@ GAME_DATA.guests = {
       "spendMult": 1.6, "hat": "helmet", "pack": false,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["knight"],
       "heroIntro": ["hero_brann", "hero_artus"],
-      "unlock": { "type": "satisfaction", "guestId": "veteran", "happy": 10 },
+      "unlock": { "type": "satisfaction", "guestId": "veteran", "happy": 240 },
       "needs": { "train": 3, "sleep": 2, "bath": 2, "drink": 1 }
     },
     {
@@ -216,7 +216,7 @@ GAME_DATA.guests = {
       "spendMult": 1.5, "hat": "helmet", "pack": false,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["paladin"],
       "heroIntro": ["hero_artus", "hero_amelia"],
-      "unlock": { "type": "satisfaction", "guestId": "cleric", "happy": 10 },
+      "unlock": { "type": "satisfaction", "guestId": "cleric", "happy": 240 },
       "needs": { "train": 2, "bath": 3, "sleep": 2 }
     },
     {
@@ -227,7 +227,7 @@ GAME_DATA.guests = {
       "weight": 2, "looks": ["merchant_m", "merchant_f"], "bases": ["gambler"],
       "clothColors": ["#c94a46", "#241724", "#4a5a9a", "#d9a12c"],
       "heroIntro": ["hero_ling", "hero_selene"],
-      "unlock": { "type": "satisfaction", "happy": 40 },
+      "unlock": { "type": "satisfaction", "happy": 1000 },
       "needs": { "tag:entertainment": 4, "drink": 2, "tag:luxury": 1 }
     },
     {
@@ -237,7 +237,7 @@ GAME_DATA.guests = {
       "spendMult": 1.4, "hat": "none", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["jester"],
       "heroIntro": ["hero_ling"],
-      "unlock": { "type": "satisfaction", "guestId": "bard", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "bard", "happy": 192 },
       "needs": { "tag:entertainment": 3, "tag:food": 2, "sleep": 2 }
     },
     {
@@ -278,7 +278,7 @@ GAME_DATA.guests = {
       "hairColors": ["#e8e0d0", "#f2bd41", "#5fbf6f", "#c97b3a"],
       "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#d8c4a0"],
       "heroIntro": ["hero_selene", "hero_finn"],
-      "unlock": { "type": "satisfaction", "happy": 80 },
+      "unlock": { "type": "satisfaction", "happy": 2400 },
       "needs": { "bath": 2, "shop": 2, "train": 2, "sleep": 1, "tag:nature": 1 }
     },
     {
@@ -289,7 +289,7 @@ GAME_DATA.guests = {
       "weight": 1, "looks": ["adventurer_m"], "bases": ["cursed"],
       "clothColors": ["#4a3a52", "#7a45c2", "#5e1d26"],
       "heroIntro": ["hero_theodor"],
-      "unlock": { "type": "satisfaction", "guestId": "abyss_hunter", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "abyss_hunter", "happy": 192 },
       "needs": { "tag:mana": 2, "bath": 3, "train": 2 }
     },
     {
@@ -311,7 +311,7 @@ GAME_DATA.guests = {
       "weight": 1, "looks": ["wanderer_f"], "bases": ["fairy"],
       "hairColors": ["#f2bd41", "#e8e0d0", "#b8508a", "#5fbf6f"],
       "clothColors": ["#5fbf6f", "#b8508a", "#9ed4ff", "#d8c4a0"],
-      "unlock": { "type": "satisfaction", "guestId": "elf", "happy": 6 },
+      "unlock": { "type": "satisfaction", "guestId": "elf", "happy": 144 },
       "needs": { "tag:nature": 2, "tag:mana": 2, "bath": 2 }
     },
     {
@@ -323,7 +323,7 @@ GAME_DATA.guests = {
       "hairColors": ["#f2bd41", "#e8e0d0", "#b8323f"],
       "clothColors": ["#3f7fd0", "#b8508a", "#7a45c2", "#f0e4c0"],
       "heroIntro": ["hero_theodor", "hero_brann"],
-      "unlock": { "type": "satisfaction", "guestId": "noble", "happy": 8 },
+      "unlock": { "type": "satisfaction", "guestId": "noble", "happy": 192 },
       "needs": { "sleep": 3, "bath": 3, "drink": 2, "shop": 2, "tag:luxury": 2 }
     },
     {
@@ -334,7 +334,7 @@ GAME_DATA.guests = {
       "weight": 0.5, "looks": ["wanderer_m"], "bases": ["legend"],
       "hairColors": ["#e8e0d0", "#d8c4a0"],
       "heroIntro": ["hero_bark", "hero_theodor"],
-      "unlock": { "type": "satisfaction", "happy": 200 },
+      "unlock": { "type": "satisfaction", "happy": 3000 },
       "needs": { "quest": 2, "drink": 2, "tag:food": 2, "train": 1, "tag:luxury": 2, "sleep": 1 }
     }
   ]

@@ -17,12 +17,12 @@ GAME_DATA.config = {
   "powerWeights": { "atk": 1.1, "def": 1, "hp": 1.1, "luck": 1 },
   "guestFlow": {
     "baseSec": 14,
-    "minSec": 2.4,
+    "minSec": 3.5,
     "charmPerStep": 450,
     "tierBonus": 0.06,
     "maxBase": 4,
     "maxPerFacility": 2,
-    "maxCap": 40
+    "maxCap": 24
   },
   "time": {
     "realSecondsPerGameDay": 40,
@@ -99,17 +99,17 @@ GAME_DATA.config = {
     }
   ],
   "excavation": {
-    "horizontalBaseCost": 140,
-    "horizontalFloorStep": 45,
-    "floorDigCosts": [2600, 1900, 1350, 900, 0, 0, 320, 520, 800, 1150, 1600, 2200]
+    "horizontalBaseCost": 220,
+    "horizontalFloorStep": 70,
+    "floorDigCosts": [4160, 3040, 2160, 1440, 0, 0, 510, 830, 1280, 1840, 2560, 3520]
   },
   "ranks": [
     { "tier": "F", "minScore": 0, "prize": 250 },
-    { "tier": "E", "minScore": 550, "prize": 500 },
-    { "tier": "D", "minScore": 1350, "prize": 950 },
-    { "tier": "C", "minScore": 2600, "prize": 1650 },
-    { "tier": "B", "minScore": 4400, "prize": 2700 },
-    { "tier": "A", "minScore": 6800, "prize": 4200 },
-    { "tier": "S", "minScore": 9800, "prize": 7000 }
+    { "tier": "E", "minScore": 3000, "prize": 500 },
+    { "tier": "D", "minScore": 15000, "prize": 950 },
+    { "tier": "C", "minScore": 50000, "prize": 1650 },
+    { "tier": "B", "minScore": 95000, "prize": 2700 },
+    { "tier": "A", "minScore": 150000, "prize": 4200 },
+    { "tier": "S", "minScore": 200000, "prize": 7000 }
   ]
 };

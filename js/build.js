@@ -136,6 +136,8 @@ function upgrade(uid) {
   const p = placementByUid(uid); if (!p) return;
   const def = FAC_MAP[p.defId], next = def.levels[p.level];
   if (!next) return;
+  const lock = upgradeLockReason(p);
+  if (lock) { SoundFX.error(); showToast('🔒 ' + lock); return; }
   if (state.gold < next.upgradeCost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
   state.gold -= next.upgradeCost;
   p.level++;
@@ -310,6 +312,8 @@ function updateZoomUI() {
   });
 }
 function setSpeed(s) {
+  // 배속(2▶·4▶)은 1회차 클리어 후(2회차부터) 해금
+  if (s > 1 && typeof speedUnlocked === 'function' && !speedUnlocked()) { SoundFX.error(); showToast('⏩ 배속은 1회차를 클리어하면(2회차부터) 해금돼요'); return; }
   speed = s;
   [0, 1, 2, 4].forEach(v => $('spd-' + v).classList.toggle('px-btn-gold', v === s));
   SoundFX.click();

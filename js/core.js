@@ -53,6 +53,7 @@ function newState() {
     open: Array.from({ length: FLOORS }, (_, f) => ((G.initialOpenFloors || [GROUND]).includes(f) ? { l: G.initialColLeft, r: G.initialColRight } : null)),
     placements: [{ uid: 1, kind: 'facility', defId: 'guild_reception', floor: GROUND, col: G.initialColLeft, level: 1, totalEarned: 0 }],
     guestHappy: {}, guestSatSum: {}, guestLeft: {}, seenGuests: null,
+    run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null,
     nextUid: 2,
     tierIdx: 0,
     discovered: [],
@@ -142,7 +143,10 @@ function avgSat(id) {
 }
 // 해금 방식: default(처음부터) · rank(협회 등급) · expedition(토벌 클리어) · guest(특정 손님 N번 방문)
 //           · satisfaction(특정 손님/전체 손님을 N명 만족시킴) · merchant(떠돌이 상인에게 구매)
+// 회차 전용 콘텐츠: data/manage.js 의 runs.minRun (예: legend → 2회차부터)
+const minRunOf = id => (((GAME_DATA.manage || {}).runs || {}).minRun || {})[id] || 1;
 function isUnlocked(item) {
+  if ((state.run || 1) < minRunOf(item.id)) return false;
   const u = item.unlock || { type: 'default' };
   // 만족도 만점 손님의 소개로 미리 열린 손님·시설
   if (state.referred && (state.referred[(GUEST_MAP[item.id] === item ? 'guest:' : 'fac:') + item.id])) return true;
@@ -154,6 +158,7 @@ function isUnlocked(item) {
   return true;
 }
 function lockReason(item) {
+  if ((state.run || 1) < minRunOf(item.id)) return `🔁 ${minRunOf(item.id)}회차부터 등장`;
   const u = item.unlock || {};
   if (u.type === 'rank') return `협회 ${u.rank}등급 달성 시 해금`;
   if (u.type === 'expedition') return `토벌 「${EXP_MAP[u.expeditionId] ? EXP_MAP[u.expeditionId].name : u.expeditionId}」 클리어 시 해금`;

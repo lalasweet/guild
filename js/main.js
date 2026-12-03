@@ -16,6 +16,7 @@ function boot(tryLoad) {
   cam.y = Math.max(0, cam.y);
   updateZoomUI();
   speed = gameSettings.speed || 1;
+  if (speed > 1 && !speedUnlocked()) speed = 1;   // 배속은 2회차부터
   [0, 1, 2, 4].forEach(v => $('spd-' + v).classList.toggle('px-btn-gold', v === speed));
   if (loaded) state.muted = gameSettings.muted;
   $('btn-mute').textContent = state.muted ? '🔇' : '🔊';

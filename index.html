@@ -121,6 +121,16 @@
       </div>
     </div>
 
+    <!-- 떠돌이 상인 측면 탭 (상인이 와 있는 동안만 표시) -->
+    <button id="peddler-tab" onclick="DG.openPeddler()" class="hidden absolute left-0 z-20 px-2 py-2 text-[11px] font-bold anim-pop" style="top:42%;background:#6b35a8;color:#ffe699;border:3px solid #241724;border-left:none;border-radius:0 8px 8px 0;box-shadow:3px 3px 0 #241724;line-height:1.25" title="떠돌이 상인의 좌판 열기">
+      <div style="font-size:18px">🧳</div>
+      <div>상인</div>
+      <div id="peddler-tab-time" style="font-size:10px;color:#ffd6f0">0:00</div>
+    </button>
+
+    <!-- 축제 진행 표시 -->
+    <div id="festival-badge" class="hidden absolute top-2.5 right-2.5 z-20 px-2 py-1 text-[11px] font-bold pointer-events-none" style="background:#b8508a;color:#fff5d6;border:2px solid #241724;border-radius:6px">🎉 축제 중</div>
+
     <!-- 토스트 알림 -->
     <div id="toast-box" class="hidden absolute bottom-3 right-3 z-30 px-frame border-[#f2bd41] px-3 py-1.5 text-xs font-bold text-[#ffe699] shadow-xl anim-pop pointer-events-none"></div>
 
@@ -142,6 +152,7 @@
       <button id="dock-btn-exclusive" onclick="openDockModal('exclusive')" class="px-btn px-2 py-1 text-[11px]">🛡️ 용병단 <span id="dock-excl-badge" class="text-[#ffe08c]">(0)</span></button>
       <button id="dock-btn-subjugation" onclick="openDockModal('subjugation')" class="px-btn px-btn-purple px-2 py-1 text-[11px]">⚔️ 토벌</button>
       <button onclick="openDockModal('synergy')" class="px-btn px-2 py-1 text-[11px]">🔗 콤보</button>
+      <button id="dock-btn-manage" onclick="openDockModal('manage')" class="px-btn px-2 py-1 text-[11px]">👔 경영</button>
       <button id="dock-btn-dex" onclick="openDex()" class="px-btn px-btn-green px-2 py-1 text-[11px]">📖 도감</button>
       <button onclick="openDockModal('heroes')" class="px-btn px-2 py-1 text-[11px]">🌟 영웅 <span id="dock-hero-badge" class="text-[#ffe08c]">(0/4)</span></button>
       <button onclick="openDockModal('ranking')" class="px-btn px-btn-gold px-2 py-1 text-[11px]">🏆 협회 랭킹</button>

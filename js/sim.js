@@ -167,7 +167,7 @@ function finishUse(a) {
     const fx = a.x, fy = a.y - Math.round(CHAR_H() * 0.6);
     if (a.role === 'guest' || a.role === 'hero' || a.role === 'merc') {
       const spend = a.role === 'hero' ? 1.6 : a.role === 'merc' ? MERC_VISIT.spendMult : GUEST_MAP[a.typeId].spendMult;
-      let earned = Math.round(lv.income * st.incomeMult * gmBonus().incomeMult * spend * seasonMultFor(def) * rand(0.9, 1.1) * (0.7 + clamp(a.sat, 0, 100) / 200));
+      let earned = Math.round(lv.income * st.incomeMult * gmBonus().incomeMult * spend * seasonMultFor(def) * staffEffect('incomeMult') * rand(0.9, 1.1) * (0.7 + clamp(a.sat, 0, 100) / 200));
       // 지하 카지노 잭팟 / 감정소 희귀 감정 / 길드 은행 이자 기믹
       let isJackpot = false, floatLabel = null, floatColor = PAL.goldHi;
       const it = def.interaction;
@@ -198,7 +198,7 @@ function finishUse(a) {
       const e = exclById(a.exclId);
       const se = def.interaction.statEffects;
       if (e && se) {
-        const m = st.statGainMult * 0.1 * 100 / (100 + powerOf(e) * 0.5); // 강해질수록 성장 둔화
+        const m = st.statGainMult * staffEffect('trainMult') * 0.1 * 100 / (100 + powerOf(e) * 0.5); // 강해질수록 성장 둔화 · 트레이너 보너스
         e.atk += se.atk * m; e.def += se.def * m; e.hp += se.hp * m * 1.5;
         // 유흥·고급 시설은 운을 올려줌
         const luckUp = def.tags.some(t => t === 'entertainment' || t === 'luxury') ? 3 * m : 0.3 * m;
@@ -230,11 +230,10 @@ function despawn(a) {
    2) 아니면 가중치(satisfaction.maxReward.weights)로: 💰팁 · 🗡️용병 소개 · 👥새 손님 소개 · 🔓시설 해금 */
 const MAX_REWARD = Object.assign({ heroChance: 0.35, weights: { tip: 40, merc: 20, guest: 20, facility: 20 } }, SAT_CFG.maxReward || {});
 const agentName = a => (a.role === 'merc' && a.merc ? a.merc.name : a.name || (GUEST_MAP[a.typeId] || {}).name || '손님');
-// 아직 잠긴 '만족 해금' 항목 — 이 손님 유형과 이어진 것을 먼저
+// 아직 잠긴 '만족 해금' 항목 중 이 손님 유형과 직접 이어진 것만 (예: 전사 → 견습 기사)
+// (아무 손님이나 소개하면 후반에 해금이 한꺼번에 새어 나가서 막음)
 function referralCands(list, typeId) {
-  const locked = list.filter(it => it.unlock && it.unlock.type === 'satisfaction' && !isUnlocked(it));
-  const mine = locked.filter(it => it.unlock.guestId && it.unlock.guestId === typeId);
-  return mine.length ? mine : locked;
+  return list.filter(it => it.unlock && it.unlock.type === 'satisfaction' && !isUnlocked(it) && it.unlock.guestId && it.unlock.guestId === typeId);
 }
 function satMaxReward(a) {
   const name = agentName(a), gt = a.role === 'guest' ? GUEST_MAP[a.typeId] : null;
@@ -243,7 +242,7 @@ function satMaxReward(a) {
   spawnParticles(a.x, a.y - CHAR_H(), 14, [PAL.goldHi, PAL.rubyHi, PAL.cream]);
   // 영웅 소개: 손님은 데이터의 heroIntro, 용병은 같은 직업의 영웅
   const heroIds = gt ? gt.heroIntro || [] : HEROES_DATA.filter(h => a.merc && h.cls === a.merc.cls).map(h => h.id);
-  const heroes = heroIds.map(id => HERO_MAP[id]).filter(h => h && !heroState(h.id).joined && !heroState(h.id).visiting);
+  const heroes = heroIds.map(id => HERO_MAP[id]).filter(h => h && heroInRun(h) && !heroState(h.id).joined && !heroState(h.id).visiting);
   if (heroes.length && !heroVisiting() && Math.random() < MAX_REWARD.heroChance) {
     const h = pick(heroes);
     showEventBanner('🌟 영웅 소개!', `${who} → ${h.icon} ${h.name}`, `"제가 아는 분을 소개해 드릴게요!" — 곧 길드를 찾아옵니다`);
@@ -380,6 +379,7 @@ function spawnGuest() {
   // 손님 유형 전용 도트(bases) · 옷 색(clothColors) · 머리 색(hairColors)이 있으면 그걸로
   const baseIds = (gt.bases || []).map(id => CB().bases.findIndex(b => b.id === id)).filter(i => i >= 0);
   const a = makeAgent({ role: 'guest', name: pick(GAME_DATA.guests.names || EXCL_NAMES), visitNeeds: needs.slice(), typeId: gt.id, lookId: lk.id, sprite: lk.sprite, cloth: pick(gt.clothColors || GUEST_CLOTH), color: gt.color, hi: gt.hi, hair: pick(gt.hairColors || HAIR_COLORS), hat: lk.hat, pack: lk.pack, style: pick(lk.long ? [1, 3] : [0, 2]), base: baseIds.length ? pick(baseIds) : null, needs, x: -14 });
+  a.sat += arrivalSatBonus();   // 접객원 · 축제
   agents.push(a);
   decideNext(a);
 }
@@ -393,7 +393,7 @@ function spawnMerc() {
   const n = MERC_VISIT.minNeeds + Math.floor(Math.random() * (MERC_VISIT.maxNeeds - MERC_VISIT.minNeeds + 1));
   const pool = ['train', 'train', 'drink', 'drink', 'shop', 'sleep', 'bath', 'quest'];
   while (needs.length < n) { const k = pick(pool); if (needs[needs.length - 1] !== k) needs.push(k); }
-  const a = makeAgent({ role: 'merc', merc: m, sprite: c.sprite, cloth: m.cloth, hat: c.hat, color: c.color, hi: c.hi, hair: m.hair, style: m.style, weapon: c.weapon, needs, x: -14 });
+  const a = makeAgent({ role: 'merc', sat: SAT_CFG.start + arrivalSatBonus(), merc: m, sprite: c.sprite, cloth: m.cloth, hat: c.hat, color: c.color, hi: c.hi, hair: m.hair, style: m.style, weapon: c.weapon, needs, x: -14 });
   agents.push(a);
   decideNext(a);
   pushNews(`🗡️ 용병 ${m.name}(${c.name} • 전투력 ${powerOf(m)})이(가) 길드에 들렀습니다! 머무는 동안 고용할 수 있어요.`);
@@ -445,6 +445,7 @@ function heroReqStatus(h) {
   return { fameOk: state.fame >= h.req.fame, facs, ok: state.fame >= h.req.fame && facs.every(f => f.have >= f.need) };
 }
 const heroReqMet = h => heroReqStatus(h).ok;
+const heroInRun = h => (state.run || 1) >= minRunOf(h.id);   // 회차 전용 영웅
 const heroVisiting = () => agents.some(a => a.role === 'hero');
 const heroHireChance = h => clamp(h.hireChance + state.tierIdx * 0.06 + gmBonus().heroHireBonus, 0.05, 0.95);
 const heroHireCost = h => Math.round(h.hireCost * gmBonus().hireCostMult);
@@ -523,7 +524,7 @@ function trySpawnHero() {
   if (heroVisiting()) return;
   const cands = HEROES_DATA.filter(h => {
     const hs = heroState(h.id);
-    return !hs.joined && !hs.visiting && hs.cooldown <= 0 && heroReqMet(h);
+    return !hs.joined && !hs.visiting && hs.cooldown <= 0 && heroReqMet(h) && heroInRun(h);
   });
   if (!cands.length || Math.random() > HERO_CFG.visitChance) return;
   spawnHeroAgent(pick(cands));
@@ -531,6 +532,7 @@ function trySpawnHero() {
 function inviteHero(heroId) {
   const h = HERO_MAP[heroId], hs = heroState(heroId);
   if (!h || hs.joined || hs.visiting) return false;
+  if (!heroInRun(h)) { showToast(`🔁 ${minRunOf(h.id)}회차부터 만날 수 있는 영웅이에요`); return false; }
   if (state.inviteTickets <= 0) { showToast('🎟️ 초대장이 없어요'); return false; }
   if (heroVisiting()) { showToast('이미 다른 영웅이 방문 중이에요'); return false; }
   state.inviteTickets--;
@@ -561,7 +563,7 @@ function genCandidate() {
 }
 
 /* 토벌 — 파티 전투력이 권장 전투력을 넘을수록 성공 확률 상승, 운은 보상 증가 확률 */
-const partyPower = members => Math.round(members.reduce((s, e) => s + powerOf(e), 0) * gmBonus().partyPowerMult);
+const partyPower = members => Math.round(members.reduce((s, e) => s + powerOf(e), 0) * gmBonus().partyPowerMult * staffEffect('powerMult'));
 function successChance(power, rec) { const r = power / rec; return clamp(0.6 * r * r, 0.05, 0.98); }
 const LUCKY_BONUS = 0.2;
 const luckyChance = members => clamp(members.reduce((s, e) => s + (e.luck || 0), 0) * 0.012, 0, 0.6);
@@ -688,7 +690,9 @@ function onNewDay(day) {
   if (day >= (PEDDLER.firstDay || 3) && day - (state.peddlerDay || 0) >= (PEDDLER.minGapDays || 3) && Math.random() < (PEDDLER.chancePerDay || 0.3)) spawnPeddler();
   let upkeep = 0;
   state.placements.forEach(p => { if (p.kind === 'facility') upkeep += levelOf(p).upkeep; });
+  upkeep = Math.round(upkeep * staffEffect('upkeepMult'));   // 청소부
   state.gold -= upkeep;
+  manageNewDay();   // 직원 급여 · 축제 종료
   if (upkeep > 0) {
     const rc = state.placements.find(p => p.defId === 'guild_reception');
     if (rc) addFloatingText(colToPxX(rc.col, 2), floorTop(rc.floor) + 6, `유지비 -${upkeep}G`, PAL.rubyHi);
@@ -718,6 +722,7 @@ function checkPromotion() {
     SoundFX.fanfare();
     saveGame();
   }
+  checkRunGoals();   // 회차 클리어 · 진 엔딩 (manage.js)
 }
 function halfYearEvaluation() {
   const pos = myPosition();
@@ -778,6 +783,7 @@ function addFloatingText(x, y, text, color) {
 let speed = 1, spawnTimer = 2, mercTimer = MERC_VISIT.firstSpawnSec;
 function update(rdt) {
   const dt = rdt * speed;
+  state.playSec = (state.playSec || 0) + rdt;   // 실제 플레이 시간 (엔딩 화면 표시용)
   animTime += dt;
   particles.forEach(p => { p.x += p.vx * rdt; p.y += p.vy * rdt; p.vy += 140 * rdt; p.life -= rdt; });
   for (let i = particles.length - 1; i >= 0; i--) if (particles[i].life <= 0) particles.splice(i, 1);
@@ -794,12 +800,12 @@ function update(rdt) {
   const facCount = state.placements.filter(p => p.kind === 'facility' && !isTransit(p)).length;
   // 손님 도착 속도·최대 인원은 data/config.js 의 guestFlow 로 조절
   const GF = CONFIG_DATA.guestFlow || { baseSec: 14, minSec: 2.4, charmPerStep: 450, tierBonus: 0.06, maxBase: 4, maxPerFacility: 2, maxCap: 40 };
-  const maxGuests = Math.min(GF.maxCap, GF.maxBase + facCount * GF.maxPerFacility);
+  const maxGuests = Math.min(GF.maxCap, GF.maxBase + facCount * GF.maxPerFacility) + guestCapAdd();   // 홍보 담당 · 축제는 상한도 늘림
   spawnTimer -= dt;
   if (spawnTimer <= 0) {
     const hour = (state.time % 1) * 24;
     const nightMult = hour < 6 ? 0.45 : hour > 22 ? 0.7 : 1;
-    spawnTimer = Math.max(GF.minSec, GF.baseSec / (1 + layoutStats.totalCharm / GF.charmPerStep) / season().guestRateMult / (1 + state.tierIdx * GF.tierBonus) / nightMult) * rand(0.7, 1.3);
+    spawnTimer = Math.max(GF.minSec, GF.baseSec / (1 + layoutStats.totalCharm / GF.charmPerStep) / season().guestRateMult / (1 + state.tierIdx * GF.tierBonus) / nightMult / spawnRateMult()) * rand(0.7, 1.3);
     if (guests < maxGuests) spawnGuest();
   }
   mercTimer -= dt;
