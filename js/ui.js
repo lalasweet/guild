@@ -36,6 +36,50 @@ function showEventBanner(top, title, sub) {
   el.classList.remove('hidden', 'anim-pop'); void el.offsetWidth; el.classList.add('anim-pop');
   clearTimeout(bannerT); bannerT = setTimeout(() => el.classList.add('hidden'), 3600);
 }
+/* 🔓 해금 팝업 — 새 시설·장식·손님·용병 직업이 열리면 게임을 잠깐 멈추고 보여 줌. [확인]을 누르면 닫히고 원래 배속으로
+   (여러 개가 연달아 열리면 차례로 하나씩) */
+const unlockQueue = [];
+let unlockResume = null;   // 팝업을 띄우기 전 배속
+const UNLOCK_KIND = { facility: '🏗️ 새 시설', decoration: '🌿 새 장식', guest: '👥 새 손님', class: '🗡️ 새 용병 직업' };
+function syncSpeedButtons() { [0, 1, 2, 4].forEach(v => { const el = $('spd-' + v); if (el) el.classList.toggle('px-btn-gold', v === speed); }); }
+function showUnlockPopup(items, reason) {
+  if (window.BALANCE_SIM) return;   // 밸런스 시뮬레이션 중에는 멈추지 않음
+  unlockQueue.push({ items, reason });
+  if (unlockQueue.length === 1) openUnlockPopup();
+}
+function unlockCard({ kind, it }) {
+  let info = '';
+  if (kind === 'facility') {
+    const lv = it.levels[0];
+    info = `${it.width}칸 • 건설 ${fmt(it.buildCost)}G${it.interaction ? ` • 💰${lv.income}/회` : ''} • ✨${lv.charm}${it.guildStats ? ' • ' + guildStatText(it.guildStats) : ''}`;
+  } else if (kind === 'decoration') info = `1칸 • ${fmt(it.buildCost)}G • 양옆 시설 매력+${it.aura.charmAdd} 만족+${it.aura.satisfactionAdd}`;
+  else if (kind === 'guest') info = `좋아하는 것: ${Object.entries(it.needs).sort((a, b) => b[1] - a[1]).map(([k]) => NEED_ICON[k] || k).join(' ')} • 지출 ×${it.spendMult}`;
+  else if (kind === 'class') info = `공격 ×${it.bias.atk} · 방어 ×${it.bias.def} · 체력 ×${it.bias.hp}`;
+  return `<div class="px-card p-2 flex gap-2 items-start"><div style="font-size:26px;line-height:1">${it.icon || '❔'}</div>
+    <div class="flex-1 min-w-0"><div class="text-[10px] font-bold text-[#6b35a8]">${UNLOCK_KIND[kind]}</div><b>${it.name}</b>
+    <div class="text-[10px] text-[#5c3626]">${info}</div><div class="text-[10px] leading-snug">${it.desc || ''}</div></div></div>`;
+}
+function openUnlockPopup() {
+  const e = unlockQueue[0]; if (!e) return;
+  if (unlockResume == null) unlockResume = speed;
+  speed = 0; syncSpeedButtons();
+  const where = e.items.some(x => x.kind === 'facility' || x.kind === 'decoration') ? '🏗️ 건설 카탈로그' : '📖 도감';
+  $('unlock-popup-body').innerHTML = `${e.reason ? `<div class="px-card p-2 text-[11px] text-center">${e.reason}</div>` : ''}
+    ${e.items.map(unlockCard).join('')}
+    <div class="text-[10px] text-center text-[#5c3626]">⏸ 게임이 잠깐 멈췄어요 — ${where}에서 다시 볼 수 있어요${unlockQueue.length > 1 ? ` • 남은 알림 ${unlockQueue.length - 1}개` : ''}</div>`;
+  $('unlock-popup').classList.remove('hidden');
+  SoundFX.fanfare();
+}
+function confirmUnlock() {
+  SoundFX.click();
+  unlockQueue.shift();
+  if (unlockQueue.length) { openUnlockPopup(); return; }
+  $('unlock-popup').classList.add('hidden');
+  if (speed === 0 && unlockResume != null) speed = unlockResume;
+  unlockResume = null; syncSpeedButtons();
+}
+const unlockPopupOpen = () => !$('unlock-popup').classList.contains('hidden');
+function clearUnlockPopups() { unlockQueue.length = 0; unlockResume = null; $('unlock-popup').classList.add('hidden'); }
 const newsLog = [];
 function pushNews(msg) {
   newsLog.unshift(msg); if (newsLog.length > 30) newsLog.pop();
@@ -63,7 +107,9 @@ function catalogCard(kind, it) {
       ? `${it.transit.kind === 'teleporter' ? '전송진끼리 순간이동' : it.transit.kind === 'stairs' ? '바로 위층과 연결 · 시설과 겹치기 가능' : '같은 열로 위아래 연속 배치'} • 속도 ×${it.transit.speedMult}`
       : !it.interaction ? `${it.width}칸 • 🌼관상용 (손님 이용 없음) • ✨${lv.charm} • 유지 ${lv.upkeep}/일`
       : `${it.width}칸 • 💰${lv.income}/회 • ✨${lv.charm} • 유지 ${lv.upkeep}/일 • 👥${it.capacity}`;
-    if (it.preferredZones.length) extra = `<div class="text-[10px] text-[#2f8243]">★ 선호: ${it.preferredZones.map(zoneName).join('·')}</div>`;
+    if (it.guildStats) extra += `<div class="text-[10px] text-[#3566b8] font-bold">길드 스탯 ${guildStatText(it.guildStats)}</div>`;
+    if (it.floorAura) extra += `<div class="text-[10px] text-[#6b35a8]">🌟 같은 층 모든 시설: 매력+${it.floorAura.charmAdd || 0} 만족+${it.floorAura.satisfactionAdd || 0}${it.floorAura.incomeMult ? ` 수익×${it.floorAura.incomeMult}` : ''}</div>`;
+    if (it.preferredZones.length) extra += `<div class="text-[10px] text-[#2f8243]">★ 선호: ${it.preferredZones.map(zoneName).join('·')}</div>`;
   } else {
     stats = `1칸 • ✨${it.charm} • 양옆 시설: 매력+${it.aura.charmAdd} 만족+${it.aura.satisfactionAdd}${it.aura.incomeMult > 1 ? ` 수익×${it.aura.incomeMult}` : ''}`;
   }
@@ -86,7 +132,7 @@ function renderCatalog() {
   const lockedNote = n => n ? `<div class="px-card p-2 text-[10px] text-[#6b35a8]">🔒 아직 모르는 ${catalogKind === 'decoration' ? '장식' : '시설'} <b>${n}개</b> — ⚔️토벌 · 🎖️등급 상승 · 😊손님 만족 · 🧳가끔 들르는 떠돌이 상인에게서 해금돼요 (📖 도감에서 조건 확인)</div>` : '';
   if (catalogKind === 'facility') {
     const all = FACILITIES_DATA.facilities.filter(f => f.category !== 'transit');
-    [[1, '1칸 소형'], [2, '2칸 표준'], [3, '3칸 랜드마크']].forEach(([w, label]) => {
+    [[1, '1칸 소형'], [2, '2칸 표준'], [3, '3칸 랜드마크'], [4, '4칸 특수 시설']].forEach(([w, label]) => {
       const list = all.filter(f => f.width === w && isUnlocked(f));
       if (list.length) body += `<div class="font-bold text-[11px] pt-1">${label} (${list.length})</div><div class="grid sm:grid-cols-2 gap-1.5">${list.map(f => catalogCard('facility', f)).join('')}</div>`;
     });
@@ -153,7 +199,9 @@ function openPlacementInfo(uid) {
         <div>⏱️ 이용 시간 ${def.useDurationSec}초</div>
         <div>📈 누적 <b>${fmt(p.totalEarned || 0)}G</b></div>
       </div>
-      ${statFx ? `<div class="text-[10px]">전속 모험가 단련: ATK+${statFx.atk} DEF+${statFx.def} HP+${statFx.hp} (×${st.statGainMult.toFixed(2)})</div>` : ''}`}
+      ${statFx ? `<div class="text-[10px]">전속 모험가 단련: ATK+${statFx.atk} DEF+${statFx.def} HP+${statFx.hp} (×${st.statGainMult.toFixed(2)})</div>` : ''}
+      ${def.guildStats ? `<div class="text-[10px] text-[#3566b8] font-bold">길드 스탯 기여 ${guildStatText(Object.fromEntries(GUILD_STATS.map(([k]) => [k, Math.round((def.guildStats[k] || 0) * (1 + (QUEST_CFG.guildStats.levelBonus ?? 0.25) * (p.level - 1)))])))}${next ? ' (강화하면 더 올라요)' : ''}</div>` : ''}
+      ${def.floorAura ? `<div class="text-[10px] text-[#6b35a8]">🌟 같은 층(${floorLabel(p.floor)}) 모든 시설에 매력+${def.floorAura.charmAdd || 0} 만족+${def.floorAura.satisfactionAdd || 0}${def.floorAura.incomeMult ? ` 수익×${def.floorAura.incomeMult}` : ''}</div>` : ''}`}
       ${combos ? `<div>${combos}</div>` : ''}
     </div>
     <div class="flex gap-1.5">
@@ -188,7 +236,7 @@ function exclRow(e, actions, where) {
   const state2 = where || (e.away ? '<span class="text-[#6b35a8]">⚔️ 원정 중</span>' : e.injured > 0 ? `<span class="text-[#b8323f]">🩹 요양 ${e.injured}일</span>` : '<span class="text-[#2f8243]">🏠 길드</span>');
   return `<div class="px-card p-2 flex items-center gap-2">
     <div class="text-lg">${c.icon}</div>
-    <div class="flex-1 min-w-0"><div class="flex justify-between gap-1"><b class="truncate">${e.name} <span class="text-[10px] font-normal">${c.name}</span></b><span class="text-[10px] shrink-0">${state2}</span></div>
+    <div class="flex-1 min-w-0"><div class="flex justify-between gap-1"><b class="truncate">${e.name} <span class="text-[10px] font-normal">${e.heroId ? c.name : ''}</span></b><span class="text-[10px] shrink-0">${state2}</span></div>
     <div class="text-[10px]">${statLine(e)}</div></div>
     ${actions || ''}</div>`;
 }
@@ -226,7 +274,7 @@ function renderExclusive() {
   if (mercTab === 'roster') {
     const list = state.exclusives.slice().sort((x, y) => powerOf(y) - powerOf(x));
     if (!list.some(e => 'e:' + e.id === mercSel)) mercSel = list.length ? 'e:' + list[0].id : null;
-    body = list.map(e => { const c = e.heroId ? { icon: HERO_MAP[e.heroId].icon, name: '영웅' } : CLASS_MAP[e.cls]; return mercListRow('e:' + e.id, c.icon, e.name, c.name, `💪${powerOf(e)} · ${mercStatusText(e)}`, mercSel === 'e:' + e.id); }).join('')
+    body = list.map(e => { const c = e.heroId ? { icon: HERO_MAP[e.heroId].icon, name: '영웅' } : CLASS_MAP[e.cls]; return mercListRow('e:' + e.id, c.icon, e.name, e.heroId ? c.name : '', `💪${powerOf(e)} · ${mercStatusText(e)}`, mercSel === 'e:' + e.id); }).join('')
       || '<div class="px-card p-2 text-[11px] text-[#5c3626]">아직 소속 용병이 없어요. [🍺 방문] 탭에서 길드에 들른 용병을 고용하세요.</div>';
     const e = mercSel && exclById(+mercSel.slice(2));
     if (e) {
@@ -243,7 +291,7 @@ function renderExclusive() {
     }
   } else if (mercTab === 'visit') {
     if (!vis.some(a => 'a:' + a.id === mercSel)) mercSel = vis.length ? 'a:' + vis[0].id : null;
-    body = vis.map(a => mercListRow('a:' + a.id, CLASS_MAP[a.merc.cls].icon, a.merc.name, CLASS_MAP[a.merc.cls].name, `💪${powerOf(a.merc)} · ${fmt(a.merc.cost)}G`, mercSel === 'a:' + a.id)).join('')
+    body = vis.map(a => mercListRow('a:' + a.id, CLASS_MAP[a.merc.cls].icon, a.merc.name, '',`💪${powerOf(a.merc)} · ${fmt(a.merc.cost)}G`, mercSel === 'a:' + a.id)).join('')
       || `<div class="px-card p-2 text-[10px] text-[#5c3626]">지금 길드에 머무는 용병이 없어요. 용병은 수시로 찾아오며, 머리 위에 <b>🗡️파란 배지</b>가 있어요.</div>`;
     const a = mercSel && vis.find(x => 'a:' + x.id === mercSel);
     if (a) {
@@ -311,11 +359,11 @@ function openAgentInfo(a) {
   if (a.role === 'peddler') { renderPeddler(); return; }
   if (a.role === 'guest' || a.role === 'merc') tutorialEvent('agentInfo');
   const head = (body) => `<div class="px-card p-2 flex gap-2 items-start">${portraitCanvas()}<div class="flex-1 min-w-0 space-y-1">${body}</div></div>`;
-  const maxNote = a.maxed ? '💯 만점 보상 받음' : '100이면 특별 보상!';
+  const maxNote = a.maxed ? '💯 만족! (해금에 반영)' : '100이 되면 😊 만족 손님';
   if (a.role === 'guest') {
     const g = GUEST_MAP[a.typeId];
     const likes = Object.entries(g.needs).sort((x, y) => y[1] - x[1]).map(([k, w]) => `<span class="inline-block px-1 mr-1 rounded bg-[#f4e7c8] border border-[#c9b285]">${needLabel(k)} ${'★'.repeat(Math.min(4, w))}</span>`).join('');
-    openModal(`${g.icon} ${a.name} (${g.name})`, head(`
+    openModal(`${g.icon} ${a.name}`, head(`
         <div class="flex justify-between gap-1"><b>${a.name}</b><span class="text-[10px] shrink-0">${whereHtml(a)}</span></div>
         <div class="text-[10px] text-[#5c3626]">직업: ${g.icon} ${g.name} • 지출 ×${g.spendMult}</div>
         <div class="text-[10px] leading-snug">${g.desc || ''}</div>`)
@@ -329,12 +377,12 @@ function openAgentInfo(a) {
   }
   if (a.role === 'merc' && a.merc) {
     const m = a.merc, c = CLASS_MAP[m.cls], full = regularExclCount() >= exclCapacity();
-    openModal(`🗡️ 용병 ${m.name} (${c.name})`, head(`
+    openModal(`${c.icon} ${m.name} 용병`, head(`
         <div class="flex justify-between gap-1"><b>${m.name}</b><span class="text-[10px] shrink-0">${whereHtml(a)}</span></div>
         <div class="text-[10px] text-[#5c3626]">직업: ${c.icon} ${c.name} • 고용비 ${fmt(m.cost)}G</div>
         ${visitNeedsHtml(a)}${satHtml(a.sat, maxNote)}`)
       + statBlock(m, a.id)
-      + `<div class="text-[10px] px-card p-2">${full ? '⚠️ 용병단 정원이 가득 찼어요. 등급을 올리거나 소속 용병을 해고하세요.' : '길드를 떠나기 전에 고용하세요! 만족도 100이면 같은 직업의 영웅을 소개해 줄 수도 있어요.'}</div>
+      + `<div class="text-[10px] px-card p-2">${full ? '⚠️ 용병단 정원이 가득 찼어요. 등급을 올리거나 소속 용병을 해고하세요.' : '길드를 떠나기 전에 고용하세요! 만족도 100(만족)이면 같은 직업의 영웅을 소개해 줄 수도 있어요.'}</div>
       <button class="px-btn px-btn-green w-full py-1.5" ${full || state.gold < m.cost ? 'disabled' : ''} onclick="DG.hireMerc(${a.id})">🛡️ ${fmt(m.cost)}G에 고용하기</button>`);
     drawAgentPortrait(a);
     return;
@@ -357,7 +405,7 @@ function openAgentInfo(a) {
     const e = exclById(a.exclId); if (!e) return;
     const c = e.heroId ? { icon: HERO_MAP[e.heroId].icon, name: '영웅 용병' } : CLASS_MAP[e.cls];
     const st = e.away ? '⚔️ 원정 중' : e.injured > 0 ? `🩹 요양 ${e.injured}일` : whereHtml(a);
-    openModal(`🛡️ ${e.name} (${c.name})`, head(`
+    openModal(`🛡️ ${e.name}`, head(`
         <div class="flex justify-between gap-1"><b>${e.name}</b><span class="text-[10px] shrink-0">${st}</span></div>
         <div class="text-[10px] text-[#5c3626]">소속 용병 • ${c.icon} ${c.name}</div>
         <div class="text-[10px]">길드 시설에서 단련하며 스탯이 올라요 (훈련·장비 시설은 공격·방어·체력, 오락·고급 시설은 운)</div>`)
@@ -376,7 +424,15 @@ function renderPeddler() {
       <div class="flex-1 min-w-0"><b>${f.name}</b> <span class="text-[10px]">${f.width}칸 • 건설비 ${fmt(f.buildCost)}G</span><div class="text-[10px] leading-snug">${f.desc}</div></div>
       <button class="px-btn px-btn-gold px-1.5 py-1 text-[10px]" ${state.gold < price ? 'disabled' : ''} onclick="DG.buyPeddler('${f.id}')">설계도 구매<br>${fmt(price)}G</button></div>`;
   }).join('') || '<div class="px-card p-2 text-[11px]">오늘 가져온 설계도는 다 팔렸어! 다음에 또 들를게.</div>';
-  openModal(`🧳 ${PEDDLER.name}의 좌판`, `<div class="px-card p-2 text-[11px]">"흐흐, 어디서도 못 구하는 시설 설계도라네." — 설계도를 사면 <b>건설 카탈로그</b>에 시설이 추가돼요. 상인은 <b>${Math.max(0, Math.ceil(a.stayLeft))}초</b> 뒤 떠납니다 (보유 ${fmt(state.gold)}G)</div>${rows}`, { refresh: renderPeddler });
+  // 📜 콤보 레시피: 이름만 공개, 사면 조합이 콤보 도감에 적힘
+  const recs = (a.recipes || []).map(id => COMBO_MAP[id]).filter(Boolean).map(cb => {
+    const price = recipePrice(cb);
+    return `<div class="px-card p-2 flex items-center gap-2"><div class="text-xl">📜</div>
+      <div class="flex-1 min-w-0"><b>콤보 레시피 「${cb.name}」</b><div class="text-[10px] leading-snug">${cb.description}</div><div class="text-[10px] text-[#2f8243]">수익 ×${cb.bonuses.incomeMult} • 매력 +${cb.bonuses.charmAdd} • 만족 +${cb.bonuses.satisfactionAdd}</div></div>
+      <button class="px-btn px-btn-purple px-1.5 py-1 text-[10px]" ${state.gold < price ? 'disabled' : ''} onclick="DG.buyRecipe('${cb.id}')">레시피 구매<br>${fmt(price)}G</button></div>`;
+  }).join('');
+  openModal(`🧳 ${PEDDLER.name}의 좌판`, `<div class="px-card p-2 text-[11px]">"흐흐, 어디서도 못 구하는 시설 설계도와 비밀 조합법이라네." — 설계도를 사면 <b>건설 카탈로그</b>에 시설이, 📜레시피를 사면 <b>🔗 콤보 도감</b>에 조합이 적혀요. 상인은 <b>${Math.max(0, Math.ceil(a.stayLeft))}초</b> 뒤 떠납니다 (보유 ${fmt(state.gold)}G)</div>
+    <div class="font-bold text-[11px]">🏗️ 시설 설계도</div>${rows}${recs ? `<div class="font-bold text-[11px] pt-1">📜 콤보 레시피</div>${recs}` : ''}`, { refresh: renderPeddler });
 }
 function renderSubjugation() {
   const ae = state.activeExp;
@@ -422,10 +478,15 @@ function comboDexHtml() {
   const activeIds = new Set(layoutStats.active.map(a => a.combo.id));
   const typeName = { adjacent_horizontal: '좌우 인접', adjacent_chain: '3연속 한 줄', same_floor: '같은 층', vertical_stack: '위아래 수직' };
   // 콤보 조건은 미공개 — 해당 시설을 실제로 지어 콤보가 처음 발동하면 공개됨
-  return `<div class="px-card p-2 text-[11px]">콤보 조건은 <b>비밀</b>입니다! 여러 시설을 이리저리 붙여 지어보세요. 조합이 맞으면 콤보가 발동하며 도감에 공개돼요. 발동 중 <b>${activeIds.size}</b> • 발견 <b>${state.discovered.length}/${COMBO_DATA.combos.length}</b></div>
+  const recipes = state.recipes || [];
+  return `<div class="px-card p-2 text-[11px]">콤보 조건은 <b>비밀</b>입니다! 여러 시설을 이리저리 붙여 지어보세요. 조합이 맞으면 콤보가 발동하며 도감에 공개돼요. 발동 중 <b>${activeIds.size}</b> • 발견 <b>${state.discovered.length}/${COMBO_DATA.combos.length}</b> • 📜 레시피 <b>${recipes.filter(id => !state.discovered.includes(id)).length}</b>장
+    <div class="text-[10px] text-[#6b35a8]">📜 레시피: 만족도 100을 찍은 손님이 가끔 알려 주거나, 🧳 떠돌이 상인에게 살 수 있어요 (📜 길드 의뢰 보상으로도 받아요)</div></div>
     <div class="grid sm:grid-cols-2 gap-1.5">${COMBO_DATA.combos.map((cb, i) => {
       const disc = state.discovered.includes(cb.id), act = activeIds.has(cb.id);
-      const reqs =cb.rule.requires.map(r => r.kind === 'id' ? ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).icon || '?') + ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).name || r.value) : '🌿장식물').join(' + ');
+      const reqs = cb.rule.requires.map(r => r.kind === 'id' ? ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).icon || '?') + ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).name || r.value) : r.value === 'decor' ? '🌿장식물' : `[${tagName(r.value)} 시설]`).join(' + ');
+      const zoneTxt = cb.rule.requiredZone ? ` • ${zoneName(cb.rule.requiredZone)}에서` : '';
+      // 레시피로 알게 된 콤보: 조합 공개 (아직 발동 전)
+      if (!disc && recipes.includes(cb.id)) return `<div class="px-card p-2 ring-2 ring-[#c28aff]"><b>📜 ${cb.name}</b> <span class="text-[10px]">레시피</span><div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}${zoneTxt}</div><div class="text-[10px]">${cb.description}</div><div class="text-[10px] text-[#2f8243]">수익 ×${cb.bonuses.incomeMult} • 매력 +${cb.bonuses.charmAdd} • 만족 +${cb.bonuses.satisfactionAdd}</div></div>`;
       // 미발견: 조건 비공개 — 단, 지난 회차에 찾은 콤보는 조합을 힌트로 보여줌
       if (!disc) return (meta.combos || []).includes(cb.id)
         ? `<div class="px-card p-2 opacity-80"><b>🔁 지난 회차의 기억 — ${cb.name}</b><div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}</div><div class="text-[10px] text-[#8a5539]">이번 회차에는 아직 발동하지 않았어요</div></div>`
@@ -455,7 +516,7 @@ function guestDexHtml() {
   const globalNext = [...FACILITIES_DATA.facilities, ...DECORATIONS_DATA.decorations, ...GUEST_TYPES].filter(it => it.unlock && it.unlock.type === 'satisfaction' && !it.unlock.guestId && !isUnlocked(it));
   let html = `<div class="px-card p-2 text-[11px] space-y-1">
     <div class="text-[10px] text-[#5c3626]">욕구: ${Object.entries(GAME_DATA.guests.needNames || {}).map(([k, n]) => `${NEED_ICON[k] || ''}${n}`).join(' · ')}</div>
-    <div>손님은 원하는 시설을 이용할수록 만족하고, 못 찾으면 실망해요. 만족도 <b>${SAT_CFG.happyAt}</b> 이상으로 떠난 손님은 <b>😊 만족 손님</b>으로 기록되고, 일정 수를 채우면 <b>새 시설과 새 손님</b>이 해금돼요.</div>
+    <div>손님은 만족도 <b>${SAT_CFG.start}</b>에서 시작해 원하는 시설을 이용할수록 만족하고, 못 찾으면 실망해요. 만족도 <b>${SAT_CFG.happyAt}</b>을 채운 손님은 <b>😊 만족 손님</b>으로 기록되고, 일정 수를 채우면 <b>새 시설과 새 손님</b>이 해금돼요.</div>
     <div>만난 손님 <b>${met}/${GUEST_TYPES.length}</b> • 오는 손님 <b>${unlocked}</b>종 • 😊 만족 손님 <b>${fmt(happyTotal())}</b>명 / 다녀간 손님 ${fmt(leftTotal())}명</div>
     <div>평균 만족도 <b style="color:${satColor(avg)}">${avg == null ? '-' : Math.round(avg)}</b> • 최근 만족도 <b style="color:${satColor(recent)}">${recent == null ? '-' : Math.round(recent)}</b></div>
     ${globalNext.map(it => `<div class="text-[10px] text-[#6b35a8]">🔓 다음 목표: ${GUEST_TYPES.includes(it) ? '👥 새 손님' : '🏗️ 새 시설'} ??? — ${lockReason(it)}</div>`).join('')}
@@ -567,6 +628,23 @@ function renderRanking() {
     <div class="space-y-1">${list.map((r, i) => `<div class="px-card px-2 py-1 flex justify-between ${r.me ? 'ring-2 ring-[#f2bd41] font-bold' : ''}"><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : `${i + 1}.`} ${r.name}${r.me ? ' (우리)' : ''}</span><span>${fmt(r.score)}</span></div>`).join('')}</div>`;
   openModal('🏆 가랜드 성 길드 협회 랭킹', html, { refresh: renderRanking });
 }
+/* 🏛️ 길드 스탯 창 — 휴식·쇼핑·전투 합계와 많이 올려 주는 시설 */
+function openGuildStats() {
+  SoundFX.click();
+  const gs = layoutStats.guild, lb = QUEST_CFG.guildStats.levelBonus ?? 0.25;
+  const by = {};
+  state.placements.forEach(p => {
+    const d = p.kind === 'facility' && FAC_MAP[p.defId]; if (!d || !d.guildStats) return;
+    GUILD_STATS.forEach(([k]) => { const v = (d.guildStats[k] || 0) * (1 + lb * (p.level - 1)); if (v) ((by[k] = by[k] || {})[d.id] = (by[k][d.id] || 0) + v); });
+  });
+  const maxV = Math.max(1, gs.rest, gs.shop, gs.combat);
+  const html = GUILD_STATS.map(([k, ic, n]) => {
+    const top = Object.entries(by[k] || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id, v]) => `${FAC_MAP[id].icon}${FAC_MAP[id].name} ${Math.round(v)}`).join(' · ');
+    return `<div class="px-card p-2 space-y-1"><div class="flex justify-between"><b>${ic} ${n}</b><b>${fmt(gs[k])}</b></div>${bar(gs[k], maxV, k === 'rest' ? '#52b867' : k === 'shop' ? '#e0a83a' : '#d9534f')}
+      <div class="text-[10px] text-[#5c3626]">${top || '아직 이 스탯을 올리는 시설이 없어요'}</div></div>`;
+  }).join('');
+  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. 📜 의뢰와 반기 평가에 쓰입니다.</div>${html}`);
+}
 function integrityCheck() {
   const errs = [];
   const zoneIds = CONFIG_DATA.zones.map(z => z.id);
@@ -576,7 +654,8 @@ function integrityCheck() {
     if (f.unlock.type === 'guest' && !GUEST_MAP[f.unlock.guestId]) errs.push(`시설 ${f.id}: 없는 손님 ${f.unlock.guestId}`);
     if (f.unlock.type === 'merchant' && !(f.unlock.price > 0)) errs.push(`시설 ${f.id}: 상인 판매가(price) 없음`);
     if (f.unlock.type === 'satisfaction' && f.unlock.guestId && !GUEST_MAP[f.unlock.guestId]) errs.push(`시설 ${f.id}: 없는 손님 ${f.unlock.guestId}`);
-    if (!['default', 'rank', 'expedition', 'guest', 'satisfaction', 'merchant'].includes(f.unlock.type)) errs.push(`시설 ${f.id}: 알 수 없는 해금 방식 ${f.unlock.type}`);
+    if (f.unlock.type === 'quest' && !(GAME_DATA.quests.quests || []).some(q => q.id === f.unlock.questId)) errs.push(`시설 ${f.id}: 없는 의뢰 ${f.unlock.questId}`);
+    if (!['default', 'rank', 'expedition', 'guest', 'satisfaction', 'merchant', 'quest'].includes(f.unlock.type)) errs.push(`시설 ${f.id}: 알 수 없는 해금 방식 ${f.unlock.type}`);
     f.preferredZones.forEach(z => { if (!zoneIds.includes(z)) errs.push(`시설 ${f.id}: 없는 구역 ${z}`); });
     if (!f.levels.length) errs.push(`시설 ${f.id}: 레벨 데이터 없음`);
     if (f.capacity < 1) errs.push(`시설 ${f.id}: 정원 0`);
@@ -682,11 +761,11 @@ const TUT = [
   { text: '2F를 쓰려면 층을 이어야 해요! [🪜 이동]에서 나무 계단을 골라 1F에 하나 지으면 바로 위 2F와 연결돼요. (R 키로 좌우 반전)', wait: 'connect', pulse: 'dock-btn-transit' },
   { text: '좋아요! 이제 2F에 숙소를 지어 볼까요? [🏗️ 시설]에서 모험가 여관을 골라 2F 빈 칸에 지으세요. 2F~3F 생활 구역은 숙박 시설의 ★선호 구역이라 보너스가 붙어요!', wait: 'inn', pulse: 'dock-btn-facility' },
   { text: '길드를 돌아다니는 손님을 직접 눌러 보세요! 이름·직업과 💗좋아하는 것(욕구), 만족도를 볼 수 있어요. 머리 위 아이콘(🍺🛍️💤 등)은 지금 찾고 있는 시설이에요.', wait: 'agentInfo' },
-  { text: '손님이 원하는 시설을 이용하면 만족도가 오르고, 못 찾으면 실망해요. 만족도 75 이상으로 떠난 😊만족 손님이 쌓이면 새 시설·새 손님이 해금돼요! 하단 [📖 도감]에서 다음 목표를 확인해 보세요.', wait: 'dex', pulse: 'dock-btn-dex' },
+  { text: '손님 만족도는 0에서 시작해 원하는 시설을 이용할 때마다 올라요. 100을 채우면 😊만족 손님! 만족 손님이 쌓이면 새 시설·새 손님이 해금돼요. 하단 [📖 도감]에서 다음 목표를 확인해 보세요.', wait: 'dex', pulse: 'dock-btn-dex' },
   { text: '길드가 좁아지면 넓혀요! 열린 칸 바로 옆, 맨 위층의 위(🏗️ 증축), 맨 아래층의 아래(⛏️ 굴착)를 누르면 공사할 수 있어요. 돈이 모이면 한 번 넓혀 보세요.', wait: 'dig' },
   { text: '손님 중 머리 위에 🗡️파란 배지가 있는 건 용병이에요. 머무는 동안 캐릭터를 누르거나 [🛡️ 용병단]에서 고용하세요!', wait: 'hire', pulse: 'dock-btn-exclusive' },
   { text: '고용한 용병은 길드 시설을 이용하며 저절로 강해져요. [⚔️ 토벌]에서 토벌을 고르고 파티를 편성해 출정해 보세요! 처음 클리어하면 새 시설이 열려요.', wait: 'expedition', pulse: 'dock-btn-subjugation' },
-  { text: '기본은 끝이에요! 💡 시설을 나란히 지으면 숨은 🔗콤보가, 구역에 맞게 지으면 ★보너스가 붙어요. 등급이 오르면 🌟영웅과 👔경영도 열려요. 막히면 상단 [❓ 안내서]를 펼쳐 보세요. 건승을 빕니다!', btn: '시작하기' }
+  { text: '기본은 끝이에요! 💡 왼쪽 위 📜길드 의뢰를 하나씩 해결하면 보상이 나와요. 시설을 나란히 지으면 숨은 🔗콤보가, 구역에 맞게 지으면 ★보너스가 붙어요. 막히면 상단 [❓ 안내서]를 펼쳐 보세요. 건승을 빕니다!', btn: '시작하기' }
 ];
 // 각 wait 단계를 이미 해냈는지 (해냈으면 자동으로 다음 단계)
 const TUT_DONE = {
@@ -748,9 +827,11 @@ const GUIDE = [
       <div>${Object.entries(GAME_DATA.guests.needNames || {}).map(([k, n]) => `${NEED_ICON[k] || ''}${n}`).join(' · ')}</div>
       <div>머리 위 아이콘은 <b>지금 찾는 시설</b>이에요. 그런 시설이 없거나 갈 수 없으면(계단 미연결) 만족도가 떨어져요.</div>
       <div>💡 다양한 욕구를 채울 수 있게 여러 종류의 시설을 골고루 지으세요.</div>` },
-  { id: 'sat', t: '😊 만족도와 해금', h: `<div>손님은 만족도 <b>50</b>에서 시작해 원하는 시설을 이용할 때마다 올라요. 장식·콤보·★선호 구역은 더 크게 올려 줘요.</div>
-      <div>만족도 <b>${SAT_CFG.happyAt} 이상</b>으로 떠난 손님 = <b>😊 만족 손님</b>. 이 수가 쌓이면 <b>새 시설·새 손님</b>이 해금돼요 (📖 도감에서 조건 확인).</div>
-      <div>만족도 <b>100</b>을 찍은 손님은 팁·용병 소개·새 손님 소개·설계도, 가끔은 <b>🌟영웅 소개</b>까지 해 줘요.</div>` },
+  { id: 'sat', t: '😊 만족도와 해금', h: `<div>손님은 만족도 <b>${SAT_CFG.start}</b>에서 시작해 원하는 시설을 이용할 때마다 올라요. 장식·콤보·★선호 구역은 더 크게 올려 줘요. 원하는 시설이 없으면 떨어져요.</div>
+      <div>만족도 <b>${SAT_CFG.happyAt}</b>을 채운 손님 = <b>😊 만족 손님</b>. 이 수가 쌓이면 <b>새 시설·새 손님</b>이 해금돼요 (📖 도감에서 조건 확인). 해금되면 게임이 잠깐 멈추고 알려 줘요.</div>
+      <div>만족한 손님은 가끔 팁·용병 소개·새 손님 소개·설계도·📜콤보 레시피, 때로는 <b>🌟영웅 소개</b>까지 해 줘요.</div>` },
+  { id: 'quest', t: '📜 의뢰와 길드 스탯', h: `<div>왼쪽 위 <b>📜 길드 의뢰</b>판에 지금 해결할 목표가 ${QUEST_CFG.maxActive || 3}개까지 올라와요. 달성하면 <b>[보상 받기]</b> — 골드·명성·초대장·📜레시피, 때로는 <b>4칸 특수 시설</b>이 열려요.</div>
+      <div><b>길드 스탯</b>: 시설마다 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 점수가 있어요 (예: 무기 상점 = 쇼핑+전투). 지으면 길드 스탯이 오르고, 강화하면 더 올라요. 의뢰와 반기 평가에 쓰여요 (상단 스탯 배지를 눌러 확인).</div>` },
   { id: 'build', t: '🏗️ 층과 공사', h: `<div>위에서부터 <b>6F~2F(지상)</b> · <b>1F(입구)</b> · <b>B1~B6(지하)</b>.</div>
       <div>🏗️ <b>증축</b>: 맨 위층의 바로 위 칸 · ⛏️ <b>굴착</b>: 맨 아래층의 바로 아래 칸 · 좌우 확장: 열린 칸 바로 옆.</div>
       <div>🪜 <b>계단</b>은 지은 층과 <b>바로 위층</b>을 이어요 (2F로 가려면 1F에, B1로 가려면 B1에). 연결되지 않은 층의 시설은 ⚠️ 단절 — 손님이 못 가요.</div>
@@ -810,6 +891,9 @@ function updateHUD() {
   $('hud-sat').textContent = rs == null ? '-' : Math.round(rs);
   $('hud-sat').style.color = satColor(rs);
   $('hud-happy').textContent = fmt(happyTotal());
+  const gs = layoutStats.guild || { rest: 0, shop: 0, combat: 0 };
+  $('hud-gstat').textContent = `🛏️${fmt(gs.rest)} 🛍️${fmt(gs.shop)} ⚔️${fmt(gs.combat)}`;
+  renderQuestTracker();
   $('hud-guild-name').textContent = state.guildName;
   $('hud-gm-icon').textContent = state.gmIcon;
   $('hud-tier').textContent = `${RANK_ORDER[state.tierIdx]}등급`;
@@ -879,6 +963,10 @@ const DG = {
   },
   inviteHero(heroId) { if (inviteHero(heroId)) renderHeroes(); },
   buyPeddler(id) { buyFromPeddler(id); renderPeddler(); },
+  buyRecipe(id) { buyRecipeFromPeddler(id); renderPeddler(); },
+  claimQuest(id) { claimQuest(id); },
+  questFold() { questFold = !questFold; questSig = ''; SoundFX.click(); renderQuestTracker(); },
+  questLog() { if (mode) cancelInteractionMode(); openQuestLog(); },
   focusAgent(agentId) {
     const a = agents.find(x => x.id === agentId);
     if (!a) return;
@@ -934,15 +1022,16 @@ const DG = {
     state.muted = gameSettings.muted;
     if (!gameSettings.tutorial) state.tutorial = -1;
     agents.length = 0; particles.length = 0; floats.length = 0;
-    closeModal(); cancelInteractionMode();
+    closeModal(); cancelInteractionMode(); clearUnlockPopups(); questSig = '';
     mercTimer = MERC_VISIT.firstSpawnSec;
     boot(false);
     pushNews(`${gt.icon} ${gt.name} 출신 ${state.gmName}님이 가랜드 성 길드 관리 협회의 인가를 받아 「${state.guildName}」을(를) 개업했습니다!`);
     saveGame();
   },
-  toTitle() { saveGame(); closeModal(); cancelInteractionMode(); showTitle(); }
+  toTitle() { saveGame(); closeModal(); cancelInteractionMode(); if (unlockResume != null && speed === 0) speed = unlockResume; clearUnlockPopups(); showTitle(); }
 };
 Object.assign(window, {
   DG, closeModal, openModal, openGuildMasterProfile, openDockModal, focusFirstUnreachable, focusCameraZone, setZoom, setSpeed,
-  toggleMute, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide
+  toggleMute, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide,
+  confirmUnlock, openGuildStats
 });

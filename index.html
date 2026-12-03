@@ -44,6 +44,9 @@
         <span style="color:#8a7a5a">|</span>
         <span id="hud-happy" class="text-[#ffe699]">0</span>
       </button>
+      <button onclick="openGuildStats()" class="flex items-center gap-1 bg-[#2c1a18] hover:bg-[#4a2b22] px-1.5 py-0.5 rounded border-2 text-[10px] font-bold text-[#ffe699]" style="border-color:#8cd8ff" title="길드 스탯 (휴식 · 쇼핑 · 전투) — 누르면 자세히">
+        <span id="hud-gstat">🛏️0 🛍️0 ⚔️0</span>
+      </button>
       <button onclick="openDockModal('synergy')" class="flex items-center gap-1 bg-[#2c1a18] hover:bg-[#4a2b22] px-1.5 py-0.5 rounded border-2 border-[#c28aff] text-[10px] font-bold text-[#ffe699]" title="발동 중인 콤보 시너지">
         <span>🔗콤보</span>
         <span id="hud-combo-count" class="text-[#d89eff]">0</span>
@@ -96,6 +99,9 @@
       <span id="placement-banner-text" class="text-[#ffe699] font-bold truncate">🏗️ 배치 모드</span>
       <button onclick="cancelInteractionMode()" class="px-btn px-btn-red px-2 py-0.5 text-[10px] shrink-0">취소 (ESC)</button>
     </div>
+
+    <!-- 📜 길드 의뢰판 (js/quests.js) -->
+    <div id="quest-tracker" class="hidden"></div>
 
     <!-- 이벤트 축하 배너 -->
     <div id="event-banner" class="hidden absolute top-14 left-1/2 -translate-x-1/2 z-30 px-frame border-[#ffe699] px-4 py-2 text-center shadow-2xl anim-pop pointer-events-none">
@@ -172,6 +178,17 @@
         <button id="modal-close-btn" onclick="closeModal()" class="px-btn px-btn-red px-2 py-0.5 text-xs">✕</button>
       </div>
       <div id="modal-body" class="p-3 overflow-y-auto px-scroll space-y-2 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- 🔓 해금 팝업: 뜨는 동안 게임 일시정지, [확인]을 누르면 닫힘 (js/ui.js showUnlockPopup) -->
+  <div id="unlock-popup" class="hidden fixed inset-0 flex items-center justify-center p-2 sm:p-4" style="z-index:55;background:rgba(10,6,16,0.66)">
+    <div class="px-parch w-full max-h-[88vh] flex flex-col overflow-hidden anim-pop" style="max-width:460px">
+      <div class="bg-[#38211b] text-[#ffe699] px-3 py-2 border-b-[3px] border-[#241724] shrink-0 text-center">
+        <h2 class="text-sm font-bold">🔓 새로운 해금!</h2>
+      </div>
+      <div id="unlock-popup-body" class="p-3 overflow-y-auto px-scroll space-y-2 text-xs"></div>
+      <div class="px-3 shrink-0" style="padding-bottom:12px"><button class="px-btn px-btn-gold w-full py-1.5 text-sm" onclick="confirmUnlock()">확인 (Enter)</button></div>
     </div>
   </div>
 

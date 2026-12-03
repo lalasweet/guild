@@ -2,7 +2,7 @@
 
 한 장에 **최대 4개**씩, 같은 크기 시설끼리 묶어서 총 **12장**으로 시설 39종 + 장식 6종을 만듭니다.
 배경 톤을 맞추는 **시트 13~15**(하늘 먼 풍경 · 암반 · 빈 방)는 맨 아래에 있어요.
-새 시설(**시트 16~17**), 이동 장치(**시트 18**), 1층 지상 꾸밈(**시트 19**), 캐릭터(**시트 20~24**)는 맨 아래에 있어요.
+새 시설(**시트 16~17**), 이동 장치(**시트 18**), 1층 지상 꾸밈(**시트 19**), 캐릭터(**시트 20~24**), 2026-12 신규 시설·4칸 특수 시설(**시트 25~28**)은 맨 아래에 있어요.
 
 아래 프롬프트는 **완성형**이에요. 코드 블록을 통째로 복사해서 그대로 붙여 넣으면 됩니다.
 
@@ -354,3 +354,55 @@ From left to right:
 Do not use any bright pure green anywhere.
 Simple bold shapes, thick dark outlines, flat colors with simple shading, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels.
 ```
+
+---
+
+## 2026-12 신규 시설 8종 + 4칸 특수 시설 2종 (시트 25~28)
+
+그림이 들어오기 전까지 게임에서는 **빈 방 + 시설 이모지**로 임시 표시돼요. 시트를 넣으면 Claude가 자르고 등록합니다.
+참고 이미지는 시트 01(또는 가장 마음에 드는 시트)을 첨부하세요.
+
+### 시트 25 — 1칸 3종: 빵집 🍞 · 작은 기도실 🕯️ · 사역마 상점 🦉 (가로 한 줄, 전체 8:3)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+Three separate narrow rooms side by side in one horizontal row. Each room is an 8:9 rectangle (slightly taller than wide) showing the back wall and the floor, with the floor occupying the bottom 15% of the room. The rooms are separated by thick solid pure magenta (#FF00FF) gaps, and there is a solid magenta border around the whole image. Whole image aspect ratio 8:3.
+Left: a tiny medieval bakery with a round brick bread oven glowing orange, wooden shelves full of round loaves and baguettes, and a small counter with a basket of bread.
+Middle: a tiny candle-lit prayer room with a small stone altar, rows of lit candles, a simple stained-glass window in soft blue and gold, and a cushion on the floor.
+Right: a tiny familiar pet shop for wizards with wooden perches holding owls, a black cat sleeping on a shelf, small cages with bats, and hanging herb bundles.
+Flat front view, side-view cross-section, simple bold shapes, thick dark outlines, flat colors with a limited warm palette, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels, no signs with writing, no characters, no people.
+```
+
+### 시트 26 — 2칸 4종: 온실 정원 🌱 · 버섯 농장 🍄 · 마수 조련장 🐺 · 함정 해제 훈련소 🪤 (2×2, 전체 16:9)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A 2x2 grid of four separate rooms. Each room is a 16:9 rectangle showing the back wall and the floor, with the floor occupying the bottom 15% of the room. The rooms are separated by thick solid pure magenta (#FF00FF) gaps, and there is a solid magenta border around the whole image. Whole image aspect ratio 16:9.
+Top-left: an indoor greenhouse garden with a glass-paned back wall and slanted glass roof, rows of potted herbs and flowers, a wooden potting bench and a watering can.
+Top-right: an underground mushroom farm in a dark stone cellar with wooden racks of glowing blue and orange cave mushrooms, a small cooking grill and a barrel.
+Bottom-left: a monster taming pen with a wooden fence, straw on the floor, a big feeding trough, hanging leather leashes and saddles, and claw marks on the stone wall.
+Bottom-right: a trap-disarming training room with a checkered floor of pressure plates, small arrow holes in the wall, a locked treasure chest on a pedestal, hanging lockpicks and a dummy rope trap.
+Flat front view, side-view cross-section, simple bold shapes, thick dark outlines, flat colors with a limited warm palette, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels, no signs with writing, no characters, no people.
+```
+
+### 시트 27 — 2칸 1종: 룬 각인 공방 💠 (방 1개, 16:9)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+One single room as a 16:9 rectangle showing the back wall and the floor, with the floor occupying the bottom 15% of the room, with a solid pure magenta (#FF00FF) border around the whole image.
+A magical rune engraving workshop: a stone anvil with a sword glowing with blue runes, a wall rack of shields and armor carved with glowing cyan rune symbols (abstract shapes, not letters), a crystal lamp, and a workbench with chisels and small glowing crystals.
+Flat front view, side-view cross-section, simple bold shapes, thick dark outlines, flat colors with a limited warm palette, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels, no signs with writing, no characters, no people.
+```
+
+### 시트 28 — 4칸 특수 시설 2종: 세계수 대정원 🌳 · 모험가 대경매장 🏛️ (아주 긴 32:9 방 2개, 위아래로 쌓기, 전체 16:9)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+Two separate extremely wide rooms stacked vertically. Each room is a 32:9 rectangle (four times wider than tall) showing the back wall and the floor, with the floor occupying the bottom 15% of the room. The rooms are separated by a thick solid pure magenta (#FF00FF) gap, and there is a solid magenta border around the whole image. Whole image aspect ratio 16:9.
+Top: a grand indoor World Tree garden. In the center stands a huge ancient tree with a thick twisting trunk and a wide glowing green canopy that fills the ceiling, with soft golden light particles. Around it: a small stone-edged pond, moss, flower beds, wooden benches, hanging lanterns and stone arches with ivy on both sides. Magical and peaceful, the most special room in the guild.
+Bottom: a grand adventurers' auction house. A raised wooden auction stage in the center with a podium and a big gavel, red velvet curtains, rows of wooden bidding benches, glass display cases on both sides showing a glowing sword, a crown, a dragon egg and treasure chests full of gold, and two golden chandeliers. Luxurious and lively.
+Flat front view, side-view cross-section, simple bold shapes, thick dark outlines, flat colors with a limited warm palette, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels, no signs with writing, no characters, no people.
+```
+
+| 시트 | 시설 id | 크기 |
+|---|---|---|
+| 25 | bakery · prayer_shrine · familiar_shop | 1칸 (48×54) |
+| 26 | greenhouse · mushroom_farm · beast_pen · trap_school | 2칸 (96×54) |
+| 27 | rune_forge | 2칸 (96×54) |
+| 28 | world_tree_garden · grand_auction | 4칸 (192×54) |

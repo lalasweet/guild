@@ -5,6 +5,8 @@ GAME_DATA.charbase = {
   "uiScale": 2,
   "uiOutline": 2,
   "crown": true,
+  "sexNote": "도트 모습별 성별 — 손님·용병 이름 뒤에 (남)/(여) 표시. 없는 모습은 표시 안 함",
+  "sex": { "girl01": "f", "long_robe": "f", "bun_apron": "f", "elf": "f", "cat_ears": "f", "twin_tails": "f", "royal": "f", "fairy": "f", "witch": "f", "noble": "f", "short_tunic": "m", "spiky_leather": "m", "wizard_hat": "m", "elder_beard": "m", "bandana": "m", "clerk": "m", "knight": "m", "bard": "m", "dwarf": "m", "squire": "m", "glutton": "m", "gambler": "m", "cartographer": "m", "pirate": "m", "dragon_helm": "m", "jester": "m", "legend": "m", "goggles": "m" },
   "keys":  "hHdsSebtTwpPkKmMgonNcCx",
   "pal":   ["817575", "635757", "3b2f2f", "ebaf82", "ffc396", "191919", "ffb6c1", "ac3a3a", "8e1c1c", "ffffff", "2980b9", "1f6390", "6b4226", "4a2c1a", "dfe3ea", "8a91a2", "e0b040", "2c1a14", "b07a3e", "6b4a2a", "7fe6f5", "2a8ab0", "e8e0d0"],
   "roles": ["hair",   "hair",   "hair",   "skin",   "skin",   "eye",    "blush",  "top",    "top",    "white",  "bottom", "bottom", "leather","leather","metal",  "metal",  "gold",   "shoe",   "wood",   "wood",   "gem",    "gem",    "string"],

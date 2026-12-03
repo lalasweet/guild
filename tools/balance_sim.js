@@ -84,6 +84,7 @@ const BalanceSim = (() => {
   function buyPeddler() {
     const a = peddlerAgent(); if (!a || !a.stock) return;
     a.stock.slice().forEach(id => { const f = FAC_MAP[id]; if (f && state.gold > (f.unlock.price || 0) * 1.5 + 500) buyFromPeddler(id); });
+    (a.recipes || []).slice().forEach(id => { const cb = COMBO_MAP[id]; if (cb && state.gold > recipePrice(cb) * 3 + 1000) buyRecipeFromPeddler(id); });
   }
   // 후반 시스템: 여유 돈이 있으면 직원 고용·승급, 축제 개최
   function lateGame() {
@@ -106,8 +107,15 @@ const BalanceSim = (() => {
       if (hs.offer && !hs.joined && state.gold > heroHireCost(h) * 1.2) tryHireHero(h.id);
     });
   }
+  // 📜 달성한 의뢰는 바로 보상 받기 (기록: 완료 시각)
+  const questLog = {};
+  function quests() {
+    if (typeof activeQuests !== 'function') return;
+    activeQuests().forEach(q => { if (questDone(q) && claimQuest(q.id)) questLog[q.id] = Math.round(realMinutes()); });
+  }
   function think() {
-    checkPromotion();   // 실제 게임은 HUD 갱신 때 승급을 확인
+    checkPromotion();
+    quests();   // 실제 게임은 HUD 갱신 때 승급을 확인
     heroes();
     connectFloors();
     buyPeddler();
@@ -120,14 +128,15 @@ const BalanceSim = (() => {
   async function run(opts = {}) {
     const maxMin = opts.minutes || 180, checkpoints = opts.checkpoints || [5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180].filter(m => m <= maxMin);
     window.saveGame = () => {};
+    window.BALANCE_SIM = true;   // 해금 팝업(게임 일시정지) 끄기
     // 회차 기록(meta)도 실제 저장소에 쓰지 않음 — 끝나면 원래 값으로 되돌림
     window.saveMeta = () => {};
     const metaBackup = typeof meta !== 'undefined' ? JSON.parse(JSON.stringify(meta)) : null;
     state = newState(); state.gmType = opts.gmType || GAME_DATA.guildmasters.types[0].id; state.tutorial = -1; state.muted = true; state.run = opts.run || 1;
     agents.length = 0;
     boot(false); hideTitle(); setSpeed(1);
-    Object.keys(heroLog).forEach(k => delete heroLog[k]);
-    const rows = [], DT = 0.1, rankAt = {}, classAt = {};
+    Object.keys(heroLog).forEach(k => delete heroLog[k]); Object.keys(questLog).forEach(k => delete questLog[k]);
+    const rows = [], DT = 0.1, rankAt = {}, classAt = {}, unlockAt = {};
     let next = 0, thinkT = 0, steps = 0;
     const list = unlockables();
     while (realMinutes() < maxMin) {
@@ -136,6 +145,7 @@ const BalanceSim = (() => {
         thinkT = 1.5; think();
         const r = RANK_ORDER[state.tierIdx]; if (rankAt[r] == null) rankAt[r] = Math.round(realMinutes());
         EXCL_CLASSES.forEach(c => { if (classAt[c.id] == null && isUnlocked(c)) classAt[c.id] = Math.round(realMinutes()); });
+        list.forEach(x => { if (unlockAt[x.id] == null && isUnlocked(x)) unlockAt[x.id] = Math.round(realMinutes()); });
       }
       if (opts.stopAtClear && state.runCleared) break;
       if (next < checkpoints.length && realMinutes() >= checkpoints[next]) {
@@ -144,15 +154,16 @@ const BalanceSim = (() => {
           시설: pct(list.filter(x => FAC_MAP[x.id] === x || DEC_MAP[x.id] === x)) + '%', 손님: pct(list.filter(x => GUEST_MAP[x.id] === x)) + '%',
           골드: Math.round(state.gold), 누적수입: Math.round(state.totalGold), 등급: RANK_ORDER[state.tierIdx], 점수: guildScore(), 명성: Math.round(state.fame), 매력: layoutStats.totalCharm,
           만족손님: happyTotal(), 다녀간손님: leftTotal(), 평균만족: Math.round(avgSat() || 0), 지은시설: state.placements.filter(p => p.kind === 'facility' && !isTransit(p)).length,
-          층: state.open.filter(Boolean).length, 토벌: Object.keys(state.cleared).length
+          층: state.open.filter(Boolean).length, 토벌: Object.keys(state.cleared).length,
+          의뢰: Object.keys(state.questClaimed || {}).length, 레시피: (state.recipes || []).length, 길드스탯: layoutStats.guild ? `휴${Math.round(layoutStats.guild.rest)}/쇼${Math.round(layoutStats.guild.shop)}/전${Math.round(layoutStats.guild.combat)}` : ''
         });
         next++;
       }
       if (steps % 400 === 0) await new Promise(r => setTimeout(r, 0));
     }
-    setSpeed(0);
+    setSpeed(0); window.BALANCE_SIM = false;
     if (metaBackup) { Object.keys(meta).forEach(k => delete meta[k]); Object.assign(meta, metaBackup); }
-    return { rows, rankAt, heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
+    return { rows, rankAt, heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), quests: Object.assign({}, questLog), unlockAt, staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
   }
   return { run };
 })();

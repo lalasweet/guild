@@ -253,6 +253,7 @@ function drawInteractionOverlay(c) {
    12. 입력 (드래그 패닝 · 휠/핀치 줌 · 클릭)
    ========================================================================= */
 const pointers = new Map();
+const placingMode = () => !!(mode && (mode.type === 'place' || mode.type === 'move'));
 let drag = null, pinch = null;
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
@@ -277,7 +278,8 @@ canvas.addEventListener('pointermove', e => {
     if (Math.abs(dx) + Math.abs(dy) > 6) drag.moved = true;
     // 드래그 = 화면 이동 · Ctrl(맥은 ⌘)+드래그 = 확대/축소 (위로 끌면 확대, 처음 누른 곳 기준)
     if (drag.moved && drag.zoom) zoomAt(drag.sx, drag.sy, clamp(drag.z0 * Math.exp(-dy * 0.006), 0.6, 3));
-    else if (drag.moved) { cam.x = drag.cx - dx / cam.zoom; cam.y = drag.cy - dy / cam.zoom; clampCam(); }
+    // 시설 설치·옮기기 중에는 화면 고정 — 마우스를 따라 고스트만 움직이고, 손을 뗀 칸에 설치
+    else if (drag.moved && !placingMode()) { cam.x = drag.cx - dx / cam.zoom; cam.y = drag.cy - dy / cam.zoom; clampCam(); }
   }
   const w = screenToWorld(e.offsetX, e.offsetY);
   hover = cellAt(w.x, w.y);
@@ -285,7 +287,7 @@ canvas.addEventListener('pointermove', e => {
 const endPointer = e => {
   pointers.delete(e.pointerId);
   if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
-  if (drag && !drag.moved && e.type === 'pointerup') {
+  if (drag && (!drag.moved || placingMode() && !drag.zoom) && e.type === 'pointerup') {
     const w = screenToWorld(e.offsetX, e.offsetY);
     hover = cellAt(w.x, w.y);
     onWorldClick(w.x, w.y);
@@ -372,6 +374,11 @@ function onWorldClick(wx, wy) {
 }
 document.addEventListener('keydown', e => {
   if (typeof inTitle !== 'undefined' && inTitle) return;
+  // 🔓 해금 팝업이 열려 있으면 Enter·Space·Esc 는 [확인] (게임 재개는 팝업이 닫힐 때)
+  if (typeof unlockPopupOpen === 'function' && unlockPopupOpen()) {
+    if (e.key === 'Enter' || e.key === ' ' || e.key === 'Escape') { e.preventDefault(); confirmUnlock(); }
+    return;
+  }
   if (e.key === 'Escape') { if (!$('modal-overlay').classList.contains('hidden')) { if (!window.modalLocked) closeModal(); } else cancelInteractionMode(); }
   if (e.target && e.target.tagName === 'INPUT') return;
   if (e.key === ' ') { setSpeed(speed === 0 ? 1 : 0); e.preventDefault(); }

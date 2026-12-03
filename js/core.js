@@ -55,6 +55,7 @@ function newState() {
     guestHappy: {}, guestSatSum: {}, guestLeft: {}, seenGuests: null,
     run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null,
     mercHappy: {}, mercLeft: {}, seenClasses: null,
+    recipes: [], questClaimed: {}, questDoneAt: {},
     nextUid: 2,
     tierIdx: 0,
     discovered: [],
@@ -66,6 +67,7 @@ function newState() {
     rivals: RIVALS_DATA.map(r => ({ name: r.name, score: r.score, growth: r.growth })),
     halfYearGold: 0, totalGold: 0, guestsServed: 0,
     tutorial: 0,
+    satV2: true,
     muted: false,
     lastDay: 0
   };
@@ -98,7 +100,10 @@ function loadGame() {
       if (refund) state.gold += refund;
       state.layout = 2;
     }
-    ['guestHappy', 'guestSatSum', 'guestLeft', 'mercHappy', 'mercLeft'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+    ['guestHappy', 'guestSatSum', 'guestLeft', 'mercHappy', 'mercLeft', 'questClaimed', 'questDoneAt'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
+    if (!Array.isArray(state.recipes)) state.recipes = [];
+    // 만족도 개편(0에서 시작 · 100이면 만족) 전 세이브: 예전 기준 만족 손님 수는 그대로 두고 표시용 최근 만족도만 초기화
+    if (!s.satV2) { state.satRecent = null; state.satV2 = true; }
     // 용병 직업 해금 도입 전 세이브: 이미 모든 직업을 만난 것으로 처리
     if (!s.mercHappy) EXCL_CLASSES.forEach(c => { state.mercHappy[c.id] = 999; });
     state.placements = state.placements.filter(p => (p.kind === 'facility' ? FAC_MAP[p.defId] : DEC_MAP[p.defId]));
@@ -161,6 +166,7 @@ function isUnlocked(item) {
   if (u.type === 'satisfaction') return (u.guestId ? happyOf(u.guestId) : happyTotal()) >= (u.happy || 1);
   if (u.type === 'mercSat') return mercHappyOf(u.cls) >= (u.happy || 1);
   if (u.type === 'merchant') return !!(state.bought && state.bought[item.id]);
+  if (u.type === 'quest') return !!(state.questClaimed && state.questClaimed[u.questId]);
   return true;
 }
 function lockReason(item) {
@@ -183,8 +189,20 @@ function lockReason(item) {
     return `${c ? c.icon + ' ' + c.name : u.cls} 용병 ${need}명 만족시키기 (${Math.min(need, mercHappyOf(u.cls))}/${need})`;
   }
   if (u.type === 'merchant') return `떠돌이 상인에게 ${fmt(u.price || 0)}G에 구매`;
+  if (u.type === 'quest') { const q = (GAME_DATA.quests.quests || []).find(x => x.id === u.questId); return `📜 의뢰 「${q ? q.title : u.questId}」 완료 보상`; }
   return '';
 }
+// ── 손님·용병 이름 = 직업명 (도트의 성별로 (남)/(여)) ──
+const SEX_OF = (GAME_DATA.charbase && GAME_DATA.charbase.sex) || {};
+const baseIdOf = bi => (bi != null && bi >= 0 && GAME_DATA.charbase.bases[bi] ? GAME_DATA.charbase.bases[bi].id : null);
+const sexSuffix = bi => { const s = SEX_OF[baseIdOf(bi)]; return s === 'f' ? '(여)' : s === 'm' ? '(남)' : ''; };
+// 손님: 도트별 이름(baseNames)이 있으면 그것, 아니면 손님 유형 이름. 여러 도트를 쓰는 유형만 성별 표시
+function guestLabel(gt, bi) {
+  const bid = baseIdOf(bi), own = (gt.baseNames || {})[bid];
+  if (own) return own;
+  return gt.name + ((gt.bases || []).length > 1 ? sexSuffix(bi) : '');
+}
+const mercLabel = (cls, bi) => ((CLASS_MAP[cls] || {}).name || '용병') + sexSuffix(bi);
 const levelOf = p => { const lv = FAC_MAP[p.defId].levels; return lv[clamp(p.level, 1, lv.length) - 1]; };
 const widthOf = p => (p.kind === 'decoration' ? 1 : FAC_MAP[p.defId].width);
 const isTransit = p => p.kind === 'facility' && FAC_MAP[p.defId].category === 'transit';
@@ -322,7 +340,23 @@ function findPath(fromFloor, fromX, toFloor, toX) {
 /* =========================================================================
    7. 레이아웃 분석: 구역 보너스 · 장식 오라 · 콤보 · 매력도
    ========================================================================= */
-let layoutStats = { perPlacement: new Map(), active: [], totalCharm: 0, unreachable: [] };
+let layoutStats = { perPlacement: new Map(), active: [], totalCharm: 0, unreachable: [], guild: { rest: 0, shop: 0, combat: 0 } };
+/* 길드 스탯 (휴식 · 쇼핑 · 전투) — 지은 시설의 guildStats 합계. 강화할수록 +levelBonus(기본 25%)씩
+   평가·의뢰(퀘스트) 조건에 쓰임 (data/quests.js 의 guildStats 설정) */
+const GUILD_STATS = [['rest', '🛏️', '휴식'], ['shop', '🛍️', '쇼핑'], ['combat', '⚔️', '전투']];
+function calcGuildStats() {
+  const lb = ((GAME_DATA.quests || {}).guildStats || {}).levelBonus ?? 0.25;
+  const g = { rest: 0, shop: 0, combat: 0 };
+  state.placements.forEach(p => {
+    if (p.kind !== 'facility') return;
+    const gs = FAC_MAP[p.defId].guildStats; if (!gs) return;
+    const m = 1 + lb * (p.level - 1);
+    GUILD_STATS.forEach(([k]) => { g[k] += (gs[k] || 0) * m; });
+  });
+  GUILD_STATS.forEach(([k]) => { g[k] = Math.round(g[k]); });
+  return g;
+}
+const guildStatText = gs => GUILD_STATS.filter(([k]) => gs && gs[k]).map(([k, ic, n]) => `${ic}${n}+${gs[k]}`).join(' ');
 const tagsOf = p => (p.kind === 'facility' ? FAC_MAP[p.defId].tags : DEC_MAP[p.defId].tags);
 function matchReq(p, req) {
   if (req.kind === 'id') return p.defId === req.value;
@@ -415,6 +449,16 @@ function recomputeLayout(opts = {}) {
       }
     });
   });
+  // 특수 시설(4칸) 층 오라: 같은 층의 다른 시설 모두에 매력·만족 보너스 (facilities.js 의 floorAura)
+  state.placements.filter(p => p.kind === 'facility' && FAC_MAP[p.defId].floorAura).forEach(sp => {
+    const fa = FAC_MAP[sp.defId].floorAura;
+    state.placements.forEach(q => {
+      if (q === sp || q.floor !== sp.floor || q.kind !== 'facility' || isTransit(q)) return;
+      const s = per.get(q.uid);
+      s.charmAdd += fa.charmAdd || 0; s.satisfactionAdd += fa.satisfactionAdd || 0;
+      if (fa.incomeMult) s.incomeMult *= fa.incomeMult;
+    });
+  });
   // 콤보: 가장 강한 수익 배율 + 추가 콤보당 +5%, 매력/만족 합산
   const active = evaluateCombos();
   active.forEach(a => a.members.forEach(uid => { const s = per.get(uid); if (s && !s.combos.includes(a.combo.id)) s.combos.push(a.combo.id); }));
@@ -435,7 +479,7 @@ function recomputeLayout(opts = {}) {
     if (!s.reachable) { s.charm = Math.round(s.charm * 0.3); if (p.kind === 'facility') unreachable.push(p.uid); }
     charm += s.charm;
   });
-  layoutStats = { perPlacement: per, active, totalCharm: Math.round(charm), unreachable };
+  layoutStats = { perPlacement: per, active, totalCharm: Math.round(charm), unreachable, guild: calcGuildStats() };
   // 신규 콤보 발견
   if (!opts.silent) {
     const seen = new Set();

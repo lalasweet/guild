@@ -18,3 +18,5 @@ const EXCL_NAMES = GAME_DATA.classes.names;
 const RIVALS_DATA = GAME_DATA.rivals.rivals;
 const TAVERN_CHAT = GAME_DATA.chats.tavern;
 const SOCIAL_CHATS = GAME_DATA.chats.social;
+const QUEST_CFG = GAME_DATA.quests;
+const QUESTS_DATA = GAME_DATA.quests.quests;

@@ -985,6 +985,19 @@ function bakeRoom(ctx, fctx, w, h, id, level) {
     outlinedBox(ctx, 46, 34, 44, 5, PAL.oakMid, PAL.oakLt); rect(ctx, 48, 39, 2, 5, PAL.oakDk); rect(ctx, 86, 39, 2, 5, PAL.oakDk);
   } else {
     bakeRoomBase(ctx, w, h, '#5c4033', '#3d2a22', '#8a6a4a', '#6e5238', level);
+    // 아직 그림이 없는 시설: 시설 이모지를 벽에 크게 걸어 둠 (assets/art_src 그림이 들어오면 자동으로 대체)
+    const def = typeof FAC_MAP !== 'undefined' && FAC_MAP[id];
+    if (def && def.icon) {
+      const n = Math.max(1, Math.round(w / 48)), size = Math.min(22, h - 30);
+      ctx.save();
+      ctx.font = `${size}px sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      for (let i = 0; i < Math.min(n, 3); i++) {
+        const cx = n === 1 ? w / 2 : w * (i + 0.5) / Math.min(n, 3);
+        ctx.fillStyle = 'rgba(0,0,0,0.35)'; ctx.fillText(def.icon, cx + 1, 21);
+        ctx.fillStyle = '#fff'; ctx.fillText(def.icon, cx, 20);
+      }
+      ctx.restore();
+    }
   }
 }
 

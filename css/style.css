@@ -163,3 +163,42 @@ pre.json-view {
   white-space: pre-wrap;
   word-break: break-word;
 }
+
+/* 📜 의뢰판 (캔버스 왼쪽 위) */
+#quest-tracker {
+  position: absolute; left: 8px; top: 8px; z-index: 12;
+  width: 236px; max-width: 46%;
+  background: rgba(244, 231, 200, 0.94);
+  border: 2px solid #241724; border-radius: 6px;
+  box-shadow: 0 2px 0 rgba(36, 23, 36, 0.5);
+  font-size: 10px; line-height: 1.35; color: #241724;
+  pointer-events: auto; user-select: none;
+}
+#quest-tracker .qt-head {
+  display: flex; align-items: center; gap: 4px; width: 100%;
+  background: #5c3626; color: #f4e7c8; font-weight: bold; font-size: 11px;
+  padding: 3px 6px; border: 0; border-radius: 3px 3px 0 0; cursor: pointer; text-align: left;
+}
+#quest-tracker .qt-head span:first-of-type { margin-left: auto; font-weight: normal; opacity: 0.85; }
+#quest-tracker .qt-fold { margin-left: 4px; font-size: 9px; }
+#quest-tracker .qt-row { padding: 4px 6px; border-top: 1px dashed rgba(92, 54, 38, 0.4); }
+#quest-tracker .qt-row:first-of-type { border-top: 0; }
+#quest-tracker .qt-done { background: rgba(255, 214, 102, 0.45); }
+#quest-tracker .qt-title { font-weight: bold; font-size: 11px; }
+#quest-tracker .qt-goal { color: #5c3626; }
+#quest-tracker .qt-bar { height: 5px; margin: 2px 0; background: #d8c39a; border: 1px solid #5c3626; border-radius: 2px; overflow: hidden; }
+#quest-tracker .qt-bar > div { height: 100%; width: 0; background: #2f8243; transition: width 0.3s; }
+#quest-tracker .qt-done .qt-bar > div { background: #d9a520; }
+#quest-tracker .qt-foot { display: flex; align-items: center; gap: 4px; justify-content: space-between; }
+#quest-tracker .qt-reward { color: #7a4f1d; font-size: 9px; }
+#quest-tracker .qt-claim { font-size: 10px; padding: 1px 6px; white-space: nowrap; animation: qt-pulse 1s infinite alternate; }
+#quest-tracker .qt-all { display: block; width: 100%; padding: 2px; border: 0; border-top: 1px solid rgba(92, 54, 38, 0.4); background: transparent; color: #5c3626; font-size: 10px; cursor: pointer; }
+#quest-tracker .qt-all:hover, #quest-tracker .qt-head:hover { filter: brightness(1.1); }
+@keyframes qt-pulse { from { transform: scale(1); } to { transform: scale(1.06); } }
+
+/* 🔓 해금 팝업 카드 */
+.unlock-card { display: flex; gap: 8px; align-items: center; padding: 6px; margin-bottom: 4px; background: #fff6df; border: 2px solid #241724; border-radius: 5px; }
+.unlock-card .uc-icon { font-size: 26px; width: 36px; text-align: center; flex-shrink: 0; }
+.unlock-card .uc-kind { font-size: 9px; color: #7a4f1d; }
+.unlock-card .uc-name { font-weight: bold; font-size: 13px; }
+.unlock-card .uc-desc { font-size: 10px; color: #5c3626; }

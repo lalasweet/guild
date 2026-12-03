@@ -22,7 +22,7 @@ GAME_DATA.classes = {
       "color": "#3f8a4a",
       "hi": "#8fe09a",
       "weapon": "bow", "hat": "hood", "sprite": "merc_ranger",
-      "unlock": { "type": "mercSat", "cls": "warrior", "happy": 20 },
+      "unlock": { "type": "mercSat", "cls": "warrior", "happy": 10 },
       "desc": "원거리 공격의 명수. 공격력과 운이 높지만 몸이 약해요.",
       "bias": { "atk": 1.3, "def": 0.85, "hp": 0.95, "luck": 1.15 }
     },
@@ -33,7 +33,7 @@ GAME_DATA.classes = {
       "color": "#3f6fd0",
       "hi": "#9ed4ff",
       "weapon": "staff", "hat": "wizard", "sprite": "merc_mage",
-      "unlock": { "type": "mercSat", "cls": "cleric", "happy": 20 },
+      "unlock": { "type": "mercSat", "cls": "cleric", "happy": 10 },
       "desc": "강력한 마법 공격. 공격력은 최고지만 방어와 체력이 낮아요.",
       "bias": { "atk": 1.45, "def": 0.7, "hp": 0.8, "luck": 1.0 }
     },
@@ -44,7 +44,7 @@ GAME_DATA.classes = {
       "color": "#d8d0c0",
       "hi": "#ffffff",
       "weapon": "mace", "hat": "none", "sprite": "merc_cleric",
-      "unlock": { "type": "mercSat", "cls": "ranger", "happy": 20 },
+      "unlock": { "type": "mercSat", "cls": "ranger", "happy": 10 },
       "desc": "치유와 축복의 성직자. 체력과 운이 높아 파티를 버텨 줘요.",
       "bias": { "atk": 0.75, "def": 1.15, "hp": 1.4, "luck": 1.2 }
     },
@@ -55,7 +55,7 @@ GAME_DATA.classes = {
       "color": "#d9772c",
       "hi": "#ffc08a",
       "weapon": "fist", "hat": "headband", "sprite": "merc_fighter",
-      "unlock": { "type": "mercSat", "cls": "warrior", "happy": 50 },
+      "unlock": { "type": "mercSat", "cls": "warrior", "happy": 25 },
       "desc": "맨주먹 격투가. 공격·체력이 좋고 운도 따라요.",
       "bias": { "atk": 1.3, "def": 1.0, "hp": 1.15, "luck": 1.1 }
     }
