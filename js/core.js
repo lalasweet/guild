@@ -53,7 +53,7 @@ function newState() {
     open: Array.from({ length: FLOORS }, (_, f) => ((G.initialOpenFloors || [GROUND]).includes(f) ? { l: G.initialColLeft, r: G.initialColRight } : null)),
     placements: [{ uid: 1, kind: 'facility', defId: 'guild_reception', floor: GROUND, col: G.initialColLeft, level: 1, totalEarned: 0 }],
     guestHappy: {}, guestSatSum: {}, guestLeft: {}, seenGuests: null,
-    run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null, heroRooms: {},
+    run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null, heroRooms: {}, comboHints: {}, comboHintAt: -99,
     mercHappy: {}, mercLeft: {}, seenClasses: null,
     recipes: [], questClaimed: {}, questDoneAt: {},
     questActive: [], questPopup: [], questNextAt: 0,   // 레온이 가져온(맡은) 의뢰 · 아직 안 본 팝업 · 다음 의뢰 날짜

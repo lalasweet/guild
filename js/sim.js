@@ -213,6 +213,49 @@ function learnRecipe(id) {
   if (!state.recipes.includes(id)) state.recipes.push(id);
   SoundFX.fanfare();
 }
+/* 💡 콤보 힌트 — 시설·장식을 지으면, 그 시설이 들어가는 아직 못 찾은 콤보 하나를 같은 층 손님(없으면 레온)이 귀띔
+   (짝 시설이 이미 해금된 콤보만 · 같은 콤보는 한 번만 · data/combos.js 의 hint 로 확률·간격 조절) */
+const HINT_CFG = Object.assign({ chance: 0.75, cooldownDays: 0.5 }, COMBO_DATA.hint || {});
+function reqInfo(r) {
+  if (r.kind === 'id') { const it = FAC_MAP[r.value] || DEC_MAP[r.value]; return { icon: it ? it.icon : '❓', name: it ? it.name : r.value, ok: !!it && isUnlocked(it) }; }
+  if (r.value === 'decor') return { icon: '🌿', name: '장식물', ok: true };
+  if (r.value === 'light') return { icon: '🔥', name: '조명 장식', ok: true };
+  return { icon: '', name: `${typeof tagName === 'function' ? tagName(r.value) : r.value} 시설`, ok: true };
+}
+const reqMatches = (r, defId) => (r.kind === 'id' ? r.value === defId : ((FAC_MAP[defId] || DEC_MAP[defId] || {}).tags || []).includes(r.value));
+// 받침에 맞는 조사 (을/를 · 이/가 · 와/과) — 한글이 아니면 받침 없음으로
+function josa(word, withB, withoutB) {
+  const c = word.charCodeAt(word.length - 1);
+  const hasB = c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 !== 0;
+  return word + (hasB ? withB : withoutB);
+}
+function comboHintText(cb, defId) {
+  const me = FAC_MAP[defId] || DEC_MAP[defId];
+  const others = cb.rule.requires.slice(); others.splice(others.findIndex(r => reqMatches(r, defId)), 1);
+  const P = others.map(reqInfo), L = (x, b, nb) => `${x.icon ? x.icon + ' ' : ''}${josa(x.name, b, nb)}`;
+  const t = cb.rule.type;
+  if (t === 'adjacent_chain') return { long: `${me.icon} ${me.name} · ${L(P[0], '', '')} · ${L(P[1], '을', '를')} 한 줄로 나란히 붙여 두면 뭔가 일이 날 것 같아요!`, short: `${me.name}·${P[0].name}·${P[1].name} 나란히 있으면 좋겠다~` };
+  if (t === 'same_floor') return { long: `${me.icon} ${josa(me.name, '과', '와')} 같은 층에 ${L(P[0], '이', '가')} 있으면 시너지가 날 것 같아요!`, short: `이 층에 ${P[0].name}도 있으면 좋겠다~` };
+  if (t === 'vertical_stack') return { long: `${me.icon} ${me.name} 바로 위층이나 아래층에 ${L(P[0], '을', '를')} 두면 궁합이 좋겠는걸요?`, short: `${me.name} 위아래에 ${P[0].name} 있으면 좋겠다~` };
+  return { long: `${me.icon} ${me.name} 바로 옆에 ${L(P[0], '이', '가')} 붙어 있으면 잘 어울릴 것 같아요!`, short: `${me.name} 옆에 ${P[0].name} 있으면 좋겠다~` };
+}
+function comboHintOnBuild(p) {
+  if (!p || isTransit(p) || (typeof inTitle !== 'undefined' && inTitle)) return;
+  state.comboHints = state.comboHints || {};
+  if (state.time - (state.comboHintAt ?? -99) < HINT_CFG.cooldownDays || Math.random() > HINT_CFG.chance) return;
+  const cands = COMBO_DATA.combos.filter(cb => !state.discovered.includes(cb.id) && !(state.recipes || []).includes(cb.id) && !state.comboHints[cb.id]
+    && cb.rule.requires.some(r => reqMatches(r, p.defId))
+    && cb.rule.requires.every(r => reqMatches(r, p.defId) || reqInfo(r).ok));
+  if (!cands.length) return;
+  const cb = pick(cands), tx = comboHintText(cb, p.defId);
+  state.comboHints[cb.id] = tx.long; state.comboHintAt = state.time;
+  // 같은 층에서 가장 가까운 손님이 말풍선으로 (없으면 레온 이름으로)
+  const cx = colToPxX(p.col, widthOf(p));
+  const sp = agents.filter(a => (a.role === 'guest' || a.role === 'merc') && a.floor === p.floor && a.x > 0).sort((a, b) => Math.abs(a.x - cx) - Math.abs(b.x - cx))[0];
+  if (sp) showBubble(sp, '💡 ' + tx.short, 4.5);
+  showEventBanner('💡 콤보 힌트', tx.long, `${sp ? `${agentName(sp)}의 귀띔` : '📋 레온의 귀띔'} — 🔗 콤보 도감에 적어 둘게요`);
+  pushNews(`💡 ${sp ? agentName(sp) : '레온'}: "${tx.long}"`);
+}
 const recipePrice = cb => Math.round(((PEDDLER.recipePriceBase || 400) + (cb.discoveryReward ? cb.discoveryReward.gold : 0) * 2) * (1 + state.tierIdx * 0.35) / 10) * 10;
 // 아직 잠긴 '만족 해금' 항목 중 이 손님 유형과 직접 이어진 것만 (예: 전사 → 견습 기사)
 // (아무 손님이나 소개하면 후반에 해금이 한꺼번에 새어 나가서 막음)

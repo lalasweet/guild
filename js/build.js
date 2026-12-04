@@ -90,6 +90,7 @@ function placeItem(kind, defId, floor, col) {
   spawnParticles(cellX(col) + w * TILE_W / 2, floorTop(floor) + 40, 14, [PAL.goldHi, PAL.cream, PAL.oakLt]);
   addFloatingText(cellX(col) + w * TILE_W / 2, floorTop(floor) + 20, `-${item.buildCost}G`, PAL.rubyHi);
   if (kind === 'facility' && FAC_MAP[defId].category !== 'transit') tutorialEvent('build');
+  comboHintOnBuild(p);   // 💡 이 시설이 들어가는 숨은 콤보 귀띔 (js/sim.js)
   const st = layoutStats.perPlacement.get(p.uid);
   if (st && st.zoneMatch) showToast(`✨ ${zoneOfFloor(floor).name} 선호 구역 보너스!`);
   if (st && !st.reachable && kind === 'facility' && !isTransit(p)) showToast('⚠️ 계단·승강기로 연결되지 않은 층이에요');

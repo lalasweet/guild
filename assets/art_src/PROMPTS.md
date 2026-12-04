@@ -406,3 +406,69 @@ Flat front view, side-view cross-section, simple bold shapes, thick dark outline
 | 26 | greenhouse · mushroom_farm · beast_pen · trap_school | 2칸 (96×54) |
 | 27 | rune_forge | 2칸 (96×54) |
 | 28 | world_tree_garden · grand_auction | 4칸 (192×54) |
+---
+
+## 장비 공방 아이콘 · 영웅 숙소 (시트 29~32)
+
+**그림이 없어도 게임은 돌아가요** (지금은 🗡️🛡️💍🏠 이모지). 넣으면 용병단 상세의 장비 칸, 영웅 탭의 숙소 칸에 도트로 바뀌어요.
+장비 단계(철 → 강철 → 미스릴 → 오리하르콘 → 전설)는 게임이 색을 입혀 구분하니 **기본(평범한) 모양 1개씩만** 그리면 돼요.
+시트 01을 참고 이미지로 첨부하고, 저장 이름은 `sheet_29.png`처럼 해 주세요. 넣은 뒤 `powershell -ExecutionPolicy Bypass -File tools\cut_gear_art.ps1` 을 실행하면 잘라서 `data\gearart.js` 에 넣어요 (jfif·jpg·png 모두 OK). 아이콘 칸 뒤 배경도 **전부 순수 마젠타(#FF00FF)**.
+
+### 시트 29 — 무기 5종 + 대장간 모루 (3×2 격자, 정사각 칸)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A 3x2 grid of six separate item icons. Each cell is square. The whole background, the gaps between cells and the border are solid pure magenta (#FF00FF). Each item is centered, fills about 80% of the cell, drawn as a single object with no ground and no shadow.
+Top-left: a plain steel longsword, pointing diagonally up-right, brown leather grip.
+Top-middle: a wooden longbow with a taut string, held vertically, with one arrow beside it.
+Top-right: a wooden magic staff with a round blue crystal orb at the top, pointing diagonally up-right.
+Bottom-left: a steel flanged mace with a short wooden handle, pointing diagonally up-right.
+Bottom-middle: a pair of steel knuckle gauntlets side by side, front view.
+Bottom-right: a blacksmith anvil with a hammer resting on it, a few orange sparks.
+Simple bold shapes, thick dark outlines, flat colors with a limited palette, plain iron and wood colors (no gold, no glow except the orb), retro pixel-art game look, no text, no letters, no numbers, no characters, no hands.
+```
+
+### 시트 30 — 방어구 5종 + 빈 갑옷 걸이 (3×2 격자, 정사각 칸)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A 3x2 grid of six separate item icons. Each cell is square. The whole background, the gaps between cells and the border are solid pure magenta (#FF00FF). Each item is centered, front view, fills about 80% of the cell, shown empty with nobody wearing it, no ground and no shadow.
+Top-left: a heavy steel plate armor chestpiece with shoulder plates.
+Top-middle: a brown leather armor vest with straps and a small hood.
+Top-right: a deep blue wizard robe with wide sleeves and a simple star-shaped trim.
+Bottom-left: a white and gold priest vestment with a long tabard and a small sun emblem.
+Bottom-middle: a simple martial-arts training gi, off-white with a black belt.
+Bottom-right: an empty wooden armor stand shaped like a cross.
+Simple bold shapes, thick dark outlines, flat colors with a limited palette, retro pixel-art game look, no text, no letters, no numbers, no characters, no people.
+```
+
+### 시트 31 — 장신구 5종 + 방 열쇠 (3×2 격자, 정사각 칸)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A 3x2 grid of six separate small item icons. Each cell is square. The whole background, the gaps between cells and the border are solid pure magenta (#FF00FF). Each item is centered, fills about 75% of the cell, no ground and no shadow.
+Top-left: a red cloth badge of courage with a small lion head shape and two hanging ribbons.
+Top-middle: a single large hawk feather, brown and white, with a small bead tied to the quill.
+Top-right: a silver ring with a big round purple gem, seen from the front at a slight angle.
+Bottom-left: a wooden prayer bead rosary in a loop with a small round holy pendant.
+Bottom-middle: a thick wrist bracelet of jade beads with a small knot.
+Bottom-right: an old brass room key with a round loop handle and a small wooden tag with no writing.
+Simple bold shapes, thick dark outlines, flat colors with a limited palette, retro pixel-art game look, no text, no letters, no numbers, no characters, no hands.
+```
+
+### 시트 32 — 영웅 숙소 6단계: 빈 방 → 전설의 성소 (3×2 격자, 칸마다 16:9 방)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A 3x2 grid of six separate small bedrooms showing the same room upgraded step by step. Each room is a 16:9 rectangle showing the back wall and the floor, with the floor occupying the bottom 15% of the room. All six rooms have the same size, the same camera and the same layout (bed on the left, window in the middle of the back wall, furniture on the right) so they read as upgrades of one room. The rooms are separated by thick solid pure magenta (#FF00FF) gaps, and there is a solid magenta border around the whole image.
+Top-left (level 0, empty room): bare stone walls, a plain straw mat on the floor, a small dark window, one candle.
+Top-middle (level 1, cozy room): a simple wooden bed with a patched blanket, a small rug, a wooden stool, a warm lamp.
+Top-right (level 2, decorated room): a nicer bed with a quilt, a bookshelf, a potted plant, curtains on the window, a small wall banner with a simple shape.
+Bottom-left (level 3, hero's quarters): a big wooden bed with a canopy, a weapon rack and an armor stand, a desk with a map, a fireplace.
+Bottom-middle (level 4, hall of honor): a grand bed with red velvet, golden trophies and medals on shelves, framed paintings with no people, a chandelier.
+Bottom-right (level 5, legendary sanctum): a luxurious bed under a glowing magic canopy, marble walls with gold trim, a glowing crystal on a pedestal, floating golden light particles, a stained-glass window.
+Flat front view, side-view cross-section, simple bold shapes, thick dark outlines, flat colors with a limited warm palette, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels, no signs with writing, no characters, no people.
+```
+
+| 시트 | 넣을 곳 | 크기 |
+|---|---|---|
+| 29 | 무기: warrior · ranger · mage · cleric · fighter + 공방 아이콘 | 32×32 |
+| 30 | 방어구: 같은 순서 + 빈 갑옷 걸이(미착용) | 32×32 |
+| 31 | 장신구: 같은 순서 + 숙소 열쇠 아이콘 | 32×32 |
+| 32 | 영웅 숙소 Lv.0~5 | 96×54 |

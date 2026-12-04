@@ -344,15 +344,36 @@ function gearBlock(e) {
     const btn = locked ? '' : lv >= 10 ? '<span class="text-[10px] font-bold">⭐ 최고</span>'
       : atMax ? `<span class="text-[10px] text-[#b8323f] font-bold">🔒 ${RANK_ORDER.find(r => (GEAR.maxByRank[r] || 0) > lv) || 'S'}등급</span>`
       : `<button class="px-btn px-btn-gold px-1.5 py-0.5 text-[10px] shrink-0" ${state.gold < cost ? 'disabled' : ''} onclick="DG.gearUp(${e.id},'${s.id}')">⚒️ +${lv + 1} ${fmt(cost)}G</button>`;
-    return `<div class="flex items-center gap-1.5 text-[10px]"><span class="text-base">${s.icon}</span><span class="flex-1 min-w-0"><b>${gearName(e, s.id)}</b><span class="block text-[#5c3626]">단계마다 ${perText(s)}</span></span>${btn}</div>`;
+    return `<div class="flex items-center gap-1.5 text-[10px]">${gearIconHtml(e, s)}<span class="flex-1 min-w-0"><b>${gearName(e, s.id)}</b><span class="block text-[#5c3626]">단계마다 ${perText(s)}</span></span>${btn}</div>`;
   }).join('');
-  return `<div class="px-card p-2 space-y-1"><div class="flex justify-between text-[11px] font-bold"><span>⚒️ 장비</span><span class="text-[10px] font-normal">${locked ? `🔒 협회 ${GEAR.unlockRank}등급부터` : `최대 +${max} (등급이 오르면 늘어요)${hasSmithy() ? ' · 🔨대장간 할인' : ''}`}</span></div>${rows}</div>`;
+  return `<div class="px-card p-2 space-y-1"><div class="flex justify-between text-[11px] font-bold"><span class="flex items-center gap-1">${gearArtImg('icon_smithy', 18) || '⚒️'} 장비</span><span class="text-[10px] font-normal">${locked ? `🔒 협회 ${GEAR.unlockRank}등급부터` : `최대 +${max} (등급이 오르면 늘어요)${hasSmithy() ? ' · 🔨대장간 할인' : ''}`}</span></div>${rows}</div>`;
 }
-// 🏠 영웅 숙소 칸 (영웅 창 → 합류한 영웅)
+// 장비·숙소 그림 (data/gearart.js) — 없으면 이모지
+const GEAR_ART = ((GAME_DATA.gearart || {}).img) || {};
+function gearArtImg(key, size, style) {
+  const src = GEAR_ART[key];
+  return src ? `<img src="${src}" width="${size}" height="${size}" style="image-rendering:pixelated;flex-shrink:0;${style || ''}" alt="">` : '';
+}
+// 단계가 오를수록 테두리 빛: 강철(은빛) → 미스릴(하늘) → 오리하르콘(주황) → 전설(보라·금)
+function gearTierFx(lv) {
+  if (lv >= 9) return 'filter:drop-shadow(0 0 2px #c86bff) drop-shadow(0 0 1px #fff3a0)';
+  if (lv >= 7) return 'filter:drop-shadow(0 0 2px #ffae2e)';
+  if (lv >= 5) return 'filter:drop-shadow(0 0 2px #4fd8ff)';
+  if (lv >= 3) return 'filter:brightness(1.12) drop-shadow(0 0 1px #ffffff)';
+  return lv ? '' : 'opacity:.7';
+}
+function gearIconHtml(e, s) {
+  const lv = gearLv(e, s.id), cls = gearCls(e);
+  return gearArtImg(`${s.id}_${cls}`, 32, gearTierFx(lv)) || gearArtImg(`${s.id}_warrior`, 32, gearTierFx(lv)) || `<span class="text-base">${s.icon}</span>`;
+}
+function heroRoomImgHtml(lv) {
+  const src = GEAR_ART['room_' + lv];
+  return src ? `<img src="${src}" width="96" height="54" style="image-rendering:pixelated;flex-shrink:0;border:2px solid #3b2418;border-radius:2px" alt="">` : '<span class="text-base">🏠</span>';
+}// 🏠 영웅 숙소 칸 (영웅 창 → 합류한 영웅)
 function heroRoomBlock(h) {
   const lv = roomLv(h.id), cost = HROOM.costs[lv];
   const eff = lv ? `능력치 +${Math.round(lv * HROOM.statPct * 100)}% · ${h.likes.map(tagName).join('·')} 시설 수입 +${Math.round(lv * HROOM.likedIncomePct * 100)}%${lv >= 5 ? ` · 만족 +${HROOM.lv5SatBonus}` : ''}` : '아직 꾸미지 않았어요';
-  return `<div class="px-card p-1.5 flex items-center gap-1.5 text-[10px]"><span class="text-base">🏠</span><span class="flex-1 min-w-0"><b>${HROOM.names[lv] || 'Lv.' + lv} (Lv.${lv}/${HROOM.costs.length})</b><span class="block text-[#2f8243]">${eff}</span></span>
+  return `<div class="px-card p-1.5 flex items-center gap-1.5 text-[10px]">${heroRoomImgHtml(lv)}<span class="flex-1 min-w-0"><b>${HROOM.names[lv] || 'Lv.' + lv} (Lv.${lv}/${HROOM.costs.length})</b><span class="block text-[#2f8243]">${eff}</span></span>
     ${cost == null ? '<span class="font-bold">⭐ 최고</span>' : `<button class="px-btn px-btn-gold px-1.5 py-0.5 text-[10px] shrink-0" ${state.gold < cost ? 'disabled' : ''} onclick="DG.heroRoom('${h.id}')">🏠 Lv.${lv + 1} ${fmt(cost)}G</button>`}</div>`;
 }
 // 스탯창 (접기/펼치기) — 막대는 전투력 기여도(스탯 × 가중치)
@@ -566,13 +587,16 @@ function comboDexHtml() {
   // 콤보 조건은 미공개 — 해당 시설을 실제로 지어 콤보가 처음 발동하면 공개됨
   const recipes = state.recipes || [];
   return `<div class="px-card p-2 text-[11px]">콤보 조건은 <b>비밀</b>입니다! 여러 시설을 이리저리 붙여 지어보세요. 조합이 맞으면 콤보가 발동하며 도감에 공개돼요. 발동 중 <b>${activeIds.size}</b> • 발견 <b>${state.discovered.length}/${COMBO_DATA.combos.length}</b> • 📜 레시피 <b>${recipes.filter(id => !state.discovered.includes(id)).length}</b>장
-    <div class="text-[10px] text-[#6b35a8]">📜 레시피: 만족도 100을 찍은 손님이 가끔 알려 주거나, 🧳 떠돌이 상인에게 살 수 있어요 (📜 길드 의뢰 보상으로도 받아요)</div></div>
+    <div class="text-[10px] text-[#6b35a8]">📜 레시피: 만족도 100을 찍은 손님이 가끔 알려 주거나, 🧳 떠돌이 상인에게 살 수 있어요 (📜 길드 의뢰 보상으로도 받아요)</div>
+    <div class="text-[10px] text-[#8a5539]">💡 힌트: 시설을 지으면 손님들이 가끔 "○○ 옆에 △△ 있으면 좋겠다~" 하고 귀띔해요 (💡 표시 ${Object.keys(state.comboHints || {}).filter(id => !state.discovered.includes(id)).length}개)</div></div>
     <div class="grid sm:grid-cols-2 gap-1.5">${COMBO_DATA.combos.map((cb, i) => {
       const disc = state.discovered.includes(cb.id), act = activeIds.has(cb.id);
       const reqs = cb.rule.requires.map(r => r.kind === 'id' ? ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).icon || '?') + ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).name || r.value) : r.value === 'decor' ? '🌿장식물' : `[${tagName(r.value)} 시설]`).join(' + ');
       const zoneTxt = cb.rule.requiredZone ? ` • ${zoneName(cb.rule.requiredZone)}에서` : '';
       // 레시피로 알게 된 콤보: 조합 공개 (아직 발동 전)
       if (!disc && recipes.includes(cb.id)) return `<div class="px-card p-2 ring-2 ring-[#c28aff]"><b>📜 ${cb.name}</b> <span class="text-[10px]">레시피</span><div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}${zoneTxt}</div><div class="text-[10px]">${cb.description}</div><div class="text-[10px] text-[#2f8243]">수익 ×${cb.bonuses.incomeMult} • 매력 +${cb.bonuses.charmAdd} • 만족 +${cb.bonuses.satisfactionAdd}</div></div>`;
+      // 💡 시설을 지을 때 들은 힌트 (이름은 감추고 힌트 문장만)
+      if (!disc && state.comboHints && state.comboHints[cb.id] && !(meta.combos || []).includes(cb.id)) return `<div class="px-card p-2 ring-2 ring-[#f2bd41]"><b>💡 미발견 콤보 #${i + 1}</b> <span class="text-[10px]">힌트</span><div class="text-[10px] text-[#5c3626]">"${state.comboHints[cb.id]}"</div></div>`;
       // 미발견: 조건 비공개 — 단, 지난 회차에 찾은 콤보는 조합을 힌트로 보여줌
       if (!disc) return (meta.combos || []).includes(cb.id)
         ? `<div class="px-card p-2 opacity-80"><b>🔁 지난 회차의 기억 — ${cb.name}</b><div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}</div><div class="text-[10px] text-[#8a5539]">이번 회차에는 아직 발동하지 않았어요</div></div>`

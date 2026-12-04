@@ -1,5 +1,7 @@
 GAME_DATA.combos = {
   "schemaVersion": 1,
+  "hintNote": "💡 콤보 힌트: 시설·장식을 지을 때 chance 확률로, 마지막 힌트 뒤 cooldownDays 일이 지났으면 그 시설이 들어가는 미발견 콤보 하나를 손님이 귀띔",
+  "hint": { "chance": 0.75, "cooldownDays": 0.5 },
   "combos": [
     {
       "id": "warm_rooms_above_bath",
