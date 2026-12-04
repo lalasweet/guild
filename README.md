@@ -67,6 +67,9 @@ tools/
   build.ps1 / build.py  전부 합쳐 dist/dungeon_guild_story.html 생성
   serve.ps1           로컬 서버 (파이썬 없이)
   balance_sim.js      밸런스 시뮬레이터 (자동 플레이어)
+  content_list.ps1    data/*.js → docs/CONTENT_LIST.md (콘텐츠 목록) 다시 만들기
+docs/
+  CONTENT_LIST.md     시설·손님·용병·영웅·콤보·토벌·의뢰 전체 목록 (자동 생성)
 assets/               도트 그림 원본 (art_src/PROMPTS.md = 그림 생성 프롬프트 · 시트 원본) — 게임 실행에는 필요 없음
 old/                  분할 이전의 옛 모듈 버전 (참고용, 안 씀)
 ```
