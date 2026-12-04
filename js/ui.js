@@ -434,46 +434,63 @@ function renderPeddler() {
   openModal(`🧳 ${PEDDLER.name}의 좌판`, `<div class="px-card p-2 text-[11px]">"흐흐, 어디서도 못 구하는 시설 설계도와 비밀 조합법이라네." — 설계도를 사면 <b>건설 카탈로그</b>에 시설이, 📜레시피를 사면 <b>🔗 콤보 도감</b>에 조합이 적혀요. 상인은 <b>${Math.max(0, Math.ceil(a.stayLeft))}초</b> 뒤 떠납니다 (보유 ${fmt(state.gold)}G)</div>
     <div class="font-bold text-[11px]">🏗️ 시설 설계도</div>${rows}${recs ? `<div class="font-bold text-[11px] pt-1">📜 콤보 레시피</div>${recs}` : ''}`, { refresh: renderPeddler });
 }
+/* ⚔️ 토벌 창 — 지역마다 잡몹 → 중간 보스 → 보스 3단계. 단계를 고르고 토벌대(최대 3명)를 꾸려 출정 */
+let winEst = { key: '', p: 0 }, subjRestShown = false;
+function stageWinRate(st, members) {
+  const key = st.id + '|' + members.map(e => e.id + ':' + powerOf(e)).join(',') + '|' + gmBonus().partyPowerMult + '|' + staffEffect('powerMult');
+  if (winEst.key !== key) winEst = { key, p: estimateWin(members, st.enemies, 60) };
+  return winEst.p;
+}
+function enemyLine(st) {
+  const n = {}; st.enemies.forEach(id => { n[id] = (n[id] || 0) + 1; });
+  return Object.entries(n).map(([id, c]) => `${MON_MAP[id].icon}${MON_MAP[id].name}${c > 1 ? '×' + c : ''}`).join(' · ');
+}
+const SKILL_TXT = { aoe: '3번째 공격마다 전체 공격', power: '3번째 공격마다 강타' };
 function renderSubjugation() {
-  const ae = state.activeExp;
   let html = '';
-  if (ae) {
-    const ex = EXP_MAP[ae.id];
-    html += `<div class="px-card p-2.5 space-y-1"><div class="font-bold">⚔️ 원정 진행 중: ${ex.name}</div>${bar(ae.total - ae.remaining, ae.total, '#9c5de0')}
-      <div class="text-[10px]">남은 시간 ${Math.ceil(ae.remaining / Math.max(speed, 1))}초 (현재 배속 기준) • 대원: ${ae.party.map(id => (exclById(id) || {}).name).join(', ')}</div></div>`;
-  }
+  const rest = state.expRest > 0, rr = EXP_CFG.repeatRewardMult;
+  subjRestShown = rest;
+  if (rest) html += `<div class="px-card p-2 text-[11px]">🏕️ 토벌대 재정비 중 — <b>${Math.ceil(state.expRest)}초</b> 뒤 다시 출정할 수 있어요 (게임 시간 기준)</div>`;
   const avail = state.exclusives.filter(e => !e.away && e.injured <= 0);
   partySel.forEach(id => { if (!avail.find(e => e.id === id)) partySel.delete(id); });
+  if (selExp && (!STAGE_MAP[selExp] || !stageAvailable(STAGE_MAP[selExp]))) selExp = null;
   const members = [...partySel].map(exclById).filter(Boolean);
-  const power = partyPower(members);
-  html += EXPEDITIONS_DATA.map(ex => {
-    const ok = expAvailable(ex), cnt = state.cleared[ex.id] || 0, sel = selExp === ex.id;
-    const unl = [...ex.unlocksFac.map(id => FAC_MAP[id] && FAC_MAP[id].icon + FAC_MAP[id].name), ...ex.unlocksDec.map(id => DEC_MAP[id] && DEC_MAP[id].icon + DEC_MAP[id].name), ...ex.unlocksGuest.map(id => GUEST_MAP[id] && '👤' + GUEST_MAP[id].name)].filter(Boolean);
-    const i = EXPEDITIONS_DATA.indexOf(ex);
-    const lockTxt = !ok ? (i > 0 && !state.cleared[EXPEDITIONS_DATA[i - 1].id] ? '이전 토벌 클리어 필요' : `협회 ${ex.reqTier}등급 필요`) : '';
-    return `<div class="px-card p-2 space-y-1 ${ok ? '' : 'opacity-60'} ${sel ? 'ring-2 ring-[#9c5de0]' : ''}">
-      <div class="flex justify-between gap-1"><b>${ok ? '🗡️' : '🔒'} ${ex.name}</b><span class="text-[10px]">${cnt ? `✅ ${cnt}회 클리어` : ''}</span></div>
-      <div class="text-[10px]">📍${ex.floorLabel} • 권장 전투력 <b>${ex.recPower}</b> • ⏱️${ex.durationSec}초 • 보상 ${fmt(cnt ? ex.rewardGold * 0.4 : ex.rewardGold)}G ★${cnt ? Math.round(ex.rewardFame * 0.3) : ex.rewardFame}</div>
-      ${unl.length ? `<div class="text-[10px] text-[#6b35a8]">${cnt ? '해금 완료' : '첫 클리어 해금'}: ${unl.join(', ')}</div>` : ''}
-      ${lockTxt ? `<div class="text-[10px] font-bold text-[#b8323f]">${lockTxt}</div>` : `<button class="px-btn ${sel ? 'px-btn-purple' : ''} px-2 py-0.5 text-[10px]" onclick="DG.selectExp('${ex.id}')">${sel ? '✔ 선택됨' : '이 토벌 선택'}</button>`}
-    </div>`;
-  }).join('');
-  if (selExp && !ae) {
-    const ex = EXP_MAP[selExp];
-    const pct = Math.round(successChance(power, ex.recPower) * 100);
-    html += `<div class="px-card p-2 space-y-1"><div class="font-bold">👥 토벌대 편성 (최대 3명) — ${ex.name}</div>
-      ${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => `<label class="px-card flex items-start gap-2 text-[11px] px-2 py-1 ${partySel.has(e.id) ? 'ring-2 ring-[#9c5de0]' : ''}"><input type="checkbox" class="mt-1" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})">
-          <span class="flex-1 min-w-0"><b>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name}</b> <span class="text-[10px]">${e.heroId ? '영웅' : CLASS_MAP[e.cls].name} • 전투력 <b>${powerOf(e)}</b></span>
-          <span class="block text-[10px]">⚔️${e.atk.toFixed(0)} 🛡️${e.def.toFixed(0)} ❤️${e.hp.toFixed(0)} 🍀${(e.luck || 0).toFixed(0)}</span></span></label>`).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
-      ${members.length ? `<div class="text-[10px] px-card p-1.5">파티 능력치 합계: ⚔️공격 <b>${members.reduce((s, e) => s + e.atk, 0).toFixed(0)}</b> · 🛡️방어 <b>${members.reduce((s, e) => s + e.def, 0).toFixed(0)}</b> · ❤️체력 <b>${members.reduce((s, e) => s + e.hp, 0).toFixed(0)}</b> · 🍀운 <b>${members.reduce((s, e) => s + (e.luck || 0), 0).toFixed(0)}</b>${staffEffect('powerMult') > 1 ? ` · 💂경비대장 +${Math.round((staffEffect('powerMult') - 1) * 100)}%` : ''}</div>` : ''}
-      <div class="text-[11px]">파티 전투력 <b>${power}</b>${gmBonus().partyPowerMult > 1 ? ` <span class="text-[10px]">(길드장 +${Math.round((gmBonus().partyPowerMult - 1) * 100)}%)</span>` : ''} / 권장 ${ex.recPower} • 성공 확률 <b class="${pct >= 70 ? 'text-[#2f8243]' : 'text-[#b8323f]'}">${partySel.size ? pct : 0}%</b></div>
-      <div class="text-[10px]">🍀 행운 보너스(보상 +20%) 확률 <b>${Math.round(luckyChance(members) * 100)}%</b> • 권장 전투력을 넘길수록 성공 확률이 올라가요</div>
-      ${bar(power, ex.recPower, pct >= 70 ? '#52b867' : '#d9534f')}
-      <button class="px-btn px-btn-purple w-full py-1.5" ${partySel.size ? '' : 'disabled'} onclick="DG.depart()">⚔️ 출정!</button></div>`;
+  if (selExp) {
+    const st = STAGE_MAP[selExp], reg = STAGE_REGION[selExp], k = STAGE_KIND[st.kind];
+    const pct = members.length ? Math.round(stageWinRate(st, members) * 100) : 0;
+    const mons = [...new Set(st.enemies)].map(id => MON_MAP[id]);
+    html += `<div class="px-card p-2 space-y-1 ring-2 ring-[#9c5de0]"><div class="font-bold">👥 토벌대 편성 (최대 3명) — ${reg.name} · ${k.icon}${st.name}</div>
+      <div class="text-[10px] leading-snug">${st.desc}</div>
+      ${mons.map(m => `<div class="text-[10px] px-card px-1.5 py-0.5">${m.icon} <b>${m.name}</b>${st.enemies.filter(x => x === m.id).length > 1 ? ' ×' + st.enemies.filter(x => x === m.id).length : ''} — ⚔️${m.atk} 🛡️${m.def} ❤️${m.hp} ⏱️${m.spd}초${m.skill ? ` • ✨${m.skillName || ''} (${SKILL_TXT[m.skill]})` : ''}</div>`).join('')}
+      ${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => {
+        const cc = classCombat(exclCls(e));
+        return `<label class="px-card flex items-start gap-2 text-[11px] px-2 py-1 ${partySel.has(e.id) ? 'ring-2 ring-[#9c5de0]' : ''}"><input type="checkbox" class="mt-1" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})">
+          <span class="flex-1 min-w-0"><b>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name}</b> <span class="text-[10px]">${e.heroId ? '영웅' : CLASS_MAP[e.cls].name} • 전투력 <b>${powerOf(e)}</b>${cc.role ? ` • ${cc.role}` : ''}</span>
+          <span class="block text-[10px]">⚔️${e.atk.toFixed(0)} 🛡️${e.def.toFixed(0)} ❤️${e.hp.toFixed(0)} 🍀${(e.luck || 0).toFixed(0)}</span></span></label>`;
+      }).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
+      <div class="text-[11px]">파티 전투력 <b>${partyPower(members)}</b>${gmBonus().partyPowerMult > 1 ? ` <span class="text-[10px]">(길드장 +${Math.round((gmBonus().partyPowerMult - 1) * 100)}%)</span>` : ''}${staffEffect('powerMult') > 1 ? ` <span class="text-[10px]">(경비대장 +${Math.round((staffEffect('powerMult') - 1) * 100)}%)</span>` : ''} • 예상 승률 <b class="${pct >= 70 ? 'text-[#2f8243]' : 'text-[#b8323f]'}">${pct}%</b></div>
+      ${bar(pct, 100, pct >= 70 ? '#52b867' : pct >= 40 ? '#e0a83a' : '#d9534f')}
+      <div class="text-[10px]">🍀 행운 보너스(보상 +${Math.round((EXP_CFG.luckyBonus || 0.2) * 100)}%) 확률 <b>${Math.round(luckyChance(members) * 100)}%</b> • 이기면 토벌대 전원 성장 (⚔️+${k.growth.atk} 🛡️+${k.growth.def} ❤️+${k.growth.hp} 🍀+${k.growth.luck}) • 쓰러진 대원은 요양</div>
+      <div class="flex gap-1"><button class="px-btn flex-1 py-1.5" onclick="DG.selectExp('${st.id}')">취소</button>
+      <button class="px-btn px-btn-purple flex-[3] py-1.5" ${partySel.size && !rest ? '' : 'disabled'} onclick="DG.depart()">${rest ? `🏕️ 재정비 중 (${Math.ceil(state.expRest)}초)` : '⚔️ 출정!'}</button></div></div>`;
   }
+  html += EXPEDITIONS_DATA.map(reg => {
+    const rOk = regionAvailable(reg), boss = state.cleared[reg.id] || 0;
+    const unl = [...reg.unlocksFac.map(id => FAC_MAP[id] && FAC_MAP[id].icon + FAC_MAP[id].name), ...reg.unlocksDec.map(id => DEC_MAP[id] && DEC_MAP[id].icon + DEC_MAP[id].name), ...reg.unlocksGuest.map(id => GUEST_MAP[id] && '👤' + GUEST_MAP[id].name)].filter(Boolean);
+    const stages = rOk ? reg.stages.map(st => {
+      const ok = stageAvailable(st), cnt = state.cleared[st.id] || 0, sel = selExp === st.id, k = STAGE_KIND[st.kind];
+      return `<div class="px-card px-2 py-1 ${ok ? '' : 'opacity-60'} ${sel ? 'ring-2 ring-[#9c5de0]' : ''}">
+        <div class="flex justify-between gap-1 items-center"><span class="text-[11px]">${ok ? k.icon : '🔒'} <span class="text-[10px] text-[#6b35a8]">${k.label}</span> <b>${st.name}</b></span><span class="text-[10px] shrink-0">${cnt ? `✅ ${cnt}회` : ''}</span></div>
+        <div class="text-[10px]">${enemyLine(st)} • 보상 ${fmt(Math.round(st.rewardGold * (cnt ? rr.gold : 1)))}G ★${Math.round(st.rewardFame * (cnt ? rr.fame : 1))}${cnt ? ' (재토벌)' : ''}</div>
+        ${ok ? `<button class="px-btn ${sel ? 'px-btn-purple' : ''} px-2 py-0.5 text-[10px] mt-0.5" onclick="DG.selectExp('${st.id}')">${sel ? '✔ 선택됨' : '이 단계 선택'}</button>` : `<div class="text-[10px] font-bold text-[#b8323f]">${stageLockText(st)}</div>`}</div>`;
+    }).join('') : `<div class="text-[10px] font-bold text-[#b8323f]">${stageLockText(reg.stages[0])}</div>`;
+    return `<div class="px-card p-2 space-y-1 ${rOk ? '' : 'opacity-60'}">
+      <div class="flex justify-between gap-1"><b>${boss ? '🏆' : rOk ? '🗺️' : '🔒'} ${reg.name}</b><span class="text-[10px]">📍${reg.floorLabel} • ${reg.reqTier}등급부터</span></div>
+      ${unl.length ? `<div class="text-[10px] text-[#6b35a8]">${boss ? '해금 완료' : '👑 보스 첫 토벌 시 해금'}: ${unl.join(', ')}</div>` : ''}
+      <div class="space-y-1">${stages}</div></div>`;
+  }).join('');
   openModal('⚔️ 미궁 토벌', html, { refresh: renderSubjugation });
-}
-function renderSynergy() { openModal('🔗 콤보 시너지 도감', comboDexHtml()); }
+}function renderSynergy() { openModal('🔗 콤보 시너지 도감', comboDexHtml()); }
 function comboDexHtml() {
   const activeIds = new Set(layoutStats.active.map(a => a.combo.id));
   const typeName = { adjacent_horizontal: '좌우 인접', adjacent_chain: '3연속 한 줄', same_floor: '같은 층', vertical_stack: '위아래 수직' };
@@ -690,6 +707,25 @@ function integrityCheck() {
     (h.req.facilities || []).forEach(r => { if (!allTags.has(r.tag)) errs.push(`영웅 ${h.id}: 없는 시설 태그 ${r.tag}`); });
     h.likes.forEach(t => { if (!allTags.has(t)) errs.push(`영웅 ${h.id}: 없는 선호 태그 ${t}`); });
   });
+  // 토벌: 단계·몬스터·도트
+  const kinds = Object.keys(EXP_CFG.stageKinds || {}), seenStage = new Set();
+  EXPEDITIONS_DATA.forEach(r => {
+    if (!Array.isArray(r.stages) || !r.stages.length) errs.push(`토벌 ${r.id}: 단계 없음`);
+    (r.stages || []).forEach(s => {
+      if (seenStage.has(s.id) || EXP_MAP[s.id]) errs.push(`토벌 단계 id 중복: ${s.id}`); seenStage.add(s.id);
+      if (!kinds.includes(s.kind)) errs.push(`토벌 ${s.id}: 알 수 없는 단계 ${s.kind}`);
+      if (!s.enemies || !s.enemies.length || s.enemies.length > ENEMY_SLOTS.length) errs.push(`토벌 ${s.id}: 몬스터 수는 1~${ENEMY_SLOTS.length}`);
+      (s.enemies || []).forEach(id => { if (!MON_MAP[id]) errs.push(`토벌 ${s.id}: 없는 몬스터 ${id}`); });
+    });
+  });
+  Object.keys(EXP_CFG.classCombat || {}).length || errs.push('토벌: classCombat 없음');
+  EXCL_CLASSES.forEach(c => { if (!EXP_CFG.classCombat[c.id]) errs.push(`토벌: 직업 ${c.id} 의 전투 방식(classCombat) 없음`); });
+  MONSTERS_DATA.forEach(m => {
+    if (!m.rows || !m.rows.length) { errs.push(`몬스터 ${m.id}: 도트 없음`); return; }
+    if (m.keys.length !== m.pal.length) errs.push(`몬스터 ${m.id}: keys 와 pal 개수가 다름`);
+    m.rows.forEach((row, y) => { if (row.length !== m.rows[0].length) errs.push(`몬스터 ${m.id}: ${y}번째 줄 길이가 다름`); [...row].forEach(ch => { if (ch !== '.' && !m.keys.includes(ch)) errs.push(`몬스터 ${m.id}: 팔레트에 없는 글자 ${ch}`); }); });
+    if (m.skill && !['aoe', 'power'].includes(m.skill)) errs.push(`몬스터 ${m.id}: 알 수 없는 기술 ${m.skill}`);
+  });
   return errs;
 }
 function renderDevtools() {
@@ -764,7 +800,7 @@ const TUT = [
   { text: '손님 만족도는 0에서 시작해 원하는 시설을 이용할 때마다 올라요. 100을 채우면 😊만족 손님! 만족 손님이 쌓이면 새 시설·새 손님이 해금돼요. 하단 [📖 도감]에서 다음 목표를 확인해 보세요.', wait: 'dex', pulse: 'dock-btn-dex' },
   { text: '길드가 좁아지면 넓혀요! 열린 칸 바로 옆, 맨 위층의 위(🏗️ 증축), 맨 아래층의 아래(⛏️ 굴착)를 누르면 공사할 수 있어요. 돈이 모이면 한 번 넓혀 보세요.', wait: 'dig' },
   { text: '손님 중 머리 위에 🗡️파란 배지가 있는 건 용병이에요. 머무는 동안 캐릭터를 누르거나 [🛡️ 용병단]에서 고용하세요!', wait: 'hire', pulse: 'dock-btn-exclusive' },
-  { text: '고용한 용병은 길드 시설을 이용하며 저절로 강해져요. [⚔️ 토벌]에서 토벌을 고르고 파티를 편성해 출정해 보세요! 처음 클리어하면 새 시설이 열려요.', wait: 'expedition', pulse: 'dock-btn-subjugation' },
+  { text: '고용한 용병은 길드 시설을 이용하며 저절로 강해져요. [⚔️ 토벌]에서 단계를 고르고 파티를 편성해 출정해 보세요! 지역 보스를 처음 쓰러뜨리면 새 시설이 열려요.', wait: 'expedition', pulse: 'dock-btn-subjugation' },
   { text: '기본은 끝이에요! 💡 왼쪽 위 📜길드 의뢰를 하나씩 해결하면 보상이 나와요. 시설을 나란히 지으면 숨은 🔗콤보가, 구역에 맞게 지으면 ★보너스가 붙어요. 막히면 상단 [❓ 안내서]를 펼쳐 보세요. 건승을 빕니다!', btn: '시작하기' }
 ];
 // 각 wait 단계를 이미 해냈는지 (해냈으면 자동으로 다음 단계)
@@ -774,7 +810,7 @@ const TUT_DONE = {
   inn: () => hasUpperLodging(),
   dig: () => !!state.tutDug,
   hire: () => state.exclusives.some(e => !e.heroId),
-  expedition: () => clearedCount() > 0 || !!state.activeExp
+  expedition: () => Object.keys(state.cleared).length > 0
 };
 function tutorialSync() {
   let moved = false;
@@ -916,7 +952,7 @@ function updateDockBadges() {
   $('dock-excl-badge').textContent = `(${state.exclusives.length})${vm ? ` +${vm}🍺` : ''}`;
   const offer = HEROES_DATA.some(h => state.heroes[h.id] && state.heroes[h.id].offer);
   $('dock-hero-badge').textContent = `(${HEROES_DATA.filter(h => state.heroes[h.id] && state.heroes[h.id].joined).length}/${HEROES_DATA.length})${offer ? ' 🤝!' : ''}`;
-  $('dock-btn-subjugation').textContent = state.activeExp ? '⚔️ 토벌 (진행 중)' : '⚔️ 토벌';
+  $('dock-btn-subjugation').textContent = state.expRest > 0 ? '⚔️ 토벌 (재정비)' : '⚔️ 토벌';
   // 떠돌이 상인 측면 탭: 와 있는 동안 남은 시간 표시
   const pa = typeof peddlerAgent === 'function' ? peddlerAgent() : null, here = !!(pa && pa.stayLeft > 0 && !inTitle);
   $('peddler-tab').classList.toggle('hidden', !here);
@@ -982,13 +1018,16 @@ const DG = {
   },
   selectExp(id) { selExp = selExp === id ? null : id; SoundFX.click(); renderSubjugation(); },
   toggleParty(id) { if (partySel.has(id)) partySel.delete(id); else if (partySel.size < 3) partySel.add(id); renderSubjugation(); },
-  depart() { if (selExp && partySel.size) { startExpedition(selExp, [...partySel]); partySel.clear(); selExp = null; } },
+  depart() { if (selExp && partySel.size && startBattle(selExp, [...partySel])) { partySel.clear(); selExp = null; } },
+  battleSpeed(v) { if (B) B.mul = v; [1, 2, 4].forEach(n => { const el = $('bspd-' + n); if (el) el.classList.toggle('px-btn-gold', n === v); }); },
+  battleSkip() { if (B) battleSkipAll(); },
+  battleClose() { SoundFX.click(); closeBattle(); },
   jsonView(k) { jsonView = k; renderDevtools(); },
   cheat(k) {
     if (k === 'gold') state.gold += 5000;
     if (k === 'fame') state.fame += 200;
     if (k === 'day') { state.time = Math.floor(state.time) + 1 + (state.time % 1); }
-    if (k === 'exp') EXPEDITIONS_DATA.forEach(ex => { state.cleared[ex.id] = state.cleared[ex.id] || 1; });
+    if (k === 'exp') EXPEDITIONS_DATA.forEach(ex => { state.cleared[ex.id] = state.cleared[ex.id] || 1; ex.stages.forEach(s => { state.cleared[s.id] = state.cleared[s.id] || 1; }); });
     if (k === 'merc') spawnMerc();
     if (k === 'ticket') state.inviteTickets++;
     if (k === 'export') {

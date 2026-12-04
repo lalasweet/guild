@@ -60,7 +60,7 @@ function newState() {
     tierIdx: 0,
     discovered: [],
     cleared: {},
-    activeExp: null,
+    expRest: 0,
     exclusives: [],
     nextExclId: 1,
     heroes: {},
@@ -130,7 +130,10 @@ function loadGame() {
     // 방문 수 해금 도입 전 세이브: 이미 만난 손님은 예전처럼 해금된 상태 유지
     if (!state.guestVisits) state.guestVisits = {};
     Object.keys(state.metGuests || {}).forEach(id => { if (state.guestVisits[id] == null) state.guestVisits[id] = 999; });
-    if (state.activeExp) state.activeExp.party.forEach(id => { const e = exclById(id); if (e) e.away = true; });
+    // 구버전 세이브: 시간제 원정 → 진행 중이던 원정은 취소하고 대원 복귀, 지역 클리어 → 세 단계 클리어로
+    if (state.activeExp) { state.activeExp.party.forEach(id => { const e = exclById(id); if (e) e.away = false; }); delete state.activeExp; }
+    if (typeof state.expRest !== 'number') state.expRest = 0;
+    if (typeof migrateCleared === 'function') migrateCleared();
     return true;
   } catch (e) { return false; }
 }
@@ -176,7 +179,7 @@ function lockReason(item) {
   if ((state.run || 1) < minRunOf(item.id)) return `🔁 ${minRunOf(item.id)}회차부터 등장`;
   const u = item.unlock || {};
   if (u.type === 'rank') return `협회 ${u.rank}등급 달성 시 해금`;
-  if (u.type === 'expedition') return `토벌 「${EXP_MAP[u.expeditionId] ? EXP_MAP[u.expeditionId].name : u.expeditionId}」 클리어 시 해금`;
+  if (u.type === 'expedition') return `토벌 「${EXP_MAP[u.expeditionId] ? EXP_MAP[u.expeditionId].name : u.expeditionId}」 보스 토벌 시 해금`;
   if (u.type === 'guest') {
     const nm = GUEST_MAP[u.guestId] ? GUEST_MAP[u.guestId].name : u.guestId, need = u.visits || 1;
     return need > 1 ? `손님 「${nm}」 ${need}번 방문 시 해금 (${Math.min(need, guestVisitsOf(u.guestId))}/${need})` : `손님 「${nm}」이(가) 처음 찾아오면 해금`;
@@ -219,7 +222,8 @@ const powerFormula = () => `공격×${POWER_W.atk} + 방어×${POWER_W.def} + �
 const GM_NEUTRAL = { incomeMult: 1, hireCostMult: 1, partyPowerMult: 1, mercSpawnMult: 1, expRewardMult: 1, heroHireBonus: 0 };
 const gmBonus = () => (state.gmType && GM_MAP[state.gmType] ? Object.assign({}, GM_NEUTRAL, GM_MAP[state.gmType].bonus) : GM_NEUTRAL);
 const hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
-const clearedCount = () => Object.keys(state.cleared).length;
+// 보스까지 토벌한 지역 수 (state.cleared 에는 단계 id 도 함께 들어 있음)
+const clearedCount = () => EXPEDITIONS_DATA.filter(r => state.cleared[r.id]).length;
 function guildScore() {
   return Math.floor(state.fame * 2 + layoutStats.totalCharm + layoutStats.active.length * 40 + clearedCount() * 120);
 }

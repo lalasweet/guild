@@ -57,7 +57,7 @@ function frame(now) {
   if (hudT > 0.25) {
     hudT = 0; updateHUD(); checkPromotion(); updateDockBadges();
     const open = !$('modal-overlay').classList.contains('hidden');
-    if (open && modalRefresher === renderSubjugation && state.activeExp) {
+    if (open && modalRefresher === renderSubjugation && (state.expRest > 0 || subjRestShown)) {
       const body = $('modal-body'), st = body.scrollTop;
       renderSubjugation(); body.scrollTop = st;
     }

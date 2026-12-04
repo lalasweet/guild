@@ -12,7 +12,9 @@ $DEC = (Read-GameData 'decorations').decorations
 $GU  = Read-GameData 'guests'
 $CB  = (Read-GameData 'combos').combos
 $CFG = Read-GameData 'config'
-$EXP = (Read-GameData 'expeditions').expeditions
+$EXPD = Read-GameData 'expeditions'
+$EXP = $EXPD.expeditions
+$MON = (Read-GameData 'monsters').monsters
 $CL  = Read-GameData 'classes'
 $HE  = Read-GameData 'heroes'
 $QD  = Read-GameData 'quests'
@@ -24,6 +26,7 @@ $facName = @{}; $FAC | ForEach-Object { $facName[$_.id] = $_.name }
 $decName = @{}; $DEC | ForEach-Object { $decName[$_.id] = $_.name }
 $guestName = @{}; $GU.guestTypes | ForEach-Object { $guestName[$_.id] = $_.name }
 $expName = @{}; $i = 0; $EXP | ForEach-Object { $i++; $expName[$_.id] = "토벌 $i $($_.name)" }
+$monName = @{}; $MON | ForEach-Object { $monName[$_.id] = $_.name }
 $questName = @{}; $QD.quests | ForEach-Object { $questName[$_.id] = $_.title }
 $zoneName = @{}; $CFG.zones | ForEach-Object { $zoneName[$_.id] = ($_.name -replace ' 구역', '' -replace ' 직결', '') }
 $clsName = @{}; $CL.classes | ForEach-Object { $clsName[$_.id] = $_.name }
@@ -153,7 +156,7 @@ Add-Line ''
 # 2. 시설
 Add-Line "## 2. 시설 $($FAC.Count)종 (이동 장치 $(@($FAC | Where-Object { $_.category -eq 'transit' }).Count) + 시설 $facN)"
 Add-Line ''
-Add-Line '해금: **기본** 처음부터 · **등급** 협회 등급 · **토벌** 토벌 첫 성공 · **○○ 만족 N명** 그 손님을 N명 만족시키기 · **상인** 떠돌이 상인에게 구매 · **의뢰** 길드 의뢰 보상'
+Add-Line '해금: **기본** 처음부터 · **등급** 협회 등급 · **토벌** 그 지역 보스 첫 토벌 · **○○ 만족 N명** 그 손님을 N명 만족시키기 · **상인** 떠돌이 상인에게 구매 · **의뢰** 길드 의뢰 보상'
 Add-Line '수익·매력은 Lv.1 기준이에요.'
 Add-Line ''
 Add-Line "### 이동 장치 ($(@($FAC | Where-Object { $_.category -eq 'transit' }).Count))"
@@ -265,17 +268,41 @@ Add-Line '---'
 Add-Line ''
 
 # 5. 토벌
-Add-Line "## 5. 토벌 $($EXP.Count)종"
+$stageCount = ($EXP | ForEach-Object { $_.stages.Count } | Measure-Object -Sum).Sum
+Add-Line "## 5. 토벌 지역 $($EXP.Count)곳 · 단계 $($stageCount)개"
 Add-Line ''
-Add-Line '| 토벌 | 장소 | 등급 | 권장 전투력 | 시간 | 보상 | 첫 성공 해금 |'
-Add-Line '|---|---|---|---|---|---|---|'
+Add-Line "지역마다 잡몹 → 중간 보스 → 보스 3단계. 앞 단계를 깨야 다음 단계가 열리고, 지역은 앞 지역 보스를 잡고 협회 등급이 되면 열려요. 출정하면 게임이 멈추고 자동 전투 화면이 나와요(1×·2×·4×·건너뛰기). 이기면 토벌대 전원이 성장하고, 다시 깨면 보상은 골드 ×$($EXPD.repeatRewardMult.gold) · 명성 ×$($EXPD.repeatRewardMult.fame). 출정 뒤 $($EXPD.restSec)초 재정비, $($EXPD.maxBattleSec)초 안에 못 이기면 패배."
+Add-Line ''
+Add-Line '| 지역 | 장소 | 등급 | 보스 첫 토벌 해금 |'
+Add-Line '|---|---|---|---|'
 foreach ($e in $EXP) {
   $un = @(); $un += @($e.unlocksFac | ForEach-Object { $facName[$_] }); $un += @($e.unlocksDec | ForEach-Object { $decName[$_] }); $un += @($e.unlocksGuest | ForEach-Object { "손님 $($guestName[$_])" })
   $more = @($FAC | Where-Object { $_.unlock.type -eq 'expedition' -and $_.unlock.expeditionId -eq $e.id -and $e.unlocksFac -notcontains $_.id } | ForEach-Object { $_.name })
   $more += @($GU.guestTypes | Where-Object { $_.unlock.type -eq 'expedition' -and $_.unlock.expeditionId -eq $e.id -and $e.unlocksGuest -notcontains $_.id } | ForEach-Object { "손님 $($_.name)" })
   $un += $more
-  Add-Line "| $($expName[$e.id]) | $($e.floorLabel) | $($e.reqTier) | $($e.recPower) | $($e.durationSec)초 | $($e.rewardGold)G · 명성 $($e.rewardFame) | $(($un | Where-Object { $_ }) -join ' · ') |"
+  Add-Line "| $($expName[$e.id]) | $($e.floorLabel) | $($e.reqTier) | $(($un | Where-Object { $_ }) -join ' · ') |"
 }
+Add-Line ''
+Add-Line '| 단계 | 구분 | 몬스터 | 첫 보상 | 승리 성장 (공·방·체·운) |'
+Add-Line '|---|---|---|---|---|'
+foreach ($e in $EXP) {
+  foreach ($s in $e.stages) {
+    $k = $EXPD.stageKinds.($s.kind); $g = $k.growth
+    $mons = ($s.enemies | Group-Object | ForEach-Object { $n = $monName[$_.Name]; if ($_.Count -gt 1) { "$n ×$($_.Count)" } else { $n } }) -join ' · '
+    Add-Line "| $($e.name) · $($s.name) | $($k.label) | $mons | $($s.rewardGold)G · 명성 $($s.rewardFame) | +$($g.atk) · +$($g.def) · +$($g.hp) · +$($g.luck) |"
+  }
+}
+Add-Line ''
+Add-Line '| 몬스터 | 구분 | 공격 | 방어 | 체력 | 공격 간격 | 기술 |'
+Add-Line '|---|---|---|---|---|---|---|'
+$sizeName = @{ mob = '잡몹'; mid = '중간 보스'; boss = '보스' }
+$skillName = @{ aoe = '3번째 공격마다 전체 공격'; power = '3번째 공격마다 강타' }
+foreach ($m in $MON) {
+  $sk = if ($m.skill) { "$($m.skillName) ($($skillName[$m.skill]))" } else { '' }
+  Add-Line "| $($m.name) | $($sizeName[$m.size]) | $($m.atk) | $($m.def) | $($m.hp) | $($m.spd)초 | $sk |"
+}
+Add-Line ''
+Add-Line ('직업별 전투: ' + (($EXPD.classCombat.PSObject.Properties | ForEach-Object { "$($clsName[$_.Name]) $($_.Value.role) ($($_.Value.interval)초)" }) -join ' · '))
 Add-Line ''
 Add-Line '---'
 Add-Line ''

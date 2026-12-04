@@ -10,14 +10,14 @@ GAME_DATA.quests = {
     { "id": "q_shop_12", "rank": "F", "icon": "🛍️", "title": "장 보러 오는 길드", "desc": "상점이 있어야 모험가들이 지갑을 열죠. 쇼핑 시설을 늘려 봐요.", "goal": { "type": "stat", "stat": "shop", "value": 15 }, "reward": { "gold": 400, "fame": 10 } },
     { "id": "q_happy_10", "rank": "F", "icon": "😊", "title": "첫 단골손님", "desc": "만족도 100을 채운 손님이 '최고의 길드'라고 소문을 내 줄 거예요.", "goal": { "type": "happy", "value": 10 }, "reward": { "tickets": 1 } },
     { "id": "q_merc_1", "rank": "F", "icon": "🗡️", "title": "우리 길드 소속 용병", "desc": "용병 관리에서 첫 소속 용병을 고용해 보세요. 토벌에 꼭 필요해요.", "goal": { "type": "mercs", "value": 1 }, "reward": { "gold": 500 } },
-    { "id": "q_exp1", "rank": "F", "icon": "⚔️", "title": "첫 토벌 의뢰", "desc": "협회가 첫 토벌을 맡겼어요. 용병을 보내 「슬라임 동굴 정화」에 성공해 보세요.", "goal": { "type": "expedition", "id": "exp_1" }, "reward": { "fame": 20, "recipes": 1 } },
+    { "id": "q_exp1", "rank": "F", "icon": "⚔️", "title": "첫 토벌 의뢰", "desc": "협회가 첫 토벌을 맡겼어요. 용병을 보내 「슬라임 동굴」 끝의 킹 슬라임까지 토벌해 보세요.", "goal": { "type": "expedition", "id": "exp_1" }, "reward": { "fame": 20, "recipes": 1 } },
 
     { "id": "q_combat_15", "rank": "E", "icon": "⚔️", "title": "강한 길드의 조건", "desc": "훈련장과 장비 상점으로 길드의 전투력을 키워요.", "goal": { "type": "stat", "stat": "combat", "value": 40 }, "reward": { "gold": 800 } },
     { "id": "q_fac_12", "rank": "E", "icon": "🏘️", "title": "북적이는 길드", "desc": "시설 30개! 이제 제법 길드다운 모습이에요.", "goal": { "type": "facilities", "value": 30 }, "reward": { "gold": 1000 } },
     { "id": "q_combo_2", "rank": "E", "icon": "🔗", "title": "궁합 좋은 이웃", "desc": "어울리는 시설을 나란히 지으면 콤보가 생겨요. 콤보 4개를 찾아보세요.", "goal": { "type": "combos", "value": 4 }, "reward": { "recipes": 1, "gold": 500 } },
     { "id": "q_happy_100", "rank": "E", "icon": "😊", "title": "소문난 길드", "desc": "만족 손님 100명. 미궁 마을에 길드 소문이 퍼지기 시작해요.", "goal": { "type": "happy", "value": 100 }, "reward": { "gold": 1200, "tickets": 1 } },
     { "id": "q_floors_4", "rank": "E", "icon": "⛏️", "title": "더 넓게, 더 깊게", "desc": "증축이나 굴착으로 길드를 5개 층까지 넓혀요.", "goal": { "type": "floors", "value": 5 }, "reward": { "gold": 1000 } },
-    { "id": "q_exp2", "rank": "E", "icon": "⚔️", "title": "두 번째 토벌", "desc": "더 깊은 층의 토벌 의뢰가 들어왔어요.", "goal": { "type": "expedition", "id": "exp_2" }, "reward": { "fame": 30, "gold": 800 } },
+    { "id": "q_exp2", "rank": "E", "icon": "⚔️", "title": "두 번째 토벌", "desc": "「고블린 소굴」의 고블린 족장을 토벌해 달라는 의뢰가 들어왔어요.", "goal": { "type": "expedition", "id": "exp_2" }, "reward": { "fame": 30, "gold": 800 } },
 
     { "id": "q_statall_30", "rank": "D", "icon": "⚖️", "title": "균형 잡힌 길드", "desc": "휴식·쇼핑·전투 세 가지 모두 90 이상! 어느 손님이 와도 만족할 수 있게.", "goal": { "type": "statAll", "value": 90 }, "reward": { "gold": 2000, "recipes": 1 } },
     { "id": "q_lv3_6", "rank": "D", "icon": "⬆️", "title": "최고급 시설", "desc": "시설을 Lv.3까지 키우면 수익과 길드 스탯이 크게 올라요.", "goal": { "type": "level", "level": 3, "value": 6 }, "reward": { "gold": 2000 } },

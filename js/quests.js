@@ -20,7 +20,7 @@ function questProgress(q) {
     case 'guestHappy': return { cur: happyOf(g.guestId), need: n, text: `${GUEST_MAP[g.guestId] ? GUEST_MAP[g.guestId].icon + ' ' + GUEST_MAP[g.guestId].name : g.guestId} ${n}명 만족시키기` };
     case 'guestTypes': return { cur: GUEST_TYPES.filter(isUnlocked).length, need: n, text: `찾아오는 손님 ${n}종` };
     case 'rank': return { cur: state.tierIdx, need: tierIdxOf(g.rank), text: `협회 ${g.rank}등급 달성` };
-    case 'expedition': return { cur: state.cleared[g.id] ? 1 : 0, need: 1, text: `토벌 「${EXP_MAP[g.id] ? EXP_MAP[g.id].name : g.id}」 클리어` };
+    case 'expedition': return { cur: state.cleared[g.id] ? 1 : 0, need: 1, text: `토벌 「${EXP_MAP[g.id] ? EXP_MAP[g.id].name : g.id}」 보스 토벌` };
     case 'combos': return { cur: state.discovered.length, need: n, text: `🔗 콤보 ${n}개 발견` };
     case 'floors': return { cur: state.open.filter(Boolean).length, need: n, text: `길드 ${n}개 층으로 넓히기` };
     case 'reach': return { cur: nav.reachFloors.size, need: n, text: `계단으로 ${n}개 층 연결하기` };

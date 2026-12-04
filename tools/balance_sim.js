@@ -74,12 +74,13 @@ const BalanceSim = (() => {
   }
   function mercsAndExpeditions() {
     visitingMercs().forEach(a => { if (regularExclCount() < exclCapacity() && a.merc.cost < state.gold * 0.35) hireMercAgent(a.id); });
-    if (state.activeExp) return;
+    if (state.expRest > 0) return;
     const ready = state.exclusives.filter(e => !e.away && !(e.injured > 0)).sort((a, b) => powerOf(b) - powerOf(a)).slice(0, 3);
     if (!ready.length) return;
-    const pw = partyPower(ready);
-    const ex = EXPEDITIONS_DATA.filter(expAvailable).filter(e => successChance(pw, e.recPower) >= 0.55).pop();
-    if (ex) startExpedition(ex.id, ready.map(e => e.id));
+    // 열린 단계 중 예상 승률 55% 이상: 아직 못 깬 단계를 먼저, 없으면 가장 깊은 단계를 다시
+    const ok = Object.values(STAGE_MAP).filter(stageAvailable).filter(s => estimateWin(ready, s.enemies, 16) >= 0.55);
+    const st = ok.filter(s => !state.cleared[s.id]).pop() || ok.pop();
+    if (st) startBattle(st.id, ready.map(e => e.id));
   }
   function buyPeddler() {
     const a = peddlerAgent(); if (!a || !a.stock) return;
@@ -154,7 +155,7 @@ const BalanceSim = (() => {
           시설: pct(list.filter(x => FAC_MAP[x.id] === x || DEC_MAP[x.id] === x)) + '%', 손님: pct(list.filter(x => GUEST_MAP[x.id] === x)) + '%',
           골드: Math.round(state.gold), 누적수입: Math.round(state.totalGold), 등급: RANK_ORDER[state.tierIdx], 점수: guildScore(), 명성: Math.round(state.fame), 매력: layoutStats.totalCharm,
           만족손님: happyTotal(), 다녀간손님: leftTotal(), 평균만족: Math.round(avgSat() || 0), 지은시설: state.placements.filter(p => p.kind === 'facility' && !isTransit(p)).length,
-          층: state.open.filter(Boolean).length, 토벌: Object.keys(state.cleared).length,
+          층: state.open.filter(Boolean).length, 토벌: clearedCount(), 토벌단계: Object.values(STAGE_MAP).filter(s => state.cleared[s.id]).length,
           의뢰: Object.keys(state.questClaimed || {}).length, 레시피: (state.recipes || []).length, 길드스탯: layoutStats.guild ? `휴${Math.round(layoutStats.guild.rest)}/쇼${Math.round(layoutStats.guild.shop)}/전${Math.round(layoutStats.guild.combat)}` : ''
         });
         next++;

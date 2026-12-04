@@ -29,7 +29,10 @@ const SoundFX = (() => {
     build() { tone(220, 0.08, 'square', 0.05); tone(330, 0.09, 'square', 0.045, 0.07); tone(440, 0.1, 'triangle', 0.04, 0.14); },
     dig() { tone(110, 0.12, 'sawtooth', 0.05); tone(82, 0.14, 'sawtooth', 0.05, 0.1); },
     error() { tone(160, 0.15, 'square', 0.045); },
-    march() { [392, 392, 523].forEach((f, i) => tone(f, 0.12, 'square', 0.04, i * 0.12)); }
+    march() { [392, 392, 523].forEach((f, i) => tone(f, 0.12, 'square', 0.04, i * 0.12)); },
+    slash() { tone(880, 0.04, 'sawtooth', 0.025); tone(440, 0.06, 'square', 0.02, 0.03); },
+    hurt() { tone(140, 0.08, 'square', 0.035); tone(100, 0.08, 'sawtooth', 0.025, 0.04); },
+    heal() { tone(784, 0.07, 'triangle', 0.03); tone(1175, 0.1, 'triangle', 0.025, 0.06); }
   };
 })();
 
@@ -606,68 +609,10 @@ function genCandidate() {
   return e;
 }
 
-/* 토벌 — 파티 전투력이 권장 전투력을 넘을수록 성공 확률 상승, 운은 보상 증가 확률 */
+/* 토벌 — 실제 전투는 js/battle.js (지역 × 잡몹·중간 보스·보스 자동 전투). 여기는 파티 전투력 표시·행운 확률만 */
 const partyPower = members => Math.round(members.reduce((s, e) => s + powerOf(e), 0) * gmBonus().partyPowerMult * staffEffect('powerMult'));
-function successChance(power, rec) { const r = power / rec; return clamp(0.6 * r * r, 0.05, 0.98); }
-const LUCKY_BONUS = 0.2;
 const luckyChance = members => clamp(members.reduce((s, e) => s + (e.luck || 0), 0) * 0.012, 0, 0.6);
-function expAvailable(ex) {
-  const i = EXPEDITIONS_DATA.indexOf(ex);
-  if (i > 0 && !state.cleared[EXPEDITIONS_DATA[i - 1].id]) return false;
-  return state.tierIdx >= tierIdxOf(ex.reqTier);
-}
-function startExpedition(expId, partyIds) {
-  const ex = EXP_MAP[expId];
-  if (state.activeExp || !ex || !partyIds.length) return;
-  state.activeExp = { id: expId, party: partyIds.slice(), remaining: ex.durationSec, total: ex.durationSec };
-  partyIds.forEach(id => { const e = exclById(id); if (e) { e.away = true; removeExclAgent(id); } });
-  SoundFX.march();
-  tutorialEvent('expedition');
-  pushNews(`⚔️ 토벌대가 「${ex.name}」(으)로 출정했습니다!`);
-  showToast(`⚔️ ${ex.name} 출정!`);
-  closeModal();
-  updateDockBadges();
-  saveGame();
-}
-function resolveExpedition() {
-  const ae = state.activeExp, ex = EXP_MAP[ae.id];
-  const party = ae.party.map(exclById).filter(Boolean);
-  const power = partyPower(party);
-  const ok = Math.random() < successChance(power, ex.recPower);
-  const first = !state.cleared[ex.id];
-  state.activeExp = null;
-  party.forEach(e => { e.away = false; });
-  if (ok) {
-    const lucky = Math.random() < luckyChance(party);
-    const mult = gmBonus().expRewardMult * (lucky ? 1 + LUCKY_BONUS : 1);
-    const g = Math.round((first ? ex.rewardGold : ex.rewardGold * 0.4) * mult), f = Math.round((first ? ex.rewardFame : ex.rewardFame * 0.3) * mult);
-    state.gold += g; state.fame += f; state.totalGold += g;
-    state.cleared[ex.id] = (state.cleared[ex.id] || 0) + 1;
-    party.forEach(e => { e.atk += 1.5; e.def += 1; e.hp += 4; e.luck = (e.luck || 0) + 0.5; });
-    if (lucky) pushNews(`🍀 행운이 따랐습니다! 토벌 보상 +${Math.round(LUCKY_BONUS * 100)}%`);
-    const unlocks = [];
-    if (first) {
-      ex.unlocksFac.forEach(id => FAC_MAP[id] && unlocks.push(FAC_MAP[id].icon + FAC_MAP[id].name));
-      ex.unlocksDec.forEach(id => DEC_MAP[id] && unlocks.push(DEC_MAP[id].icon + DEC_MAP[id].name));
-      ex.unlocksGuest.forEach(id => GUEST_MAP[id] && unlocks.push('👤' + GUEST_MAP[id].name));
-    }
-    showEventBanner(lucky ? '🍀 토벌 대성공!' : '⚔️ 토벌 성공!', ex.name, `+${g}G ★+${f}` + (lucky ? ' (행운 +20%)' : '') + (unlocks.length ? ` • 해금: ${unlocks.join(', ')}` : ''));
-    pushNews(`🏆 토벌대가 「${ex.name}」에서 승리하고 귀환했습니다!` + (unlocks.length ? ` 신규 해금: ${unlocks.join(', ')}` : ''));
-    SoundFX.fanfare();
-    if (first) checkNewUnlocks(`⚔️ 「${ex.name}」 첫 토벌 성공`);
-    if (first) setTimeout(() => grantInvite(`「${ex.name}」 첫 토벌 기념`), 3800);
-  } else {
-    const f = Math.round(ex.rewardFame * 0.1);
-    state.fame += f;
-    party.forEach(e => { e.injured = 2; });
-    showEventBanner('💀 토벌 실패...', ex.name, `토벌대가 부상을 입고 후퇴했습니다. (2일 요양) ★+${f}`);
-    pushNews(`🩹 토벌대가 「${ex.name}」에서 패퇴했습니다. 훈련으로 전투력을 더 키워주세요.`);
-    SoundFX.error();
-  }
-  party.forEach(e => spawnExclAgent(e));
-  updateDockBadges();
-  saveGame();
-}
+const expAvailable = ex => regionAvailable(ex);
 
 /* 해금 알림 — 등급·토벌·손님·상인 등 어떤 이유든 새로 지을 수 있게 된 시설/장식을 알려줌 */
 const unlockables = () => [...FACILITIES_DATA.facilities, ...DECORATIONS_DATA.decorations];
@@ -893,5 +838,5 @@ function update(rdt) {
   }
   agents.slice().forEach(a => { updateAgent(a, dt); if (a.remove) despawn(a); });
   updateSocial(dt);
-  if (state.activeExp) { state.activeExp.remaining -= dt; if (state.activeExp.remaining <= 0) resolveExpedition(); }
+  if (state.expRest > 0) state.expRest = Math.max(0, state.expRest - dt);   // 토벌 후 재정비 시간
 }

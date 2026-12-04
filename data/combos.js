@@ -487,6 +487,149 @@ GAME_DATA.combos = {
       },
       "bonuses": { "incomeMult": 1.34, "charmAdd": 28, "satisfactionAdd": 10, "statGainMult": 1 },
       "discoveryReward": { "gold": 260, "fame": 24 }
+    },
+    {
+      "id": "bakery_breakfast",
+      "name": "빵과 수프의 아침",
+      "description": "갓 구운 빵 냄새가 옆 음식점 수프와 어우러져 아침 손님이 줄을 서요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "bakery" }, { "kind": "id", "value": "restaurant" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.22, "charmAdd": 16, "satisfactionAdd": 12, "statGainMult": 1 },
+      "discoveryReward": { "gold": 200, "fame": 18 }
+    },
+    {
+      "id": "quiet_prayer",
+      "name": "고요한 기도와 치유",
+      "description": "작은 기도실에서 마음을 다스리고 바로 옆 치유 성당에서 몸을 돌봐요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "prayer_shrine" }, { "kind": "id", "value": "healing_chapel" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.24, "charmAdd": 22, "satisfactionAdd": 18, "statGainMult": 1 },
+      "discoveryReward": { "gold": 260, "fame": 24 }
+    },
+    {
+      "id": "witch_greenhouse",
+      "name": "마녀의 약초 온실",
+      "description": "온실에서 키운 약초를 사역마 상점의 부엉이들이 배달해요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "familiar_shop" }, { "kind": "id", "value": "greenhouse" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.26, "charmAdd": 20, "satisfactionAdd": 12, "statGainMult": 1 },
+      "discoveryReward": { "gold": 280, "fame": 24 }
+    },
+    {
+      "id": "mushroom_brew",
+      "name": "버섯 안주 양조장",
+      "description": "갓 딴 동굴 버섯 구이에 지하 양조장 흑맥주 한 잔!",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "mushroom_farm" }, { "kind": "id", "value": "brewery" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.28, "charmAdd": 20, "satisfactionAdd": 14, "statGainMult": 1 },
+      "discoveryReward": { "gold": 300, "fame": 26 }
+    },
+    {
+      "id": "beast_hunt_class",
+      "name": "마수 사냥 실전반",
+      "description": "조련장에서 익힌 마수의 습성을 소재점 해체 실습으로 확인해요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "beast_pen" }, { "kind": "id", "value": "monster_butcher" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.28, "charmAdd": 18, "satisfactionAdd": 10, "statGainMult": 1.1 },
+      "discoveryReward": { "gold": 320, "fame": 28 }
+    },
+    {
+      "id": "trap_survey",
+      "name": "함정 지도 탐사단",
+      "description": "함정 해제 훈련을 마친 모험가가 지도 상점에 함정 위치를 팔아요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "trap_school" }, { "kind": "id", "value": "map_shop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.26, "charmAdd": 18, "satisfactionAdd": 10, "statGainMult": 1.2 },
+      "discoveryReward": { "gold": 280, "fame": 24 }
+    },
+    {
+      "id": "auction_appraisal",
+      "name": "전설 경매 감정 라인",
+      "description": "감정소에서 진품 판정을 받은 전리품이 곧바로 경매대에 올라요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "grand_auction" }, { "kind": "id", "value": "appraisal_shop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.42, "charmAdd": 45, "satisfactionAdd": 18, "statGainMult": 1 },
+      "discoveryReward": { "gold": 650, "fame": 55 }
+    },
+    {
+      "id": "herb_greenhouse_line",
+      "name": "온실 약초원 단지",
+      "description": "온실에서 기른 약초가 약초 상점을 거쳐 연금술 공방으로 바로 들어가요.",
+      "rule": {
+        "type": "adjacent_chain",
+        "requires": [{ "kind": "id", "value": "greenhouse" }, { "kind": "id", "value": "herb_shop" }, { "kind": "id", "value": "alchemy_workshop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.36, "charmAdd": 32, "satisfactionAdd": 16, "statGainMult": 1 },
+      "discoveryReward": { "gold": 400, "fame": 34 }
+    },
+    {
+      "id": "rune_armory",
+      "name": "룬 무구 공방 거리",
+      "description": "대장간에서 벼린 무기에 룬을 새기고 마법 훈련장에서 바로 시험해요.",
+      "rule": {
+        "type": "adjacent_chain",
+        "requires": [{ "kind": "id", "value": "blacksmith" }, { "kind": "id", "value": "rune_forge" }, { "kind": "id", "value": "magic_training" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.4, "charmAdd": 38, "satisfactionAdd": 14, "statGainMult": 1.25 },
+      "discoveryReward": { "gold": 480, "fame": 40 }
+    },
+    {
+      "id": "familiar_ranch",
+      "name": "사역마 목장층",
+      "description": "조련장의 마수와 사역마 상점의 작은 동물들이 한 층에서 함께 지내요.",
+      "rule": {
+        "type": "same_floor",
+        "requires": [{ "kind": "id", "value": "beast_pen" }, { "kind": "id", "value": "familiar_shop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.24, "charmAdd": 18, "satisfactionAdd": 10, "statGainMult": 1.15 },
+      "discoveryReward": { "gold": 300, "fame": 26 }
+    },
+    {
+      "id": "world_tree_grove",
+      "name": "세계수 아래 정원층",
+      "description": "세계수의 그늘 아래 온실과 작은 정원이 이어져 층 전체가 숲이 돼요.",
+      "rule": {
+        "type": "same_floor",
+        "requires": [{ "kind": "id", "value": "world_tree_garden" }, { "kind": "id", "value": "greenhouse" }, { "kind": "id", "value": "small_garden" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.4, "charmAdd": 60, "satisfactionAdd": 30, "statGainMult": 1.1 },
+      "discoveryReward": { "gold": 700, "fame": 60 }
     }
   ]
 };

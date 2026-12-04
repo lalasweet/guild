@@ -2713,6 +2713,149 @@ window.GAME_DATA = {"config":{
       },
       "bonuses": { "incomeMult": 1.34, "charmAdd": 28, "satisfactionAdd": 10, "statGainMult": 1 },
       "discoveryReward": { "gold": 260, "fame": 24 }
+    },
+    {
+      "id": "bakery_breakfast",
+      "name": "빵과 수프의 아침",
+      "description": "갓 구운 빵 냄새가 옆 음식점 수프와 어우러져 아침 손님이 줄을 서요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "bakery" }, { "kind": "id", "value": "restaurant" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.22, "charmAdd": 16, "satisfactionAdd": 12, "statGainMult": 1 },
+      "discoveryReward": { "gold": 200, "fame": 18 }
+    },
+    {
+      "id": "quiet_prayer",
+      "name": "고요한 기도와 치유",
+      "description": "작은 기도실에서 마음을 다스리고 바로 옆 치유 성당에서 몸을 돌봐요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "prayer_shrine" }, { "kind": "id", "value": "healing_chapel" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.24, "charmAdd": 22, "satisfactionAdd": 18, "statGainMult": 1 },
+      "discoveryReward": { "gold": 260, "fame": 24 }
+    },
+    {
+      "id": "witch_greenhouse",
+      "name": "마녀의 약초 온실",
+      "description": "온실에서 키운 약초를 사역마 상점의 부엉이들이 배달해요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "familiar_shop" }, { "kind": "id", "value": "greenhouse" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.26, "charmAdd": 20, "satisfactionAdd": 12, "statGainMult": 1 },
+      "discoveryReward": { "gold": 280, "fame": 24 }
+    },
+    {
+      "id": "mushroom_brew",
+      "name": "버섯 안주 양조장",
+      "description": "갓 딴 동굴 버섯 구이에 지하 양조장 흑맥주 한 잔!",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "mushroom_farm" }, { "kind": "id", "value": "brewery" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.28, "charmAdd": 20, "satisfactionAdd": 14, "statGainMult": 1 },
+      "discoveryReward": { "gold": 300, "fame": 26 }
+    },
+    {
+      "id": "beast_hunt_class",
+      "name": "마수 사냥 실전반",
+      "description": "조련장에서 익힌 마수의 습성을 소재점 해체 실습으로 확인해요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "beast_pen" }, { "kind": "id", "value": "monster_butcher" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.28, "charmAdd": 18, "satisfactionAdd": 10, "statGainMult": 1.1 },
+      "discoveryReward": { "gold": 320, "fame": 28 }
+    },
+    {
+      "id": "trap_survey",
+      "name": "함정 지도 탐사단",
+      "description": "함정 해제 훈련을 마친 모험가가 지도 상점에 함정 위치를 팔아요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "trap_school" }, { "kind": "id", "value": "map_shop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.26, "charmAdd": 18, "satisfactionAdd": 10, "statGainMult": 1.2 },
+      "discoveryReward": { "gold": 280, "fame": 24 }
+    },
+    {
+      "id": "auction_appraisal",
+      "name": "전설 경매 감정 라인",
+      "description": "감정소에서 진품 판정을 받은 전리품이 곧바로 경매대에 올라요.",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "grand_auction" }, { "kind": "id", "value": "appraisal_shop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.42, "charmAdd": 45, "satisfactionAdd": 18, "statGainMult": 1 },
+      "discoveryReward": { "gold": 650, "fame": 55 }
+    },
+    {
+      "id": "herb_greenhouse_line",
+      "name": "온실 약초원 단지",
+      "description": "온실에서 기른 약초가 약초 상점을 거쳐 연금술 공방으로 바로 들어가요.",
+      "rule": {
+        "type": "adjacent_chain",
+        "requires": [{ "kind": "id", "value": "greenhouse" }, { "kind": "id", "value": "herb_shop" }, { "kind": "id", "value": "alchemy_workshop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.36, "charmAdd": 32, "satisfactionAdd": 16, "statGainMult": 1 },
+      "discoveryReward": { "gold": 400, "fame": 34 }
+    },
+    {
+      "id": "rune_armory",
+      "name": "룬 무구 공방 거리",
+      "description": "대장간에서 벼린 무기에 룬을 새기고 마법 훈련장에서 바로 시험해요.",
+      "rule": {
+        "type": "adjacent_chain",
+        "requires": [{ "kind": "id", "value": "blacksmith" }, { "kind": "id", "value": "rune_forge" }, { "kind": "id", "value": "magic_training" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.4, "charmAdd": 38, "satisfactionAdd": 14, "statGainMult": 1.25 },
+      "discoveryReward": { "gold": 480, "fame": 40 }
+    },
+    {
+      "id": "familiar_ranch",
+      "name": "사역마 목장층",
+      "description": "조련장의 마수와 사역마 상점의 작은 동물들이 한 층에서 함께 지내요.",
+      "rule": {
+        "type": "same_floor",
+        "requires": [{ "kind": "id", "value": "beast_pen" }, { "kind": "id", "value": "familiar_shop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.24, "charmAdd": 18, "satisfactionAdd": 10, "statGainMult": 1.15 },
+      "discoveryReward": { "gold": 300, "fame": 26 }
+    },
+    {
+      "id": "world_tree_grove",
+      "name": "세계수 아래 정원층",
+      "description": "세계수의 그늘 아래 온실과 작은 정원이 이어져 층 전체가 숲이 돼요.",
+      "rule": {
+        "type": "same_floor",
+        "requires": [{ "kind": "id", "value": "world_tree_garden" }, { "kind": "id", "value": "greenhouse" }, { "kind": "id", "value": "small_garden" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.4, "charmAdd": 60, "satisfactionAdd": 30, "statGainMult": 1.1 },
+      "discoveryReward": { "gold": 700, "fame": 60 }
     }
   ]
 },"decorations":{
@@ -2792,72 +2935,99 @@ window.GAME_DATA = {"config":{
     }
   ]
 },"expeditions":{
-  "schemaVersion": 1,
+  "schemaVersion": 2,
+  "note": "⚔️ 토벌 — 지역 5곳 × 3단계(잡몹 → 중간 보스 → 보스). 단계는 앞 단계를 깨야 열리고, 지역은 앞 지역 보스를 잡고 reqTier 등급이 되면 열림. unlocks* 는 보스 첫 토벌 때 풀림. 다시 깨면 보상 repeatRewardMult 배. enemies = data/monsters.js 의 id",
+  "restSec": 20,
+  "maxBattleSec": 90,
+  "repeatRewardMult": { "gold": 0.4, "fame": 0.3 },
+  "luckyBonus": 0.2,
+  "stageKinds": {
+    "mob":  { "label": "잡몹",      "icon": "🗡️", "growth": { "atk": 0.5, "def": 0.3, "hp": 1.5, "luck": 0.2 } },
+    "mid":  { "label": "중간 보스", "icon": "🛡️", "growth": { "atk": 1.0, "def": 0.6, "hp": 3.0, "luck": 0.3 } },
+    "boss": { "label": "보스",      "icon": "👑", "growth": { "atk": 1.5, "def": 1.0, "hp": 5.0, "luck": 0.5 } }
+  },
+  "classCombat": {
+    "warrior": { "role": "🛡️ 앞에서 막아 줌", "interval": 1.2, "aggro": 3, "fx": "slash" },
+    "ranger":  { "role": "🏹 약한 적부터 저격", "interval": 1.0, "aggro": 1, "fx": "arrow", "target": "lowest" },
+    "mage":    { "role": "🔮 적 전체 마법", "interval": 1.6, "aggro": 1, "fx": "orb", "aoe": 0.65 },
+    "cleric":  { "role": "✚ 다친 동료 치유", "interval": 1.4, "aggro": 2, "fx": "mace", "healBelow": 0.7, "healAtk": 1.2, "healMaxHp": 0.05 },
+    "fighter": { "role": "👊 빠른 연타", "interval": 0.8, "aggro": 2, "fx": "fist", "mult": 0.75 }
+  },
   "expeditions": [
     {
       "id": "exp_1",
-      "name": "슬라임 동굴 정화",
+      "name": "슬라임 동굴",
       "floorLabel": "얕은 동굴",
       "reqTier": "F",
-      "recPower": 60,
-      "durationSec": 14,
-      "rewardGold": 300,
-      "rewardFame": 25,
+      "theme": { "sky": "#2a3a3a", "ground": "#3d5a48", "accent": "#8ee06a" },
       "unlocksFac": ["herb_shop", "archery_range", "small_garden"],
       "unlocksDec": [],
-      "unlocksGuest": []
+      "unlocksGuest": [],
+      "stages": [
+        { "id": "exp_1_1", "kind": "mob",  "name": "슬라임 떼 쫓아내기", "desc": "동굴 입구를 막은 슬라임 무리를 치워요.", "enemies": ["slime", "slime", "slime"], "rewardGold": 120, "rewardFame": 8 },
+        { "id": "exp_1_2", "kind": "mid",  "name": "슬라임 기사",        "desc": "투구를 주워 쓴 슬라임이 부하를 거느리고 있어요.", "enemies": ["slime", "slime_knight", "slime"], "rewardGold": 250, "rewardFame": 15 },
+        { "id": "exp_1_3", "kind": "boss", "name": "킹 슬라임 정화",     "desc": "동굴 가장 깊은 곳, 왕관을 쓴 거대 슬라임.", "enemies": ["king_slime"], "rewardGold": 500, "rewardFame": 30 }
+      ]
     },
     {
       "id": "exp_2",
-      "name": "고블린 소굴 소탕",
+      "name": "고블린 소굴",
       "floorLabel": "버섯 습지",
       "reqTier": "F",
-      "recPower": 110,
-      "durationSec": 17,
-      "rewardGold": 520,
-      "rewardFame": 40,
+      "theme": { "sky": "#2a2a22", "ground": "#4a4a2c", "accent": "#c9a24a" },
       "unlocksFac": ["weapon_shop", "armor_shop", "monster_meat_shop", "monster_butcher"],
       "unlocksDec": ["knight_armor"],
-      "unlocksGuest": ["veteran"]
+      "unlocksGuest": ["veteran"],
+      "stages": [
+        { "id": "exp_2_1", "kind": "mob",  "name": "고블린 정찰대",   "desc": "습지를 어슬렁거리는 고블린 정찰병들.", "enemies": ["goblin", "goblin", "goblin"], "rewardGold": 250, "rewardFame": 15 },
+        { "id": "exp_2_2", "kind": "mid",  "name": "고블린 주술사",   "desc": "불꽃 주문을 쓰는 주술사가 경비병과 함께 있어요.", "enemies": ["goblin", "goblin_shaman", "goblin"], "rewardGold": 500, "rewardFame": 30 },
+        { "id": "exp_2_3", "kind": "boss", "name": "고블린 족장 소탕", "desc": "뿔 투구를 쓴 족장이 소굴 왕좌를 지켜요.", "enemies": ["goblin_chief"], "rewardGold": 1000, "rewardFame": 50 }
+      ]
     },
     {
       "id": "exp_3",
-      "name": "수정 미궁의 골렘 토벌",
+      "name": "수정 미궁",
       "floorLabel": "수정 동굴",
       "reqTier": "D",
-      "recPower": 165,
-      "durationSec": 20,
-      "rewardGold": 820,
-      "rewardFame": 60,
+      "theme": { "sky": "#1e2440", "ground": "#34406a", "accent": "#8ae0e8" },
       "unlocksFac": ["accessory_shop", "magic_teleporter", "magic_training", "alchemy_workshop"],
       "unlocksDec": ["mana_crystal_obelisk"],
-      "unlocksGuest": []
+      "unlocksGuest": [],
+      "stages": [
+        { "id": "exp_3_1", "kind": "mob",  "name": "수정 박쥐 무리", "desc": "반짝이는 날개로 빠르게 덤벼드는 박쥐들.", "enemies": ["crystal_bat", "crystal_bat", "crystal_bat"], "rewardGold": 800, "rewardFame": 30 },
+        { "id": "exp_3_2", "kind": "mid",  "name": "수정 전갈",      "desc": "단단한 수정 껍질에 독침까지 달린 전갈.", "enemies": ["crystal_bat", "crystal_scorpion", "crystal_bat"], "rewardGold": 1600, "rewardFame": 55 },
+        { "id": "exp_3_3", "kind": "boss", "name": "수정 골렘 토벌", "desc": "미궁의 수정을 먹고 자란 거대 골렘.", "enemies": ["crystal_golem"], "rewardGold": 3500, "rewardFame": 90 }
+      ]
     },
     {
       "id": "exp_4",
-      "name": "지하 검투왕 미노타우로스",
+      "name": "지하 검투장",
       "floorLabel": "암반 심층",
       "reqTier": "B",
-      "recPower": 260,
-      "durationSec": 24,
-      "rewardGold": 1600,
-      "rewardFame": 110,
+      "theme": { "sky": "#2e1c1c", "ground": "#5a3a2c", "accent": "#e04a4a" },
       "unlocksFac": ["brewery"],
       "unlocksDec": [],
-      "unlocksGuest": ["abyss_hunter"]
+      "unlocksGuest": ["abyss_hunter"],
+      "stages": [
+        { "id": "exp_4_1", "kind": "mob",  "name": "해골 검투사",       "desc": "끝나지 않는 시합을 이어 가는 해골들.", "enemies": ["skeleton_gladiator", "skeleton_gladiator", "skeleton_gladiator"], "rewardGold": 2500, "rewardFame": 50 },
+        { "id": "exp_4_2", "kind": "mid",  "name": "오크 투사",         "desc": "가시 주먹을 휘두르는 검투장 챔피언.", "enemies": ["skeleton_gladiator", "orc_brawler", "skeleton_gladiator"], "rewardGold": 5000, "rewardFame": 90 },
+        { "id": "exp_4_3", "kind": "boss", "name": "검투왕 미노타우로스", "desc": "대도끼를 든 지하 검투장의 왕.", "enemies": ["minotaur"], "rewardGold": 11000, "rewardFame": 150 }
+      ]
     },
     {
       "id": "exp_5",
-      "name": "잊혀진 서고의 리치 로드",
+      "name": "잊혀진 서고",
       "floorLabel": "고대 마력층",
       "reqTier": "A",
-      "recPower": 380,
-      "durationSec": 28,
-      "rewardGold": 2100,
-      "rewardFame": 140,
+      "theme": { "sky": "#1c1430", "ground": "#3b2a55", "accent": "#7affa0" },
       "unlocksFac": ["royal_lounge"],
       "unlocksDec": ["hero_statue"],
-      "unlocksGuest": []
+      "unlocksGuest": [],
+      "stages": [
+        { "id": "exp_5_1", "kind": "mob",  "name": "떠도는 마도서",  "desc": "스스로 날아다니며 주문을 쏘는 책들.", "enemies": ["flying_tome", "flying_tome", "flying_tome"], "rewardGold": 5000, "rewardFame": 80 },
+        { "id": "exp_5_2", "kind": "mid",  "name": "망령 사서",      "desc": "금서를 지키는 사서의 망령.", "enemies": ["flying_tome", "ghost_librarian", "flying_tome"], "rewardGold": 10000, "rewardFame": 140 },
+        { "id": "exp_5_3", "kind": "boss", "name": "리치 로드 토벌", "desc": "서고 가장 안쪽에서 금지된 마법을 완성한 리치.", "enemies": ["lich_lord"], "rewardGold": 22000, "rewardFame": 240 }
+      ]
     }
   ]
 },"guests":{
@@ -3553,14 +3723,14 @@ window.GAME_DATA = {"config":{
     { "id": "q_shop_12", "rank": "F", "icon": "🛍️", "title": "장 보러 오는 길드", "desc": "상점이 있어야 모험가들이 지갑을 열죠. 쇼핑 시설을 늘려 봐요.", "goal": { "type": "stat", "stat": "shop", "value": 15 }, "reward": { "gold": 400, "fame": 10 } },
     { "id": "q_happy_10", "rank": "F", "icon": "😊", "title": "첫 단골손님", "desc": "만족도 100을 채운 손님이 '최고의 길드'라고 소문을 내 줄 거예요.", "goal": { "type": "happy", "value": 10 }, "reward": { "tickets": 1 } },
     { "id": "q_merc_1", "rank": "F", "icon": "🗡️", "title": "우리 길드 소속 용병", "desc": "용병 관리에서 첫 소속 용병을 고용해 보세요. 토벌에 꼭 필요해요.", "goal": { "type": "mercs", "value": 1 }, "reward": { "gold": 500 } },
-    { "id": "q_exp1", "rank": "F", "icon": "⚔️", "title": "첫 토벌 의뢰", "desc": "협회가 첫 토벌을 맡겼어요. 용병을 보내 「슬라임 동굴 정화」에 성공해 보세요.", "goal": { "type": "expedition", "id": "exp_1" }, "reward": { "fame": 20, "recipes": 1 } },
+    { "id": "q_exp1", "rank": "F", "icon": "⚔️", "title": "첫 토벌 의뢰", "desc": "협회가 첫 토벌을 맡겼어요. 용병을 보내 「슬라임 동굴」 끝의 킹 슬라임까지 토벌해 보세요.", "goal": { "type": "expedition", "id": "exp_1" }, "reward": { "fame": 20, "recipes": 1 } },
 
     { "id": "q_combat_15", "rank": "E", "icon": "⚔️", "title": "강한 길드의 조건", "desc": "훈련장과 장비 상점으로 길드의 전투력을 키워요.", "goal": { "type": "stat", "stat": "combat", "value": 40 }, "reward": { "gold": 800 } },
     { "id": "q_fac_12", "rank": "E", "icon": "🏘️", "title": "북적이는 길드", "desc": "시설 30개! 이제 제법 길드다운 모습이에요.", "goal": { "type": "facilities", "value": 30 }, "reward": { "gold": 1000 } },
     { "id": "q_combo_2", "rank": "E", "icon": "🔗", "title": "궁합 좋은 이웃", "desc": "어울리는 시설을 나란히 지으면 콤보가 생겨요. 콤보 4개를 찾아보세요.", "goal": { "type": "combos", "value": 4 }, "reward": { "recipes": 1, "gold": 500 } },
     { "id": "q_happy_100", "rank": "E", "icon": "😊", "title": "소문난 길드", "desc": "만족 손님 100명. 미궁 마을에 길드 소문이 퍼지기 시작해요.", "goal": { "type": "happy", "value": 100 }, "reward": { "gold": 1200, "tickets": 1 } },
     { "id": "q_floors_4", "rank": "E", "icon": "⛏️", "title": "더 넓게, 더 깊게", "desc": "증축이나 굴착으로 길드를 5개 층까지 넓혀요.", "goal": { "type": "floors", "value": 5 }, "reward": { "gold": 1000 } },
-    { "id": "q_exp2", "rank": "E", "icon": "⚔️", "title": "두 번째 토벌", "desc": "더 깊은 층의 토벌 의뢰가 들어왔어요.", "goal": { "type": "expedition", "id": "exp_2" }, "reward": { "fame": 30, "gold": 800 } },
+    { "id": "q_exp2", "rank": "E", "icon": "⚔️", "title": "두 번째 토벌", "desc": "「고블린 소굴」의 고블린 족장을 토벌해 달라는 의뢰가 들어왔어요.", "goal": { "type": "expedition", "id": "exp_2" }, "reward": { "fame": 30, "gold": 800 } },
 
     { "id": "q_statall_30", "rank": "D", "icon": "⚖️", "title": "균형 잡힌 길드", "desc": "휴식·쇼핑·전투 세 가지 모두 90 이상! 어느 손님이 와도 만족할 수 있게.", "goal": { "type": "statAll", "value": 90 }, "reward": { "gold": 2000, "recipes": 1 } },
     { "id": "q_lv3_6", "rank": "D", "icon": "⬆️", "title": "최고급 시설", "desc": "시설을 Lv.3까지 키우면 수익과 길드 스탯이 크게 올라요.", "goal": { "type": "level", "level": 3, "value": 6 }, "reward": { "gold": 2000 } },
@@ -5096,6 +5266,370 @@ window.GAME_DATA = {"config":{
       ]
     }
   ]
+},"monsters":{
+  "schemaVersion": 1,
+  "note": "🐉 토벌 몬스터 — size: mob(잡몹) · mid(중간 보스) · boss(보스). atk 공격 · def 방어 · hp 체력 · spd 공격 간격(초). skill: aoe(3번째 공격마다 파티 전체) · power(3번째 공격마다 강타). 도트는 왼쪽(토벌대 쪽)을 봄, keys 의 n번째 글자 = pal 의 n번째 색, rows 의 . 은 빈칸",
+  "monsters": [
+    {
+      "id": "slime", "name": "슬라임", "icon": "🟢", "size": "mob",
+      "atk": 5, "def": 2, "hp": 22, "spd": 1.4,
+      "keys": "LMDWE", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20"],
+      "rows": [
+        "....MMMM.....",
+        "...MLLLLM....",
+        "..MLWWLLLM...",
+        ".MLWLLLLLMM..",
+        ".MLLLLLLLLMD.",
+        "MLEELEELLLMD.",
+        "MLEELEELLLMMD",
+        "MLLLLLLLLLMMD",
+        "MMLLLLLLLMMMD",
+        ".DMMMMMMMMMD.",
+        "..DDDDDDDDD.."
+      ]
+    },
+    {
+      "id": "slime_knight", "name": "슬라임 기사", "icon": "🛡️", "size": "mid",
+      "atk": 9, "def": 6, "hp": 80, "spd": 1.3, "skill": "power", "skillName": "방패 돌진",
+      "keys": "LMDWEHhSsGKR", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20", "c8d0dc", "7a8494", "e8ecf4", "9aa4b8", "f2bd41", "6b4226", "c94a46"],
+      "rows": [
+        ".......RR.......",
+        "......hHHh......",
+        ".....hHHHHh.....",
+        "....hHHHHHHh....",
+        "....hhhhhhhh....",
+        "...MLLLLLLLLM...",
+        "..MLWLLLLLLLMM..",
+        "..MLEELEELLLMMD.",
+        "S.MLEELEELLLLMD.",
+        "SsMLLLLLLLLLLMMD",
+        "SsMLLLLLLLLLLMMD",
+        "SsMMLLLLLLLLMMMD",
+        "GGGKMMMMMMMMMMD.",
+        ".K..DDDDDDDDDD.."
+      ]
+    },
+    {
+      "id": "king_slime", "name": "킹 슬라임", "icon": "👑", "size": "boss",
+      "atk": 13, "def": 7, "hp": 260, "spd": 1.6, "skill": "aoe", "skillName": "대지 강타",
+      "keys": "LMDWEGgRB", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20", "ffd84a", "c9962a", "e04a5a", "f39a9a"],
+      "rows": [
+        "........G...G...G......",
+        "........GG.GGG.GG......",
+        "........GGGGRGGGG......",
+        "........ggggggggg......",
+        "......MMMMMMMMMMMMM....",
+        "....MMLLLLLLLLLLLLMMM..",
+        "...MLLWWLLLLLLLLLLLMMD.",
+        "..MLWWLLLLLLLLLLLLLLMMD",
+        "..MLWLLLLLLLLLLLLLLLMMD",
+        ".MLLEEELLLEEELLLLLLLMMD",
+        ".MLLEWELLLEWELLLLLLLMMD",
+        ".MLLEEELLLEEELLLLLLLLMD",
+        "MLLBBLLLLLLLBBLLLLLLLMD",
+        "MLLLLLLEEEELLLLLLLLLMMD",
+        "MLLLLLLLEELLLLLLLLLLMMD",
+        "MLLLLLLLLLLLLLLLLLLMMMD",
+        "MMLLLLLLLLLLLLLLLLMMMDD",
+        ".MMMLLLLLLLLLLLLMMMMDD.",
+        "..DDMMMMMMMMMMMMMMMDD..",
+        "....DDDDDDDDDDDDDDD...."
+      ]
+    },
+    {
+      "id": "goblin", "name": "고블린", "icon": "👺", "size": "mob",
+      "atk": 8, "def": 3, "hp": 32, "spd": 1.1,
+      "keys": "GgdEeTBbKk", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "8a5539", "5a3a24", "c8d0dc", "7a8494"],
+      "rows": [
+        "....gGGGGg....",
+        "gg.gGGGGGGg.gg",
+        ".gGGGGGGGGGGg.",
+        "..gGeEGGeEGg..",
+        "..gGGGGGGGGg..",
+        "..gGTdTdTGGg..",
+        "...gGGGGGGg...",
+        "....BBBBBB....",
+        ".K.GBBbBBBG...",
+        "KkGGBBbBBBGG..",
+        ".k..BBbBBB.G..",
+        "....bbbbbb....",
+        "....gG..gG....",
+        "....gG..gG....",
+        "...bbb..bbb..."
+      ]
+    },
+    {
+      "id": "goblin_shaman", "name": "고블린 주술사", "icon": "🔥", "size": "mid",
+      "atk": 14, "def": 5, "hp": 100, "spd": 1.5, "skill": "aoe", "skillName": "화염 주문",
+      "keys": "GgdEeTBbWwFfYnR", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "6b35a8", "3b1f66", "e8e0d0", "b8b0a0", "ff9b3a", "e04a2a", "ffe699", "5a3a24", "c94a46"],
+      "rows": [
+        ".Y..............",
+        "FYF....WWWW.....",
+        "fFf...WwWWwW....",
+        ".n...WWWWWWWW...",
+        ".ngg.wWWWWWWw.gg",
+        ".n.gGGGGGGGGGGg.",
+        ".n.gGeEGGeEGGg..",
+        ".n.gGGGGGGGGGg..",
+        ".n..gGTdTdTGg...",
+        ".n...gGGGGGg....",
+        ".nG.BBBBBBBB....",
+        ".GgBBbBRBBbBB...",
+        ".n.BBBbBBBbBB...",
+        ".n.BBBbBBBbBBB..",
+        ".n.BBBBBBBBBBB..",
+        ".n.bbbbbbbbbbb..",
+        ".n...gG...gG....",
+        "....ddd..ddd...."
+      ]
+    },
+    {
+      "id": "goblin_chief", "name": "고블린 족장", "icon": "👹", "size": "boss",
+      "atk": 19, "def": 10, "hp": 380, "spd": 1.5, "skill": "power", "skillName": "몽둥이 내려찍기",
+      "keys": "GgdEeTHhXxBbCcRF", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "c8d0dc", "7a8494", "e8e0d0", "b8b0a0", "8a5539", "5a3a24", "a06a3a", "6a4224", "c94a46", "4a3a3a"],
+      "rows": [
+        "....X..............X..",
+        "....Xx............xX..",
+        ".....Xx..hHHHHh..xX...",
+        "......xhHHHHHHHHhx....",
+        ".......hHHHHHHHHHh....",
+        "......hhhhhhhhhhhhh...",
+        "..gg..gGGGGGGGGGGGg.gg",
+        "...gGgGeEGGGGeEGGGgGg.",
+        "....gGGGGGGGGGGGGGGg..",
+        ".....gGTdTdTdTGGGGg...",
+        ".CC...gGGGGGGGGGGg....",
+        "CCCc..FFFFFFFFFFFFFF..",
+        "CCcc.GgBBBBBBBBBBBBgG.",
+        ".ccGGgBBBBRBBBBBBBBgGG",
+        "..cGg.BBBBBBBBBBBBB.gG",
+        "..c...BBBBbbbbBBBBB...",
+        "..c...bbbbbbbbbbbbb...",
+        "..c....gGGg...gGGg....",
+        "..c....gGGg...gGGg....",
+        "......dddddd.dddddd..."
+      ]
+    },
+    {
+      "id": "crystal_bat", "name": "수정 박쥐", "icon": "🦇", "size": "mob",
+      "atk": 13, "def": 4, "hp": 45, "spd": 0.9,
+      "keys": "PpdCcEW", "pal": ["9a6ad8", "5a3a90", "2c1f50", "bfe0ff", "7ab0e0", "ff5a7a", "ffffff"],
+      "rows": [
+        ".......C.......",
+        "......CcC......",
+        "P....pPPPp....P",
+        "PP..pPPPPPp..PP",
+        "pPP.PEPPEPP.PPp",
+        ".pPPPPPPPPPPPPp",
+        "..pPPPWPWPPPPp.",
+        "...pdPPPPPPdp..",
+        "....d.pPPp.d..."
+      ]
+    },
+    {
+      "id": "crystal_scorpion", "name": "수정 전갈", "icon": "🦂", "size": "mid",
+      "atk": 22, "def": 16, "hp": 200, "spd": 1.3, "skill": "power", "skillName": "수정 독침",
+      "keys": "CcdWE", "pal": ["8ae0e8", "3aa0b0", "1f5a70", "e8ffff", "ff5a7a"],
+      "rows": [
+        "...........ccc.....",
+        "..........cWCCc....",
+        "..............CCc..",
+        "...............CCc.",
+        "................CC.",
+        "..cC...........CCc.",
+        ".cWCc.......CCCCc..",
+        "cCCc.cCCCCCCCCCCc..",
+        ".cCc.CECCCCCCCCCCc.",
+        "..ccCCCCCCCCCCCCCCc",
+        "....cCdCdCdCdCdCdc.",
+        "...c.c.c.c.c.c.c..."
+      ]
+    },
+    {
+      "id": "crystal_golem", "name": "수정 골렘", "icon": "💎", "size": "boss",
+      "atk": 30, "def": 24, "hp": 800, "spd": 1.8, "skill": "aoe", "skillName": "수정 파편 폭발",
+      "keys": "RrdCcWE", "pal": ["9a8a9a", "6a5a70", "3a3048", "bfe0ff", "6ab0e8", "ffffff", "7affea"],
+      "rows": [
+        "......C.........C.......",
+        ".....CcC.......CcC......",
+        "....CcWcC.rrr.CcWcC.....",
+        "....rRRRRrRRRrRRRRRr....",
+        "...rRRRRRRRRRRRRRRRRr...",
+        "..rRRRRrRRRRRRRRrRRRRr..",
+        "..rRRRrREERRREERrRRRRr..",
+        "..rRRRrRRRRRRRRRrRRRRr..",
+        ".rRRRRrrRRddRRRrrRRRRRr.",
+        ".rRRRr.rrRRRRRrr.rRRRRr.",
+        ".rRRr..rRRCcRRRRr..rRRr.",
+        "rRRRr..rRCWcRRRRr..rRRRr",
+        "rRRRr..rRRCcRRRRr..rRRRr",
+        "rRRr...rRRRRRRRRr...rRRr",
+        "rRRRr..rRRRRRRRRr..rRRRr",
+        ".rRRRr.rRRRRRRRRr.rRRRr.",
+        ".rrrr..rrRRRRRRrr..rrrr.",
+        ".......rRRRr.rRRRr......",
+        ".......rRRRr.rRRRr......",
+        "......rRRRRr.rRRRRr.....",
+        "......dddddd.dddddd....."
+      ]
+    },
+    {
+      "id": "skeleton_gladiator", "name": "해골 검투사", "icon": "💀", "size": "mob",
+      "atk": 24, "def": 12, "hp": 110, "spd": 1.2,
+      "keys": "WwdRSsBbGH", "pal": ["f0ead8", "b8b0a0", "6a6460", "e04a4a", "c8d0dc", "7a8494", "8a5539", "5a3a24", "f2bd41", "c94a46"],
+      "rows": [
+        ".......HHH......",
+        "......SSSSs.....",
+        ".....SWWWWWs....",
+        ".....WRWWRWW....",
+        ".....WWWWWWW..S.",
+        "......WdWdW...S.",
+        ".......WWW....S.",
+        ".BBB...wWw....S.",
+        "BBGBB.wWWWw...S.",
+        "BGGGBwW.w.Ww..S.",
+        "BBGBB.wWwWw..GGG",
+        ".BBB..W.w.W...s.",
+        "......wWWWw.....",
+        ".......w.w......",
+        "......w...w.....",
+        "......W...W.....",
+        ".....ww...ww...."
+      ]
+    },
+    {
+      "id": "orc_brawler", "name": "오크 투사", "icon": "💪", "size": "mid",
+      "atk": 38, "def": 24, "hp": 380, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
+      "keys": "GgdETHBbSsR", "pal": ["8aa070", "5a7048", "34442c", "ff4a4a", "f8f4e0", "2a2a2a", "6b4226", "3a2418", "c8d0dc", "7a8494", "c94a46"],
+      "rows": [
+        ".......HHH.......",
+        "......HHHHH......",
+        ".....gGGGGGg.....",
+        "....gGGGGGGGg....",
+        "....gERGGERGg....",
+        "....gGGGGGGGg....",
+        "....gGTGGGTGg....",
+        ".....gGdddGg.....",
+        "...gggGGGGGggg...",
+        "..gGGGGGGGGGGGg..",
+        ".gGGgGGGGGGGgGGg.",
+        "SgGg.GGGGGGG.gGgS",
+        "sSSs.gGGGGGg.sSSs",
+        ".ss..RRRRRRR..ss.",
+        ".....BBBBBBB.....",
+        ".....BBb.bBB.....",
+        ".....BB...BB.....",
+        ".....gG...gG.....",
+        "....bbb...bbb...."
+      ]
+    },
+    {
+      "id": "minotaur", "name": "미노타우로스", "icon": "🐂", "size": "boss",
+      "atk": 52, "def": 34, "hp": 1300, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
+      "keys": "BbdFXxENGAaWRr", "pal": ["8a5539", "5a3a24", "3a2418", "c08a5a", "f0e8d0", "b8a888", "ff3a3a", "2a1a14", "f2bd41", "c8d0dc", "7a8494", "6a4224", "c94a46", "8c2f2f"],
+      "rows": [
+        "XX..................XX",
+        ".Xx................xX.",
+        "..Xx...bbbbbbbbb..xX..",
+        "...XxbbBBBBBBBBBbbxX..",
+        "....xBBBBBBBBBBBBBx...",
+        "....BBEBBBBBBEBBBBb...",
+        "....BBBBBBBBBBBBBBb...",
+        ".....BBFFFFFFFFBBb....",
+        ".....BFNFFFFNFFBb.....",
+        "......FFFFGGFFFb......",
+        ".......FFFFFFFb.......",
+        "AAA.bbBBBBBBBBBBbb....",
+        "AAAabBBBBBBBBBBBBBb...",
+        "AAaWBBBFFFFFFFBBBBBb..",
+        ".a.WBBFFFFFFFFFBBBBb..",
+        "...WbBBFFFFFFFBBb.Bb..",
+        "...WbBBBFFFFFBBBb.Bb..",
+        "...W.bBBBBBBBBBb..BB..",
+        "...W..RRRRRRRRR...bb..",
+        "...W..rRRRRRRRr.......",
+        "......BBBb.bBBBb......",
+        "......BBBb.bBBBb......",
+        "......BBb...bBBb......",
+        ".....ddddd..ddddd....."
+      ]
+    },
+    {
+      "id": "flying_tome", "name": "떠도는 마도서", "icon": "📖", "size": "mob",
+      "atk": 32, "def": 10, "hp": 130, "spd": 1,
+      "keys": "PpWwERYL", "pal": ["6b35a8", "3b1f66", "fff7e2", "d8c8a0", "1a1020", "e04a5a", "ffe066", "c9b285"],
+      "rows": [
+        "P............P",
+        "PP..........PP",
+        "PWWW......WWWP",
+        "PWwWW....WWwWP",
+        "PWWwWWWWWWwWWP",
+        "PWwWWYYYYWWwWP",
+        "PWWWYERRYWWWWP",
+        "PWwWYRRRYWWwWP",
+        "PWWWWYYYYWWWWP",
+        "PWwWWWWWWWWwWP",
+        "PWWWWWLLWWWWWP",
+        "PPpppPPPPpppPP",
+        ".pp..pppp..pp."
+      ]
+    },
+    {
+      "id": "ghost_librarian", "name": "망령 사서", "icon": "👻", "size": "mid",
+      "atk": 50, "def": 26, "hp": 520, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
+      "keys": "WwdEGBbP", "pal": ["e8f4ff", "a8c8e8", "6a88b0", "1a2a40", "f2bd41", "8a5539", "5a3a24", "fff7e2"],
+      "rows": [
+        "......wwwww.....",
+        "....wwWWWWWww...",
+        "...wWWWWWWWWWw..",
+        "..wWWWWWWWWWWWw.",
+        "..wWGGGWGGGWWWw.",
+        "..wWGEGWGEGWWWw.",
+        "..wWGGGWGGGWWWw.",
+        "..wWWWWWWWWWWWw.",
+        "..wWWWWddWWWWWw.",
+        ".wWWWWWWWWWWWWWw",
+        "BBBWWWWWWWWWWWWw",
+        "BPbwWWWWWWWWWWWw",
+        "BPbWWWWWWWWWWWWw",
+        "BBBwWWWWWWWWWWw.",
+        ".wWWWWWWWWWWWWw.",
+        ".wWWWWWWWWWWWw..",
+        "..wWWwWWWwWWw...",
+        "..wW.wWW.wWw....",
+        "..w...ww..w....."
+      ]
+    },
+    {
+      "id": "lich_lord", "name": "리치 로드", "icon": "☠️", "size": "boss",
+      "atk": 70, "def": 42, "hp": 2000, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
+      "keys": "WwdERGgPpqOoN", "pal": ["f0ead8", "b8b0a0", "5a5048", "1a1020", "7affa0", "f2bd41", "b8862a", "6b35a8", "3b1f66", "24123d", "7affa0", "2fbf6a", "5a3a24"],
+      "rows": [
+        ".oOo.....G..G..G.......",
+        "oOOOo....GGGGGGG.......",
+        "oOOOo....GgGgGgG.......",
+        ".oOo....pWWWWWWWp......",
+        "..N....pWWWWWWWWWp.....",
+        "..N...pWWEEWWWEEWWp....",
+        "..N...pWWERWWWERWWp....",
+        "..N...pWWWWWdWWWWWp....",
+        "..N...ppWWWWWWWWWpp....",
+        "..N..pPPwWdWdWdWwPPp...",
+        "..N.pPPPPwwwwwwwPPPPp..",
+        "..NpPPPPPPGGGGPPPPPPPp.",
+        ".WWWPPPPPPPGGPPPPPPPPPp",
+        ".WwNpPPPPPPGGPPPPPPPPPp",
+        "..N.pPPPPPPPPPPPPPPPPp.",
+        "..N.pPPPPPPPPPPPPPPPPp.",
+        "..N.pPPPpPPPPPPpPPPPPp.",
+        "..NpPPPPpPPPPPPpPPPPPPp",
+        "..NpPPPPpPPPPPPpPPPPPPp",
+        "..NpPPPPPPPPPPPPPPPPPPp",
+        "..NppPpPpPpPpPpPpPpPppp",
+        "..N.qqqqqqqqqqqqqqqqqq."
+      ]
+    }
+  ]
 }};
 </script>
   <script>
@@ -5111,6 +5645,8 @@ const FACILITIES_DATA = GAME_DATA.facilities;
 const COMBO_DATA = GAME_DATA.combos;
 const DECORATIONS_DATA = GAME_DATA.decorations;
 const EXPEDITIONS_DATA = GAME_DATA.expeditions.expeditions;
+const EXP_CFG = GAME_DATA.expeditions;
+const MONSTERS_DATA = GAME_DATA.monsters.monsters;
 const NEED_ICON = GAME_DATA.guests.needIcons;
 const GUEST_TYPES = GAME_DATA.guests.guestTypes;
 const HEROES_DATA = GAME_DATA.heroes.heroes;
@@ -5276,7 +5812,7 @@ function newState() {
     tierIdx: 0,
     discovered: [],
     cleared: {},
-    activeExp: null,
+    expRest: 0,
     exclusives: [],
     nextExclId: 1,
     heroes: {},
@@ -5346,7 +5882,10 @@ function loadGame() {
     // 방문 수 해금 도입 전 세이브: 이미 만난 손님은 예전처럼 해금된 상태 유지
     if (!state.guestVisits) state.guestVisits = {};
     Object.keys(state.metGuests || {}).forEach(id => { if (state.guestVisits[id] == null) state.guestVisits[id] = 999; });
-    if (state.activeExp) state.activeExp.party.forEach(id => { const e = exclById(id); if (e) e.away = true; });
+    // 구버전 세이브: 시간제 원정 → 진행 중이던 원정은 취소하고 대원 복귀, 지역 클리어 → 세 단계 클리어로
+    if (state.activeExp) { state.activeExp.party.forEach(id => { const e = exclById(id); if (e) e.away = false; }); delete state.activeExp; }
+    if (typeof state.expRest !== 'number') state.expRest = 0;
+    if (typeof migrateCleared === 'function') migrateCleared();
     return true;
   } catch (e) { return false; }
 }
@@ -5392,7 +5931,7 @@ function lockReason(item) {
   if ((state.run || 1) < minRunOf(item.id)) return `🔁 ${minRunOf(item.id)}회차부터 등장`;
   const u = item.unlock || {};
   if (u.type === 'rank') return `협회 ${u.rank}등급 달성 시 해금`;
-  if (u.type === 'expedition') return `토벌 「${EXP_MAP[u.expeditionId] ? EXP_MAP[u.expeditionId].name : u.expeditionId}」 클리어 시 해금`;
+  if (u.type === 'expedition') return `토벌 「${EXP_MAP[u.expeditionId] ? EXP_MAP[u.expeditionId].name : u.expeditionId}」 보스 토벌 시 해금`;
   if (u.type === 'guest') {
     const nm = GUEST_MAP[u.guestId] ? GUEST_MAP[u.guestId].name : u.guestId, need = u.visits || 1;
     return need > 1 ? `손님 「${nm}」 ${need}번 방문 시 해금 (${Math.min(need, guestVisitsOf(u.guestId))}/${need})` : `손님 「${nm}」이(가) 처음 찾아오면 해금`;
@@ -5435,7 +5974,8 @@ const powerFormula = () => `공격×${POWER_W.atk} + 방어×${POWER_W.def} + �
 const GM_NEUTRAL = { incomeMult: 1, hireCostMult: 1, partyPowerMult: 1, mercSpawnMult: 1, expRewardMult: 1, heroHireBonus: 0 };
 const gmBonus = () => (state.gmType && GM_MAP[state.gmType] ? Object.assign({}, GM_NEUTRAL, GM_MAP[state.gmType].bonus) : GM_NEUTRAL);
 const hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
-const clearedCount = () => Object.keys(state.cleared).length;
+// 보스까지 토벌한 지역 수 (state.cleared 에는 단계 id 도 함께 들어 있음)
+const clearedCount = () => EXPEDITIONS_DATA.filter(r => state.cleared[r.id]).length;
 function guildScore() {
   return Math.floor(state.fame * 2 + layoutStats.totalCharm + layoutStats.active.length * 40 + clearedCount() * 120);
 }
@@ -7365,7 +7905,10 @@ const SoundFX = (() => {
     build() { tone(220, 0.08, 'square', 0.05); tone(330, 0.09, 'square', 0.045, 0.07); tone(440, 0.1, 'triangle', 0.04, 0.14); },
     dig() { tone(110, 0.12, 'sawtooth', 0.05); tone(82, 0.14, 'sawtooth', 0.05, 0.1); },
     error() { tone(160, 0.15, 'square', 0.045); },
-    march() { [392, 392, 523].forEach((f, i) => tone(f, 0.12, 'square', 0.04, i * 0.12)); }
+    march() { [392, 392, 523].forEach((f, i) => tone(f, 0.12, 'square', 0.04, i * 0.12)); },
+    slash() { tone(880, 0.04, 'sawtooth', 0.025); tone(440, 0.06, 'square', 0.02, 0.03); },
+    hurt() { tone(140, 0.08, 'square', 0.035); tone(100, 0.08, 'sawtooth', 0.025, 0.04); },
+    heal() { tone(784, 0.07, 'triangle', 0.03); tone(1175, 0.1, 'triangle', 0.025, 0.06); }
   };
 })();
 
@@ -7942,68 +8485,10 @@ function genCandidate() {
   return e;
 }
 
-/* 토벌 — 파티 전투력이 권장 전투력을 넘을수록 성공 확률 상승, 운은 보상 증가 확률 */
+/* 토벌 — 실제 전투는 js/battle.js (지역 × 잡몹·중간 보스·보스 자동 전투). 여기는 파티 전투력 표시·행운 확률만 */
 const partyPower = members => Math.round(members.reduce((s, e) => s + powerOf(e), 0) * gmBonus().partyPowerMult * staffEffect('powerMult'));
-function successChance(power, rec) { const r = power / rec; return clamp(0.6 * r * r, 0.05, 0.98); }
-const LUCKY_BONUS = 0.2;
 const luckyChance = members => clamp(members.reduce((s, e) => s + (e.luck || 0), 0) * 0.012, 0, 0.6);
-function expAvailable(ex) {
-  const i = EXPEDITIONS_DATA.indexOf(ex);
-  if (i > 0 && !state.cleared[EXPEDITIONS_DATA[i - 1].id]) return false;
-  return state.tierIdx >= tierIdxOf(ex.reqTier);
-}
-function startExpedition(expId, partyIds) {
-  const ex = EXP_MAP[expId];
-  if (state.activeExp || !ex || !partyIds.length) return;
-  state.activeExp = { id: expId, party: partyIds.slice(), remaining: ex.durationSec, total: ex.durationSec };
-  partyIds.forEach(id => { const e = exclById(id); if (e) { e.away = true; removeExclAgent(id); } });
-  SoundFX.march();
-  tutorialEvent('expedition');
-  pushNews(`⚔️ 토벌대가 「${ex.name}」(으)로 출정했습니다!`);
-  showToast(`⚔️ ${ex.name} 출정!`);
-  closeModal();
-  updateDockBadges();
-  saveGame();
-}
-function resolveExpedition() {
-  const ae = state.activeExp, ex = EXP_MAP[ae.id];
-  const party = ae.party.map(exclById).filter(Boolean);
-  const power = partyPower(party);
-  const ok = Math.random() < successChance(power, ex.recPower);
-  const first = !state.cleared[ex.id];
-  state.activeExp = null;
-  party.forEach(e => { e.away = false; });
-  if (ok) {
-    const lucky = Math.random() < luckyChance(party);
-    const mult = gmBonus().expRewardMult * (lucky ? 1 + LUCKY_BONUS : 1);
-    const g = Math.round((first ? ex.rewardGold : ex.rewardGold * 0.4) * mult), f = Math.round((first ? ex.rewardFame : ex.rewardFame * 0.3) * mult);
-    state.gold += g; state.fame += f; state.totalGold += g;
-    state.cleared[ex.id] = (state.cleared[ex.id] || 0) + 1;
-    party.forEach(e => { e.atk += 1.5; e.def += 1; e.hp += 4; e.luck = (e.luck || 0) + 0.5; });
-    if (lucky) pushNews(`🍀 행운이 따랐습니다! 토벌 보상 +${Math.round(LUCKY_BONUS * 100)}%`);
-    const unlocks = [];
-    if (first) {
-      ex.unlocksFac.forEach(id => FAC_MAP[id] && unlocks.push(FAC_MAP[id].icon + FAC_MAP[id].name));
-      ex.unlocksDec.forEach(id => DEC_MAP[id] && unlocks.push(DEC_MAP[id].icon + DEC_MAP[id].name));
-      ex.unlocksGuest.forEach(id => GUEST_MAP[id] && unlocks.push('👤' + GUEST_MAP[id].name));
-    }
-    showEventBanner(lucky ? '🍀 토벌 대성공!' : '⚔️ 토벌 성공!', ex.name, `+${g}G ★+${f}` + (lucky ? ' (행운 +20%)' : '') + (unlocks.length ? ` • 해금: ${unlocks.join(', ')}` : ''));
-    pushNews(`🏆 토벌대가 「${ex.name}」에서 승리하고 귀환했습니다!` + (unlocks.length ? ` 신규 해금: ${unlocks.join(', ')}` : ''));
-    SoundFX.fanfare();
-    if (first) checkNewUnlocks(`⚔️ 「${ex.name}」 첫 토벌 성공`);
-    if (first) setTimeout(() => grantInvite(`「${ex.name}」 첫 토벌 기념`), 3800);
-  } else {
-    const f = Math.round(ex.rewardFame * 0.1);
-    state.fame += f;
-    party.forEach(e => { e.injured = 2; });
-    showEventBanner('💀 토벌 실패...', ex.name, `토벌대가 부상을 입고 후퇴했습니다. (2일 요양) ★+${f}`);
-    pushNews(`🩹 토벌대가 「${ex.name}」에서 패퇴했습니다. 훈련으로 전투력을 더 키워주세요.`);
-    SoundFX.error();
-  }
-  party.forEach(e => spawnExclAgent(e));
-  updateDockBadges();
-  saveGame();
-}
+const expAvailable = ex => regionAvailable(ex);
 
 /* 해금 알림 — 등급·토벌·손님·상인 등 어떤 이유든 새로 지을 수 있게 된 시설/장식을 알려줌 */
 const unlockables = () => [...FACILITIES_DATA.facilities, ...DECORATIONS_DATA.decorations];
@@ -8229,7 +8714,520 @@ function update(rdt) {
   }
   agents.slice().forEach(a => { updateAgent(a, dt); if (a.remove) despawn(a); });
   updateSocial(dt);
-  if (state.activeExp) { state.activeExp.remaining -= dt; if (state.activeExp.remaining <= 0) resolveExpedition(); }
+  if (state.expRest > 0) state.expRest = Math.max(0, state.expRest - dt);   // 토벌 후 재정비 시간
+}
+// ===== js/battle.js =====
+/* =========================================================================
+   ⚔️ 토벌 전투 — 지역(5) × 단계(잡몹·중간 보스·보스) 자동 전투
+   - simulateBattle: 능력치로 전투를 끝까지 계산해 사건 목록(타임라인)을 만듦
+   - startBattle: 결과를 바로 저장에 반영한 뒤, 전투 화면에서 타임라인을 재생 (게임은 멈춤)
+   - 데이터: data/expeditions.js (지역·단계·직업별 전투 방식) · data/monsters.js (몬스터 능력치·도트)
+   ========================================================================= */
+const MON_MAP = {}; MONSTERS_DATA.forEach(m => { MON_MAP[m.id] = m; });
+const STAGE_MAP = {}, STAGE_REGION = {};
+EXPEDITIONS_DATA.forEach(r => r.stages.forEach(s => { STAGE_MAP[s.id] = s; STAGE_REGION[s.id] = r; }));
+const STAGE_KIND = EXP_CFG.stageKinds;
+const exclCls = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).cls : e.cls) || 'warrior';
+const exclWeapon = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).weapon : (CLASS_MAP[e.cls] || {}).weapon) || 'sword';
+const classCombat = cls => EXP_CFG.classCombat[cls] || EXP_CFG.classCombat.warrior;
+
+/* ── 열림 조건 ── */
+function regionAvailable(r) {
+  const i = EXPEDITIONS_DATA.indexOf(r);
+  if (i > 0 && !state.cleared[EXPEDITIONS_DATA[i - 1].id]) return false;
+  return state.tierIdx >= tierIdxOf(r.reqTier);
+}
+function stageAvailable(s) {
+  const r = STAGE_REGION[s.id], i = r.stages.indexOf(s);
+  return regionAvailable(r) && (i === 0 || !!state.cleared[r.stages[i - 1].id]);
+}
+function stageLockText(s) {
+  const r = STAGE_REGION[s.id], ri = EXPEDITIONS_DATA.indexOf(r), i = r.stages.indexOf(s);
+  if (ri > 0 && !state.cleared[EXPEDITIONS_DATA[ri - 1].id]) return `「${EXPEDITIONS_DATA[ri - 1].name}」 보스 토벌 필요`;
+  if (state.tierIdx < tierIdxOf(r.reqTier)) return `협회 ${r.reqTier}등급 필요`;
+  if (i > 0 && !state.cleared[r.stages[i - 1].id]) return `「${r.stages[i - 1].name}」 먼저 클리어`;
+  return '';
+}
+// 구버전 세이브(지역 단위 토벌): 이미 깬 지역은 세 단계 모두 깬 것으로
+function migrateCleared() {
+  EXPEDITIONS_DATA.forEach(r => { if (state.cleared[r.id]) r.stages.forEach(s => { if (!state.cleared[s.id]) state.cleared[s.id] = 1; }); });
+}
+
+/* ── 자동 전투 계산 ── */
+function battleUnits(party, enemyIds) {
+  const mult = gmBonus().partyPowerMult * staffEffect('powerMult');
+  const P = party.map((e, i) => {
+    const cls = exclCls(e), cc = classCombat(cls), hp = e.hp * mult;
+    return { side: 0, slot: i, ref: e, name: e.name, cls, cc, weapon: exclWeapon(e), atk: e.atk * mult, def: e.def * mult, hp, maxHp: hp, luck: e.luck || 0, interval: cc.interval, aggro: cc.aggro || 1 };
+  });
+  const E = enemyIds.map((id, i) => { const m = MON_MAP[id]; return { side: 1, slot: i, mon: m, name: m.name, atk: m.atk, def: m.def, hp: m.hp, maxHp: m.hp, luck: 0, interval: m.spd, skill: m.skill || null, n: 0 }; });
+  return P.concat(E).map((u, k) => Object.assign(u, { k }));
+}
+function battleHit(a, d, mult) {
+  let dmg = a.atk * a.atk / (a.atk + d.def) * mult * rand(0.9, 1.1);
+  const crit = Math.random() < clamp(a.luck * 0.008, 0, 0.35);
+  if (crit) dmg *= 1.6;
+  dmg = Math.max(1, Math.round(dmg));
+  d.hp = Math.max(0, d.hp - dmg);
+  return { k: d.k, dmg, crit, hp: d.hp };
+}
+function aggroPick(list) {
+  let r = Math.random() * list.reduce((s, u) => s + u.aggro, 0);
+  for (const u of list) { r -= u.aggro; if (r <= 0) return u; }
+  return list[list.length - 1];
+}
+// 결과: { units, events:[{t,type:'atk'|'aoe'|'heal',src,skill,hits:[{k,dmg|amt,crit,hp}]}], win, time, timeout, ko:[용병 id] }
+function simulateBattle(party, enemyIds) {
+  const U = battleUnits(party, enemyIds), ev = [], maxT = EXP_CFG.maxBattleSec || 90;
+  U.forEach(u => { u.next = u.interval * (u.side ? rand(0.5, 0.9) : rand(0.25, 0.6)); });
+  const alive = s => U.filter(u => u.side === s && u.hp > 0);
+  let t = 0, win = null;
+  while (win === null) {
+    const act = U.filter(u => u.hp > 0).reduce((a, b) => (b.next < a.next ? b : a));
+    t = act.next;
+    if (t > maxT) { t = maxT; win = false; break; }
+    act.next += act.interval;
+    const foes = alive(1 - act.side), friends = alive(act.side);
+    let e;
+    if (act.side === 0) {
+      const cc = act.cc;
+      const hurt = cc.healBelow ? friends.filter(f => f.hp / f.maxHp < cc.healBelow).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] : null;
+      if (hurt) {
+        const amt = Math.round(act.atk * (cc.healAtk || 1) + hurt.maxHp * (cc.healMaxHp || 0));
+        hurt.hp = Math.min(hurt.maxHp, hurt.hp + amt);
+        e = { t, type: 'heal', src: act.k, hits: [{ k: hurt.k, amt, hp: hurt.hp }] };
+      } else if (cc.aoe) e = { t, type: 'aoe', src: act.k, hits: foes.map(f => battleHit(act, f, cc.aoe)) };
+      else {
+        const tg = cc.target === 'lowest' ? foes.reduce((a, b) => (b.hp < a.hp ? b : a)) : foes[0];
+        e = { t, type: 'atk', src: act.k, hits: [battleHit(act, tg, cc.mult || 1)] };
+      }
+    } else {
+      act.n++;
+      const sk = act.skill && act.n % 3 === 0 ? act.skill : null;
+      if (sk === 'aoe') e = { t, type: 'aoe', skill: true, src: act.k, hits: foes.map(f => battleHit(act, f, 0.6)) };
+      else e = { t, type: 'atk', skill: sk === 'power', src: act.k, hits: [battleHit(act, aggroPick(foes), sk === 'power' ? 1.7 : 1)] };
+    }
+    ev.push(e);
+    if (!alive(1).length) win = true; else if (!alive(0).length) win = false;
+  }
+  return {
+    units: U.map(u => ({ k: u.k, side: u.side, slot: u.slot, name: u.name, maxHp: u.maxHp, ref: u.ref || null, mon: u.mon || null, cls: u.cls || null, weapon: u.weapon || null, skill: u.skill || null })),
+    events: ev, win, time: t, timeout: !win && t >= maxT, ko: U.filter(u => u.side === 0 && u.hp <= 0).map(u => u.ref.id)
+  };
+}
+// 예상 승률 (n번 미리 싸워 봄)
+function estimateWin(party, enemyIds, n = 40) {
+  if (!party.length) return 0;
+  let w = 0;
+  for (let i = 0; i < n; i++) if (simulateBattle(party, enemyIds).win) w++;
+  return w / n;
+}
+
+/* ── 결과 반영 (전투 화면을 열기 전에 바로 저장) ── */
+function applyBattle(st, reg, party, sim) {
+  const kind = STAGE_KIND[st.kind] || STAGE_KIND.mob, first = !state.cleared[st.id];
+  const r = { win: sim.win, first, gold: 0, fame: 0, lucky: false, unlocks: [], regionFirst: false, growth: sim.win ? kind.growth : null, injured: [], timeout: sim.timeout };
+  if (sim.win) {
+    r.lucky = Math.random() < luckyChance(party);
+    const rr = EXP_CFG.repeatRewardMult || { gold: 0.4, fame: 0.3 };
+    const mult = gmBonus().expRewardMult * (r.lucky ? 1 + (EXP_CFG.luckyBonus || 0.2) : 1);
+    r.gold = Math.round(st.rewardGold * (first ? 1 : rr.gold) * mult);
+    r.fame = Math.round(st.rewardFame * (first ? 1 : rr.fame) * mult);
+    state.cleared[st.id] = (state.cleared[st.id] || 0) + 1;
+    if (st.kind === 'boss') {
+      r.regionFirst = !state.cleared[reg.id];
+      state.cleared[reg.id] = (state.cleared[reg.id] || 0) + 1;
+    }
+    const g = kind.growth;
+    party.forEach(e => { e.atk += g.atk; e.def += g.def; e.hp += g.hp; e.luck = (e.luck || 0) + g.luck; });
+    if (r.regionFirst) {
+      reg.unlocksFac.forEach(id => FAC_MAP[id] && r.unlocks.push(FAC_MAP[id].icon + FAC_MAP[id].name));
+      reg.unlocksDec.forEach(id => DEC_MAP[id] && r.unlocks.push(DEC_MAP[id].icon + DEC_MAP[id].name));
+      reg.unlocksGuest.forEach(id => GUEST_MAP[id] && r.unlocks.push('👤' + GUEST_MAP[id].name));
+    }
+  } else r.fame = Math.round(st.rewardFame * 0.1);
+  state.gold += r.gold; state.totalGold += r.gold; state.fame += r.fame;
+  party.forEach(e => {
+    const ko = sim.ko.includes(e.id);
+    if (!sim.win || ko) { e.injured = Math.max(e.injured || 0, sim.win ? 1 : 2); r.injured.push(e.name); }
+  });
+  state.expRest = EXP_CFG.restSec || 0;
+  updateDockBadges();
+  saveGame();
+  return r;
+}
+// 배너·소식·해금 알림 (전투 화면을 닫은 뒤)
+function announceBattle(st, reg, r) {
+  const title = `${reg.name} · ${st.name}`;
+  if (r.win) {
+    showEventBanner(r.lucky ? '🍀 토벌 대성공!' : '⚔️ 토벌 성공!', title, `+${fmt(r.gold)}G ★+${r.fame}` + (r.lucky ? ' (행운 +20%)' : '') + (r.unlocks.length ? ` • 해금: ${r.unlocks.join(', ')}` : ''));
+    pushNews(`🏆 토벌대가 「${title}」에서 승리했습니다!` + (r.unlocks.length ? ` 신규 해금: ${r.unlocks.join(', ')}` : ''));
+    if (r.lucky) pushNews(`🍀 행운이 따랐습니다! 토벌 보상 +${Math.round((EXP_CFG.luckyBonus || 0.2) * 100)}%`);
+    if (r.regionFirst) {
+      checkNewUnlocks(`⚔️ 「${reg.name}」 보스 첫 토벌`);
+      setTimeout(() => grantInvite(`「${reg.name}」 보스 첫 토벌 기념`), window.BALANCE_SIM ? 0 : 3800);
+    }
+  } else {
+    showEventBanner('💀 토벌 실패...', title, `토벌대가 부상을 입고 후퇴했습니다. (2일 요양) ★+${r.fame}`);
+    pushNews(`🩹 토벌대가 「${title}」에서 패퇴했습니다. 훈련으로 더 강해져서 다시 도전하세요.`);
+  }
+}
+// 출정: 계산 → 반영 → 전투 화면 (밸런스 시뮬레이션은 화면 없이 바로)
+function startBattle(stageId, partyIds) {
+  const st = STAGE_MAP[stageId], reg = STAGE_REGION[stageId];
+  if (!st || !stageAvailable(st) || state.expRest > 0 || battleOpen()) return null;
+  const party = partyIds.map(exclById).filter(e => e && !e.away && e.injured <= 0).slice(0, 3);
+  if (!party.length) return null;
+  const sim = simulateBattle(party, st.enemies);
+  const res = applyBattle(st, reg, party, sim);
+  tutorialEvent('expedition');
+  if (window.BALANCE_SIM) { announceBattle(st, reg, res); return res; }
+  closeModal();
+  SoundFX.march();
+  openBattleScreen(st, reg, party, sim, res);
+  return res;
+}
+
+/* =========================================================================
+   전투 화면 — 420×236 도트 캔버스 (2배로 그림), 게임 시간은 멈춤
+   ========================================================================= */
+const BW = 420, BH = 236, BS = 2, BLEAD = 0.22;
+let B = null, battleResume = null;
+const battleOpen = () => !!B;
+const monSprCache = {};
+function monsterSprite(m, sc) {
+  const key = m.id + '|' + sc;
+  if (monSprCache[key]) return monSprCache[key];
+  const w = m.rows[0].length, h = m.rows.length;
+  const cv = newCanvas(w * sc + 2, h * sc + 2), c = cv.getContext('2d');
+  const each = f => m.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') f(x, y, ch); }));
+  c.fillStyle = OUTLINE_INK;
+  each((x, y) => { c.fillRect(x * sc, y * sc + 1, sc + 2, sc); c.fillRect(x * sc + 1, y * sc, sc, sc + 2); });
+  each((x, y, ch) => { c.fillStyle = '#' + m.pal[m.keys.indexOf(ch)]; c.fillRect(x * sc + 1, y * sc + 1, sc, sc); });
+  cv.cx = Math.floor(cv.width / 2); cv.foot = cv.height - 1;
+  return (monSprCache[key] = cv);
+}
+function whiteOf(cv) {
+  if (cv._white) return cv._white;
+  const w = newCanvas(cv.width, cv.height), c = w.getContext('2d');
+  c.drawImage(cv, 0, 0); c.globalCompositeOperation = 'source-in'; c.fillStyle = '#ffffff'; c.fillRect(0, 0, w.width, w.height);
+  return (cv._white = w);
+}
+// 토벌대 도트: 초상화 크기(2배) + 몬스터와 같은 1칸 테두리
+const battleLook = e => Object.assign({}, exclLook(e), { ui: true, badge: false, outline: 1 });
+const monScale = m => (m.size === 'boss' ? 3 : 2);
+// 자리: 토벌대 왼쪽 · 몬스터 오른쪽 (0번이 맨 앞 = 근접 공격을 먼저 받음)
+const PARTY_SLOTS = [[150, 190], [108, 166], [102, 214]];
+const ENEMY_SLOTS = [[272, 172], [322, 192], [276, 216]];
+const BOSS_SLOT = [302, 206];
+
+function battleBackground(reg) {
+  const th = reg.theme || { sky: '#2a2a3a', ground: '#3d3d55', accent: '#f2bd41' };
+  const cv = newCanvas(BW, BH), c = cv.getContext('2d'), horizon = 128;
+  // 뒷벽: 돌벽돌
+  c.fillStyle = shade(th.sky, -0.25); c.fillRect(0, 0, BW, horizon);
+  for (let y = 0, row = 0; y < horizon; y += 12, row++) {
+    for (let x = (row % 2) * -14; x < BW; x += 28) {
+      c.fillStyle = shade(th.sky, ((x * 7 + y * 13) % 5) * 0.03 - 0.05); c.fillRect(x + 1, y + 1, 26, 10);
+      c.fillStyle = shade(th.sky, 0.12); c.fillRect(x + 1, y + 1, 26, 1);
+    }
+  }
+  // 벽 아래 그늘 + 지역 색 장식 (수정·횃불 느낌)
+  const g = c.createLinearGradient(0, horizon - 40, 0, horizon); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
+  c.fillStyle = g; c.fillRect(0, horizon - 40, BW, 40);
+  for (let x = 30; x < BW; x += 92) {
+    c.fillStyle = shade(th.accent, -0.35); c.fillRect(x, 44, 6, 14); c.fillRect(x - 1, 56, 8, 3);
+    c.fillStyle = th.accent; c.fillRect(x + 1, 38, 4, 6); c.fillStyle = shade(th.accent, 0.45); c.fillRect(x + 2, 36, 2, 4);
+    const glow = c.createRadialGradient(x + 3, 40, 1, x + 3, 40, 26); glow.addColorStop(0, th.accent + '55'); glow.addColorStop(1, th.accent + '00');
+    c.fillStyle = glow; c.fillRect(x - 24, 14, 54, 54);
+  }
+  // 바닥 타일
+  c.fillStyle = th.ground; c.fillRect(0, horizon, BW, BH - horizon);
+  c.fillStyle = shade(th.ground, 0.18); c.fillRect(0, horizon, BW, 2);
+  for (let y = horizon + 10, row = 0; y < BH; y += 14 + row * 2, row++) {
+    c.fillStyle = shade(th.ground, -0.12); c.fillRect(0, y, BW, 1);
+    for (let x = (row % 2) * 20; x < BW; x += 40 + row * 4) c.fillRect(x, y, 1, 14 + row * 2);
+  }
+  for (let i = 0; i < 26; i++) { const x = (i * 97) % BW, y = horizon + 8 + ((i * 53) % (BH - horizon - 12)); c.fillStyle = shade(th.ground, i % 2 ? 0.22 : -0.22); c.fillRect(x, y, 2 + (i % 3), 1); }
+  return cv;
+}
+
+function openBattleScreen(st, reg, party, sim, res) {
+  let el = $('battle-screen');
+  if (!el) {
+    el = document.createElement('div'); el.id = 'battle-screen';
+    el.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(16,8,24,0.82)';
+    el.innerHTML = `<div class="px-parch" style="width:min(880px,96vw);padding:8px">
+      <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
+        <div id="battle-title" style="flex:1;min-width:0;font-weight:bold;font-size:13px"></div>
+        <button class="px-btn px-2 py-0.5 text-[11px]" id="bspd-1" onclick="DG.battleSpeed(1)">1×</button>
+        <button class="px-btn px-2 py-0.5 text-[11px]" id="bspd-2" onclick="DG.battleSpeed(2)">2×</button>
+        <button class="px-btn px-2 py-0.5 text-[11px]" id="bspd-4" onclick="DG.battleSpeed(4)">4×</button>
+        <button class="px-btn px-btn-purple px-2 py-0.5 text-[11px]" id="battle-skip" onclick="DG.battleSkip()">⏭ 건너뛰기</button>
+      </div>
+      <div style="position:relative">
+        <canvas id="battle-canvas" width="${BW * BS}" height="${BH * BS}" style="width:100%;display:block;image-rendering:pixelated;border:2px solid #241724;border-radius:4px"></canvas>
+        <div id="battle-result" style="position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:rgba(16,8,24,0.55)"></div>
+      </div></div>`;
+    document.body.appendChild(el);
+  }
+  el.style.display = 'flex';
+  $('battle-result').style.display = 'none';
+  $('battle-skip').disabled = false;
+  $('battle-title').textContent = `⚔️ ${reg.name} — ${(STAGE_KIND[st.kind] || {}).icon || ''} ${(STAGE_KIND[st.kind] || {}).label || ''} · ${st.name}`;
+  const units = sim.units.map(u => {
+    let x, y, cv;
+    if (u.side === 0) {
+      [x, y] = PARTY_SLOTS[u.slot];
+      cv = getSprite(battleLook(u.ref), 0, 1);
+    } else {
+      [x, y] = u.mon.size === 'boss' ? BOSS_SLOT : ENEMY_SLOTS[u.slot];
+      cv = monsterSprite(u.mon, monScale(u.mon));
+    }
+    return Object.assign({}, u, { x, y, cv, hp: u.maxHp, flash: -9, lunge: null, kb: -9, dead: null });
+  });
+  B = { st, reg, sim, res, units, bg: battleBackground(reg), T: -0.6, mul: 1, pre: 0, idx: 0, fx: [], nums: [], ended: false, last: performance.now() };
+  if (battleResume == null) battleResume = speed;
+  speed = 0; syncSpeedButtons();
+  DG.battleSpeed(1);
+  requestAnimationFrame(battleFrame);
+}
+function closeBattle() {
+  if (!B) return;
+  const { st, reg, res } = B;
+  B = null;
+  $('battle-screen').style.display = 'none';
+  if (speed === 0 && battleResume != null) speed = battleResume;
+  battleResume = null; syncSpeedButtons();
+  announceBattle(st, reg, res);
+  updateDockBadges();
+  renderSubjugation();
+}
+
+/* 재생: 사건 시각보다 BLEAD 초 먼저 달려들기/투사체 시작 → 시각에 맞춰 피해 적용 */
+const unitAt = k => B.units[k];
+const fwd = u => (u.side === 0 ? 1 : -1);
+const isMelee = u => u.side === 1 || !['ranger', 'mage'].includes(u.cls);
+const headY = u => u.y - u.cv.foot - 2;
+const midY = u => u.y - Math.round(u.cv.foot * 0.5);
+function startEvent(e) {
+  const s = unitAt(e.src);
+  if (e.type === 'heal') { B.fx.push({ type: 'raise', x: s.x, y: headY(s), t0: B.T, dur: BLEAD + 0.1 }); return; }
+  // 근접: 대상 앞까지 달려들었다가 돌아옴 · 전체 공격: 제자리에서 내딛기 · 원거리: 살짝 뒤로 반동
+  if (e.type === 'atk' && isMelee(s)) {
+    const tg = unitAt(e.hits[0].k), gap = (tg.cv.width + s.cv.width) / 2 - 8;
+    s.lunge = { t0: B.T, dx: tg.x - fwd(s) * gap - s.x, dy: tg.y - s.y + (s.side ? -1 : 1) };
+  } else if (isMelee(s)) s.lunge = { t0: B.T, dx: fwd(s) * 14, dy: 0 };
+  else s.lunge = { t0: B.T, dx: -fwd(s) * 3, dy: 0 };
+  if (s.side === 0 && !isMelee(s)) {
+    e.hits.forEach((h, i) => {
+      const tg = unitAt(h.k);
+      B.fx.push({ type: s.cls === 'mage' ? 'orb' : 'arrow', x0: s.x + 10, y0: midY(s) - 4, x1: tg.x - 6, y1: midY(tg), t0: B.T + i * 0.03, dur: BLEAD - i * 0.03 });
+    });
+  }
+  if (s.side === 1 && e.type === 'aoe') B.fx.push({ type: 'charge', x: s.x, y: midY(s), t0: B.T, dur: BLEAD });
+}
+let battleSfxT = 0;
+function impactEvent(e, silent) {
+  const s = unitAt(e.src);
+  e.hits.forEach(h => {
+    const tg = unitAt(h.k);
+    tg.hp = h.hp;
+    if (e.type === 'heal') {
+      if (!silent) { B.nums.push({ x: tg.x, y: headY(tg) - 6, t0: B.T, text: '+' + h.amt, col: '#7affa0' }); B.fx.push({ type: 'heal', x: tg.x, y: tg.y, t0: B.T, dur: 0.7 }); }
+      return;
+    }
+    if (h.hp <= 0 && tg.dead == null) tg.dead = B.T;
+    if (silent) return;
+    tg.flash = B.T; tg.kb = B.T;
+    B.nums.push({ x: tg.x + rand(-4, 4), y: headY(tg) - 4, t0: B.T, text: String(h.dmg) + (h.crit ? '!' : ''), col: h.crit ? '#ffd84a' : s.side ? '#ff8080' : '#ffffff', big: h.crit || e.skill });
+    const fx = { x: tg.x - fwd(s) * 2, y: midY(tg), t0: B.T, dur: 0.22, dir: fwd(s) };
+    if (s.side === 1) B.fx.push(Object.assign(fx, { type: e.type === 'aoe' ? 'blast' : e.skill ? 'bigslash' : 'claw' }));
+    else if (s.cls === 'mage') B.fx.push(Object.assign(fx, { type: 'burst', col: '#c08aff' }));
+    else if (s.cls === 'ranger') B.fx.push(Object.assign(fx, { type: 'pierce' }));
+    else B.fx.push(Object.assign(fx, { type: s.weapon === 'mace' ? 'impact' : s.weapon === 'fist' ? 'fist' : s.weapon === 'axe' ? 'axe' : 'slash' }));
+  });
+  if (!silent && s.side === 1 && e.type === 'aoe') B.fx.push({ type: 'shock', x: 120, y: 194, t0: B.T, dur: 0.45 });
+  if (!silent && performance.now() - battleSfxT > 70) {
+    battleSfxT = performance.now();
+    if (e.type === 'heal') SoundFX.heal(); else if (s.side === 1) SoundFX.hurt(); else SoundFX.slash();
+  }
+}
+function battleStep(dt) {
+  B.T += dt * B.mul;
+  const ev = B.sim.events;
+  while (B.pre < ev.length && B.T >= ev[B.pre].t - BLEAD) startEvent(ev[B.pre++]);
+  while (B.idx < ev.length && B.T >= ev[B.idx].t) impactEvent(ev[B.idx++], false);
+  if (!B.ended && B.idx >= ev.length && B.T >= B.sim.time + 1.0) { B.ended = true; showBattleResult(); }
+}
+function battleSkipAll() {
+  const ev = B.sim.events;
+  while (B.idx < ev.length) impactEvent(ev[B.idx++], true);
+  B.pre = ev.length; B.T = Math.max(B.T, B.sim.time + 1.0); B.fx = []; B.nums = [];
+  B.units.forEach(u => { u.lunge = null; if (u.dead != null) u.dead = B.T - 9; });
+  if (!B.ended) { B.ended = true; showBattleResult(); }
+}
+function showBattleResult() {
+  const { st, reg, res, sim } = B;
+  const g = res.growth;
+  $('battle-skip').disabled = true;
+  const box = $('battle-result');
+  box.innerHTML = `<div class="px-parch anim-pop" style="padding:12px 16px;min-width:260px;max-width:90%;text-align:center">
+    <div style="font-size:22px;font-weight:bold;color:${res.win ? '#2f8243' : '#b8323f'}">${res.win ? (res.lucky ? '🍀 대승리!' : '🏆 승리!') : res.timeout ? '⌛ 시간 초과...' : '💀 패배...'}</div>
+    <div style="font-size:11px;margin:2px 0 6px">${reg.name} · ${st.name} • ${sim.time.toFixed(1)}초</div>
+    ${res.win ? `<div style="font-size:13px"><b>+${fmt(res.gold)}G</b> · <b>★+${res.fame}</b>${res.first ? ' <span style="color:#6b35a8">(첫 클리어)</span>' : ''}${res.lucky ? ' <span style="color:#2f8243">(행운 +20%)</span>' : ''}</div>
+      <div style="font-size:11px;margin-top:4px">💪 토벌대 성장: ⚔️+${g.atk} 🛡️+${g.def} ❤️+${g.hp} 🍀+${g.luck}</div>` : `<div style="font-size:12px">★+${res.fame} • 훈련으로 더 강해져서 다시 도전해요</div>`}
+    ${res.injured.length ? `<div style="font-size:11px;color:#b8323f;margin-top:4px">🩹 부상: ${res.injured.join(', ')} (${res.win ? 1 : 2}일 요양)</div>` : ''}
+    ${res.unlocks.length ? `<div style="font-size:11px;color:#6b35a8;margin-top:4px">🔓 해금: ${res.unlocks.join(', ')}</div>` : ''}
+    <button class="px-btn px-btn-gold" style="margin-top:10px;padding:4px 22px" onclick="DG.battleClose()">확인</button></div>`;
+  box.style.display = 'flex';
+  if (res.win) SoundFX.fanfare(); else SoundFX.error();
+}
+
+/* 그리기 */
+const NO_OFF = { x: 0, y: 0, k: 0 };
+function lungeOffset(u) {
+  const l = u.lunge; if (!l) return NO_OFF;
+  const p = B.T - l.t0, hold = 0.08, back = 0.24;
+  if (p < 0) return NO_OFF;
+  if (p > BLEAD + hold + back) { u.lunge = null; return NO_OFF; }
+  const k = p < BLEAD ? 1 - (1 - p / BLEAD) * (1 - p / BLEAD) : p < BLEAD + hold ? 1 : 1 - (p - BLEAD - hold) / back;
+  return { x: Math.round(l.dx * k), y: Math.round(l.dy * k), k };
+}
+function drawBattleUnit(c, u) {
+  let a = 1, sink = 0;
+  if (u.dead != null) { const p = (B.T - u.dead) / 0.5; if (p >= 1) return; a = 1 - p; sink = Math.round(p * 4); }
+  const kb = B.T - u.kb < 0.15 ? Math.round(3 * (1 - (B.T - u.kb) / 0.15)) : 0;
+  const lo = u._o || NO_OFF;
+  const bob = u.side === 1 && u.dead == null ? Math.round(Math.sin(B.T * 4 + u.k * 1.7)) : 0;
+  const x = u.x + lo.x - fwd(u) * kb, y = u.y + lo.y + sink + bob;
+  const cv = u.side === 0 && Math.abs(lo.x) > 6 ? getSprite(battleLook(u.ref), Math.floor(B.T * 12) % 2 ? 1 : 3, 1) : u.cv;
+  // 그림자
+  c.globalAlpha = a * 0.3; c.fillStyle = '#100818';
+  const sw = Math.max(10, Math.round(cv.width * 0.6));
+  c.fillRect(Math.round(x - sw / 2), u.y + lo.y + 1, sw, 2); c.fillRect(Math.round(x - sw / 2) + 2, u.y + lo.y + 3, sw - 4, 1);
+  c.globalAlpha = a;
+  c.drawImage(B.T - u.flash < 0.1 ? whiteOf(cv) : cv, Math.round(x - cv.cx), Math.round(y - cv.foot));
+  c.globalAlpha = 1;
+}
+function drawBattleBars(c, u) {
+  if (u.dead != null && B.T - u.dead > 0.3) return;
+  const o = u._o || NO_OFF, cx = u.x + o.x;
+  const w = u.mon && u.mon.size === 'boss' ? 48 : 26, x = Math.round(cx - w / 2), y = Math.round(headY(u) + o.y - 4);
+  c.fillStyle = '#241724'; c.fillRect(x - 1, y - 1, w + 2, 5);
+  c.fillStyle = '#4a2a2a'; c.fillRect(x, y, w, 3);
+  const r = clamp(u.hp / u.maxHp, 0, 1);
+  c.fillStyle = u.side === 0 ? (r > 0.5 ? '#52b867' : r > 0.25 ? '#e0a83a' : '#d9534f') : '#d9534f';
+  c.fillRect(x, y, Math.round(w * r), 3);
+  c.fillStyle = 'rgba(255,255,255,0.35)'; c.fillRect(x, y, Math.round(w * r), 1);
+  if (u.side === 0 || (u.mon && u.mon.size !== 'mob')) {
+    c.font = 'bold 7px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+    c.fillStyle = '#100818'; c.fillText(u.name, cx + 0.6, y - 1.4); c.fillStyle = u.side ? '#ffd0d0' : '#fff7e2'; c.fillText(u.name, cx, y - 2);
+  }
+}
+function drawBattleFx(c, f) {
+  const p = (B.T - f.t0) / f.dur;
+  if (p < 0) return true;
+  if (p > 1) return false;
+  c.save();
+  const arc = (r, w, col, a0, a1) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.arc(f.x, f.y, r, a0, a1); c.stroke(); };
+  switch (f.type) {
+    case 'slash': case 'axe': case 'bigslash': {
+      // 위에서 아래로 휘두르는 호 (진행에 따라 펼쳐짐)
+      const big = f.type === 'bigslash', axe = f.type === 'axe';
+      const r = big ? 20 : axe ? 15 : 13, d = f.dir, s0 = -1.3, sweep = 2.4 * Math.min(1, p * 1.8);
+      c.globalAlpha = 1 - Math.max(0, p - 0.45) / 0.55;
+      c.translate(f.x - d * r * 0.6, f.y); c.scale(d, 1); c.translate(-f.x, -f.y);
+      arc(r, big ? 5 : axe ? 4 : 3, big ? '#ff5a5a' : axe ? '#ffb05a' : '#e8f4ff', s0, s0 + sweep);
+      arc(r - 2, 1, '#ffffff', s0, s0 + sweep);
+      break;
+    }
+    case 'impact': case 'blast': {
+      const col = f.type === 'blast' ? '#ff8a3a' : '#ffe066', n = 8, r0 = 3 + p * 6, r1 = 7 + p * 12;
+      c.globalAlpha = 1 - p; c.strokeStyle = col; c.lineWidth = 2;
+      for (let i = 0; i < n; i++) { const a = i / n * Math.PI * 2 + 0.3; c.beginPath(); c.moveTo(f.x + Math.cos(a) * r0, f.y + Math.sin(a) * r0); c.lineTo(f.x + Math.cos(a) * r1, f.y + Math.sin(a) * r1); c.stroke(); }
+      break;
+    }
+    case 'fist': {
+      c.globalAlpha = 1 - p; c.fillStyle = '#fff0c0';
+      [[-3, -4, 0], [3, 3, 0.35]].forEach(([dx, dy, lag]) => { const q = clamp((p - lag) / 0.65, 0, 1); if (q <= 0) return; c.beginPath(); c.arc(f.x + dx, f.y + dy, 2 + q * 6, 0, Math.PI * 2); c.lineWidth = 2; c.strokeStyle = '#ffd84a'; c.stroke(); });
+      break;
+    }
+    case 'claw': {
+      c.globalAlpha = 1 - p; c.strokeStyle = '#ff5a5a'; c.lineWidth = 2;
+      const len = 6 + p * 8;
+      for (let i = -1; i <= 1; i++) { c.beginPath(); c.moveTo(f.x - 6 + i * 4, f.y - len / 2 - 2); c.lineTo(f.x + 2 + i * 4, f.y + len / 2); c.stroke(); }
+      break;
+    }
+    case 'arrow': case 'orb': {
+      const x = f.x0 + (f.x1 - f.x0) * p, y = f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * (f.type === 'arrow' ? 8 : 4);
+      if (f.type === 'arrow') {
+        c.strokeStyle = '#8a5539'; c.lineWidth = 1.5; c.beginPath(); c.moveTo(x - 9, y + 1); c.lineTo(x, y); c.stroke();
+        c.fillStyle = '#e8ecf4'; c.fillRect(x - 1, y - 1, 3, 2); c.fillStyle = '#f0f0e0'; c.fillRect(x - 10, y - 1, 2, 3);
+      } else {
+        const g = c.createRadialGradient(x, y, 0, x, y, 7); g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, '#c08aff'); g.addColorStop(1, 'rgba(155,90,255,0)');
+        c.fillStyle = g; c.fillRect(x - 7, y - 7, 14, 14);
+      }
+      break;
+    }
+    case 'burst': case 'pierce': {
+      c.globalAlpha = 1 - p;
+      if (f.type === 'burst') { arc(4 + p * 12, 2, f.col, 0, Math.PI * 2); arc(2 + p * 6, 1, '#ffffff', 0, Math.PI * 2); }
+      else { c.fillStyle = '#ffffff'; c.fillRect(f.x - 4 - p * 4, f.y, 8 + p * 8, 1); c.fillRect(f.x, f.y - 3 - p * 2, 1, 6 + p * 4); }
+      break;
+    }
+    case 'shock': {
+      c.globalAlpha = 1 - p; c.strokeStyle = '#ff8a3a'; c.lineWidth = 3;
+      c.beginPath(); c.ellipse(f.x, f.y, 20 + p * 90, 6 + p * 26, 0, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#ffe066'; c.lineWidth = 1; c.beginPath(); c.ellipse(f.x, f.y, 14 + p * 70, 4 + p * 20, 0, 0, Math.PI * 2); c.stroke();
+      break;
+    }
+    case 'charge': {
+      c.globalAlpha = 0.6 * Math.sin(p * Math.PI);
+      const g = c.createRadialGradient(f.x, f.y, 2, f.x, f.y, 34); g.addColorStop(0, '#ffb05a'); g.addColorStop(1, 'rgba(255,90,60,0)');
+      c.fillStyle = g; c.fillRect(f.x - 34, f.y - 34, 68, 68);
+      break;
+    }
+    case 'raise': { c.globalAlpha = Math.sin(p * Math.PI); c.fillStyle = '#c8ffd8'; c.fillRect(f.x - 1, f.y - 4 - p * 3, 3, 3); break; }
+    case 'heal': {
+      c.globalAlpha = 1 - p; c.fillStyle = '#7affa0';
+      for (let i = 0; i < 5; i++) { const x = f.x - 10 + i * 5, y = f.y - 6 - ((p * 26 + i * 7) % 26); c.fillRect(x - 1, y, 3, 1); c.fillRect(x, y - 1, 1, 3); }
+      break;
+    }
+  }
+  c.restore();
+  return true;
+}
+function drawBattle() {
+  const cv = $('battle-canvas'); if (!cv) return;
+  const c = cv.getContext('2d');
+  c.setTransform(BS, 0, 0, BS, 0, 0); c.imageSmoothingEnabled = false;
+  c.drawImage(B.bg, 0, 0);
+  B.units.forEach(u => { u._o = lungeOffset(u); });
+  [...B.units].sort((a, b) => a.y + a._o.y - (b.y + b._o.y)).forEach(u => drawBattleUnit(c, u));
+  B.fx = B.fx.filter(f => drawBattleFx(c, f));
+  B.units.forEach(u => drawBattleBars(c, u));
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  B.nums = B.nums.filter(n => {
+    const p = (B.T - n.t0) / 0.8; if (p > 1) return false;
+    const y = n.y - p * 14 - (p < 0.15 ? (0.15 - p) * 20 : 0);
+    c.globalAlpha = p > 0.7 ? (1 - p) / 0.3 : 1;
+    c.font = `bold ${n.big ? 11 : 8}px sans-serif`;
+    c.fillStyle = '#100818'; [[-1, 0], [1, 0], [0, -1], [0, 1]].forEach(([dx, dy]) => c.fillText(n.text, n.x + dx * 0.8, y + dy * 0.8));
+    c.fillStyle = n.col; c.fillText(n.text, n.x, y);
+    c.globalAlpha = 1;
+    return true;
+  });
+  // 경과 시간
+  c.font = 'bold 8px sans-serif'; c.textAlign = 'left'; c.textBaseline = 'top';
+  c.fillStyle = 'rgba(16,8,24,0.55)'; c.fillRect(4, 4, 58, 12);
+  c.fillStyle = '#fff7e2'; c.fillText(`⏱ ${Math.max(0, Math.min(B.T, B.sim.time)).toFixed(1)}초`, 8, 6);
+}
+function battleFrame(now) {
+  if (!B) return;
+  const dt = Math.min(0.05, (now - B.last) / 1000); B.last = now;
+  try { battleStep(dt); drawBattle(); } catch (err) { console.error(err); }
+  requestAnimationFrame(battleFrame);
 }
 // ===== js/manage.js =====
 // manage.js — 후반 시스템: 시설 Lv.4~5 · 직원 · 축제 · 회차(엔딩 · 2회차 · 배속 해금)
@@ -8435,7 +9433,7 @@ function questProgress(q) {
     case 'guestHappy': return { cur: happyOf(g.guestId), need: n, text: `${GUEST_MAP[g.guestId] ? GUEST_MAP[g.guestId].icon + ' ' + GUEST_MAP[g.guestId].name : g.guestId} ${n}명 만족시키기` };
     case 'guestTypes': return { cur: GUEST_TYPES.filter(isUnlocked).length, need: n, text: `찾아오는 손님 ${n}종` };
     case 'rank': return { cur: state.tierIdx, need: tierIdxOf(g.rank), text: `협회 ${g.rank}등급 달성` };
-    case 'expedition': return { cur: state.cleared[g.id] ? 1 : 0, need: 1, text: `토벌 「${EXP_MAP[g.id] ? EXP_MAP[g.id].name : g.id}」 클리어` };
+    case 'expedition': return { cur: state.cleared[g.id] ? 1 : 0, need: 1, text: `토벌 「${EXP_MAP[g.id] ? EXP_MAP[g.id].name : g.id}」 보스 토벌` };
     case 'combos': return { cur: state.discovered.length, need: n, text: `🔗 콤보 ${n}개 발견` };
     case 'floors': return { cur: state.open.filter(Boolean).length, need: n, text: `길드 ${n}개 층으로 넓히기` };
     case 'reach': return { cur: nav.reachFloors.size, need: n, text: `계단으로 ${n}개 층 연결하기` };
@@ -9819,46 +10817,63 @@ function renderPeddler() {
   openModal(`🧳 ${PEDDLER.name}의 좌판`, `<div class="px-card p-2 text-[11px]">"흐흐, 어디서도 못 구하는 시설 설계도와 비밀 조합법이라네." — 설계도를 사면 <b>건설 카탈로그</b>에 시설이, 📜레시피를 사면 <b>🔗 콤보 도감</b>에 조합이 적혀요. 상인은 <b>${Math.max(0, Math.ceil(a.stayLeft))}초</b> 뒤 떠납니다 (보유 ${fmt(state.gold)}G)</div>
     <div class="font-bold text-[11px]">🏗️ 시설 설계도</div>${rows}${recs ? `<div class="font-bold text-[11px] pt-1">📜 콤보 레시피</div>${recs}` : ''}`, { refresh: renderPeddler });
 }
+/* ⚔️ 토벌 창 — 지역마다 잡몹 → 중간 보스 → 보스 3단계. 단계를 고르고 토벌대(최대 3명)를 꾸려 출정 */
+let winEst = { key: '', p: 0 }, subjRestShown = false;
+function stageWinRate(st, members) {
+  const key = st.id + '|' + members.map(e => e.id + ':' + powerOf(e)).join(',') + '|' + gmBonus().partyPowerMult + '|' + staffEffect('powerMult');
+  if (winEst.key !== key) winEst = { key, p: estimateWin(members, st.enemies, 60) };
+  return winEst.p;
+}
+function enemyLine(st) {
+  const n = {}; st.enemies.forEach(id => { n[id] = (n[id] || 0) + 1; });
+  return Object.entries(n).map(([id, c]) => `${MON_MAP[id].icon}${MON_MAP[id].name}${c > 1 ? '×' + c : ''}`).join(' · ');
+}
+const SKILL_TXT = { aoe: '3번째 공격마다 전체 공격', power: '3번째 공격마다 강타' };
 function renderSubjugation() {
-  const ae = state.activeExp;
   let html = '';
-  if (ae) {
-    const ex = EXP_MAP[ae.id];
-    html += `<div class="px-card p-2.5 space-y-1"><div class="font-bold">⚔️ 원정 진행 중: ${ex.name}</div>${bar(ae.total - ae.remaining, ae.total, '#9c5de0')}
-      <div class="text-[10px]">남은 시간 ${Math.ceil(ae.remaining / Math.max(speed, 1))}초 (현재 배속 기준) • 대원: ${ae.party.map(id => (exclById(id) || {}).name).join(', ')}</div></div>`;
-  }
+  const rest = state.expRest > 0, rr = EXP_CFG.repeatRewardMult;
+  subjRestShown = rest;
+  if (rest) html += `<div class="px-card p-2 text-[11px]">🏕️ 토벌대 재정비 중 — <b>${Math.ceil(state.expRest)}초</b> 뒤 다시 출정할 수 있어요 (게임 시간 기준)</div>`;
   const avail = state.exclusives.filter(e => !e.away && e.injured <= 0);
   partySel.forEach(id => { if (!avail.find(e => e.id === id)) partySel.delete(id); });
+  if (selExp && (!STAGE_MAP[selExp] || !stageAvailable(STAGE_MAP[selExp]))) selExp = null;
   const members = [...partySel].map(exclById).filter(Boolean);
-  const power = partyPower(members);
-  html += EXPEDITIONS_DATA.map(ex => {
-    const ok = expAvailable(ex), cnt = state.cleared[ex.id] || 0, sel = selExp === ex.id;
-    const unl = [...ex.unlocksFac.map(id => FAC_MAP[id] && FAC_MAP[id].icon + FAC_MAP[id].name), ...ex.unlocksDec.map(id => DEC_MAP[id] && DEC_MAP[id].icon + DEC_MAP[id].name), ...ex.unlocksGuest.map(id => GUEST_MAP[id] && '👤' + GUEST_MAP[id].name)].filter(Boolean);
-    const i = EXPEDITIONS_DATA.indexOf(ex);
-    const lockTxt = !ok ? (i > 0 && !state.cleared[EXPEDITIONS_DATA[i - 1].id] ? '이전 토벌 클리어 필요' : `협회 ${ex.reqTier}등급 필요`) : '';
-    return `<div class="px-card p-2 space-y-1 ${ok ? '' : 'opacity-60'} ${sel ? 'ring-2 ring-[#9c5de0]' : ''}">
-      <div class="flex justify-between gap-1"><b>${ok ? '🗡️' : '🔒'} ${ex.name}</b><span class="text-[10px]">${cnt ? `✅ ${cnt}회 클리어` : ''}</span></div>
-      <div class="text-[10px]">📍${ex.floorLabel} • 권장 전투력 <b>${ex.recPower}</b> • ⏱️${ex.durationSec}초 • 보상 ${fmt(cnt ? ex.rewardGold * 0.4 : ex.rewardGold)}G ★${cnt ? Math.round(ex.rewardFame * 0.3) : ex.rewardFame}</div>
-      ${unl.length ? `<div class="text-[10px] text-[#6b35a8]">${cnt ? '해금 완료' : '첫 클리어 해금'}: ${unl.join(', ')}</div>` : ''}
-      ${lockTxt ? `<div class="text-[10px] font-bold text-[#b8323f]">${lockTxt}</div>` : `<button class="px-btn ${sel ? 'px-btn-purple' : ''} px-2 py-0.5 text-[10px]" onclick="DG.selectExp('${ex.id}')">${sel ? '✔ 선택됨' : '이 토벌 선택'}</button>`}
-    </div>`;
-  }).join('');
-  if (selExp && !ae) {
-    const ex = EXP_MAP[selExp];
-    const pct = Math.round(successChance(power, ex.recPower) * 100);
-    html += `<div class="px-card p-2 space-y-1"><div class="font-bold">👥 토벌대 편성 (최대 3명) — ${ex.name}</div>
-      ${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => `<label class="px-card flex items-start gap-2 text-[11px] px-2 py-1 ${partySel.has(e.id) ? 'ring-2 ring-[#9c5de0]' : ''}"><input type="checkbox" class="mt-1" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})">
-          <span class="flex-1 min-w-0"><b>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name}</b> <span class="text-[10px]">${e.heroId ? '영웅' : CLASS_MAP[e.cls].name} • 전투력 <b>${powerOf(e)}</b></span>
-          <span class="block text-[10px]">⚔️${e.atk.toFixed(0)} 🛡️${e.def.toFixed(0)} ❤️${e.hp.toFixed(0)} 🍀${(e.luck || 0).toFixed(0)}</span></span></label>`).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
-      ${members.length ? `<div class="text-[10px] px-card p-1.5">파티 능력치 합계: ⚔️공격 <b>${members.reduce((s, e) => s + e.atk, 0).toFixed(0)}</b> · 🛡️방어 <b>${members.reduce((s, e) => s + e.def, 0).toFixed(0)}</b> · ❤️체력 <b>${members.reduce((s, e) => s + e.hp, 0).toFixed(0)}</b> · 🍀운 <b>${members.reduce((s, e) => s + (e.luck || 0), 0).toFixed(0)}</b>${staffEffect('powerMult') > 1 ? ` · 💂경비대장 +${Math.round((staffEffect('powerMult') - 1) * 100)}%` : ''}</div>` : ''}
-      <div class="text-[11px]">파티 전투력 <b>${power}</b>${gmBonus().partyPowerMult > 1 ? ` <span class="text-[10px]">(길드장 +${Math.round((gmBonus().partyPowerMult - 1) * 100)}%)</span>` : ''} / 권장 ${ex.recPower} • 성공 확률 <b class="${pct >= 70 ? 'text-[#2f8243]' : 'text-[#b8323f]'}">${partySel.size ? pct : 0}%</b></div>
-      <div class="text-[10px]">🍀 행운 보너스(보상 +20%) 확률 <b>${Math.round(luckyChance(members) * 100)}%</b> • 권장 전투력을 넘길수록 성공 확률이 올라가요</div>
-      ${bar(power, ex.recPower, pct >= 70 ? '#52b867' : '#d9534f')}
-      <button class="px-btn px-btn-purple w-full py-1.5" ${partySel.size ? '' : 'disabled'} onclick="DG.depart()">⚔️ 출정!</button></div>`;
+  if (selExp) {
+    const st = STAGE_MAP[selExp], reg = STAGE_REGION[selExp], k = STAGE_KIND[st.kind];
+    const pct = members.length ? Math.round(stageWinRate(st, members) * 100) : 0;
+    const mons = [...new Set(st.enemies)].map(id => MON_MAP[id]);
+    html += `<div class="px-card p-2 space-y-1 ring-2 ring-[#9c5de0]"><div class="font-bold">👥 토벌대 편성 (최대 3명) — ${reg.name} · ${k.icon}${st.name}</div>
+      <div class="text-[10px] leading-snug">${st.desc}</div>
+      ${mons.map(m => `<div class="text-[10px] px-card px-1.5 py-0.5">${m.icon} <b>${m.name}</b>${st.enemies.filter(x => x === m.id).length > 1 ? ' ×' + st.enemies.filter(x => x === m.id).length : ''} — ⚔️${m.atk} 🛡️${m.def} ❤️${m.hp} ⏱️${m.spd}초${m.skill ? ` • ✨${m.skillName || ''} (${SKILL_TXT[m.skill]})` : ''}</div>`).join('')}
+      ${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => {
+        const cc = classCombat(exclCls(e));
+        return `<label class="px-card flex items-start gap-2 text-[11px] px-2 py-1 ${partySel.has(e.id) ? 'ring-2 ring-[#9c5de0]' : ''}"><input type="checkbox" class="mt-1" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})">
+          <span class="flex-1 min-w-0"><b>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name}</b> <span class="text-[10px]">${e.heroId ? '영웅' : CLASS_MAP[e.cls].name} • 전투력 <b>${powerOf(e)}</b>${cc.role ? ` • ${cc.role}` : ''}</span>
+          <span class="block text-[10px]">⚔️${e.atk.toFixed(0)} 🛡️${e.def.toFixed(0)} ❤️${e.hp.toFixed(0)} 🍀${(e.luck || 0).toFixed(0)}</span></span></label>`;
+      }).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
+      <div class="text-[11px]">파티 전투력 <b>${partyPower(members)}</b>${gmBonus().partyPowerMult > 1 ? ` <span class="text-[10px]">(길드장 +${Math.round((gmBonus().partyPowerMult - 1) * 100)}%)</span>` : ''}${staffEffect('powerMult') > 1 ? ` <span class="text-[10px]">(경비대장 +${Math.round((staffEffect('powerMult') - 1) * 100)}%)</span>` : ''} • 예상 승률 <b class="${pct >= 70 ? 'text-[#2f8243]' : 'text-[#b8323f]'}">${pct}%</b></div>
+      ${bar(pct, 100, pct >= 70 ? '#52b867' : pct >= 40 ? '#e0a83a' : '#d9534f')}
+      <div class="text-[10px]">🍀 행운 보너스(보상 +${Math.round((EXP_CFG.luckyBonus || 0.2) * 100)}%) 확률 <b>${Math.round(luckyChance(members) * 100)}%</b> • 이기면 토벌대 전원 성장 (⚔️+${k.growth.atk} 🛡️+${k.growth.def} ❤️+${k.growth.hp} 🍀+${k.growth.luck}) • 쓰러진 대원은 요양</div>
+      <div class="flex gap-1"><button class="px-btn flex-1 py-1.5" onclick="DG.selectExp('${st.id}')">취소</button>
+      <button class="px-btn px-btn-purple flex-[3] py-1.5" ${partySel.size && !rest ? '' : 'disabled'} onclick="DG.depart()">${rest ? `🏕️ 재정비 중 (${Math.ceil(state.expRest)}초)` : '⚔️ 출정!'}</button></div></div>`;
   }
+  html += EXPEDITIONS_DATA.map(reg => {
+    const rOk = regionAvailable(reg), boss = state.cleared[reg.id] || 0;
+    const unl = [...reg.unlocksFac.map(id => FAC_MAP[id] && FAC_MAP[id].icon + FAC_MAP[id].name), ...reg.unlocksDec.map(id => DEC_MAP[id] && DEC_MAP[id].icon + DEC_MAP[id].name), ...reg.unlocksGuest.map(id => GUEST_MAP[id] && '👤' + GUEST_MAP[id].name)].filter(Boolean);
+    const stages = rOk ? reg.stages.map(st => {
+      const ok = stageAvailable(st), cnt = state.cleared[st.id] || 0, sel = selExp === st.id, k = STAGE_KIND[st.kind];
+      return `<div class="px-card px-2 py-1 ${ok ? '' : 'opacity-60'} ${sel ? 'ring-2 ring-[#9c5de0]' : ''}">
+        <div class="flex justify-between gap-1 items-center"><span class="text-[11px]">${ok ? k.icon : '🔒'} <span class="text-[10px] text-[#6b35a8]">${k.label}</span> <b>${st.name}</b></span><span class="text-[10px] shrink-0">${cnt ? `✅ ${cnt}회` : ''}</span></div>
+        <div class="text-[10px]">${enemyLine(st)} • 보상 ${fmt(Math.round(st.rewardGold * (cnt ? rr.gold : 1)))}G ★${Math.round(st.rewardFame * (cnt ? rr.fame : 1))}${cnt ? ' (재토벌)' : ''}</div>
+        ${ok ? `<button class="px-btn ${sel ? 'px-btn-purple' : ''} px-2 py-0.5 text-[10px] mt-0.5" onclick="DG.selectExp('${st.id}')">${sel ? '✔ 선택됨' : '이 단계 선택'}</button>` : `<div class="text-[10px] font-bold text-[#b8323f]">${stageLockText(st)}</div>`}</div>`;
+    }).join('') : `<div class="text-[10px] font-bold text-[#b8323f]">${stageLockText(reg.stages[0])}</div>`;
+    return `<div class="px-card p-2 space-y-1 ${rOk ? '' : 'opacity-60'}">
+      <div class="flex justify-between gap-1"><b>${boss ? '🏆' : rOk ? '🗺️' : '🔒'} ${reg.name}</b><span class="text-[10px]">📍${reg.floorLabel} • ${reg.reqTier}등급부터</span></div>
+      ${unl.length ? `<div class="text-[10px] text-[#6b35a8]">${boss ? '해금 완료' : '👑 보스 첫 토벌 시 해금'}: ${unl.join(', ')}</div>` : ''}
+      <div class="space-y-1">${stages}</div></div>`;
+  }).join('');
   openModal('⚔️ 미궁 토벌', html, { refresh: renderSubjugation });
-}
-function renderSynergy() { openModal('🔗 콤보 시너지 도감', comboDexHtml()); }
+}function renderSynergy() { openModal('🔗 콤보 시너지 도감', comboDexHtml()); }
 function comboDexHtml() {
   const activeIds = new Set(layoutStats.active.map(a => a.combo.id));
   const typeName = { adjacent_horizontal: '좌우 인접', adjacent_chain: '3연속 한 줄', same_floor: '같은 층', vertical_stack: '위아래 수직' };
@@ -10075,6 +11090,25 @@ function integrityCheck() {
     (h.req.facilities || []).forEach(r => { if (!allTags.has(r.tag)) errs.push(`영웅 ${h.id}: 없는 시설 태그 ${r.tag}`); });
     h.likes.forEach(t => { if (!allTags.has(t)) errs.push(`영웅 ${h.id}: 없는 선호 태그 ${t}`); });
   });
+  // 토벌: 단계·몬스터·도트
+  const kinds = Object.keys(EXP_CFG.stageKinds || {}), seenStage = new Set();
+  EXPEDITIONS_DATA.forEach(r => {
+    if (!Array.isArray(r.stages) || !r.stages.length) errs.push(`토벌 ${r.id}: 단계 없음`);
+    (r.stages || []).forEach(s => {
+      if (seenStage.has(s.id) || EXP_MAP[s.id]) errs.push(`토벌 단계 id 중복: ${s.id}`); seenStage.add(s.id);
+      if (!kinds.includes(s.kind)) errs.push(`토벌 ${s.id}: 알 수 없는 단계 ${s.kind}`);
+      if (!s.enemies || !s.enemies.length || s.enemies.length > ENEMY_SLOTS.length) errs.push(`토벌 ${s.id}: 몬스터 수는 1~${ENEMY_SLOTS.length}`);
+      (s.enemies || []).forEach(id => { if (!MON_MAP[id]) errs.push(`토벌 ${s.id}: 없는 몬스터 ${id}`); });
+    });
+  });
+  Object.keys(EXP_CFG.classCombat || {}).length || errs.push('토벌: classCombat 없음');
+  EXCL_CLASSES.forEach(c => { if (!EXP_CFG.classCombat[c.id]) errs.push(`토벌: 직업 ${c.id} 의 전투 방식(classCombat) 없음`); });
+  MONSTERS_DATA.forEach(m => {
+    if (!m.rows || !m.rows.length) { errs.push(`몬스터 ${m.id}: 도트 없음`); return; }
+    if (m.keys.length !== m.pal.length) errs.push(`몬스터 ${m.id}: keys 와 pal 개수가 다름`);
+    m.rows.forEach((row, y) => { if (row.length !== m.rows[0].length) errs.push(`몬스터 ${m.id}: ${y}번째 줄 길이가 다름`); [...row].forEach(ch => { if (ch !== '.' && !m.keys.includes(ch)) errs.push(`몬스터 ${m.id}: 팔레트에 없는 글자 ${ch}`); }); });
+    if (m.skill && !['aoe', 'power'].includes(m.skill)) errs.push(`몬스터 ${m.id}: 알 수 없는 기술 ${m.skill}`);
+  });
   return errs;
 }
 function renderDevtools() {
@@ -10149,7 +11183,7 @@ const TUT = [
   { text: '손님 만족도는 0에서 시작해 원하는 시설을 이용할 때마다 올라요. 100을 채우면 😊만족 손님! 만족 손님이 쌓이면 새 시설·새 손님이 해금돼요. 하단 [📖 도감]에서 다음 목표를 확인해 보세요.', wait: 'dex', pulse: 'dock-btn-dex' },
   { text: '길드가 좁아지면 넓혀요! 열린 칸 바로 옆, 맨 위층의 위(🏗️ 증축), 맨 아래층의 아래(⛏️ 굴착)를 누르면 공사할 수 있어요. 돈이 모이면 한 번 넓혀 보세요.', wait: 'dig' },
   { text: '손님 중 머리 위에 🗡️파란 배지가 있는 건 용병이에요. 머무는 동안 캐릭터를 누르거나 [🛡️ 용병단]에서 고용하세요!', wait: 'hire', pulse: 'dock-btn-exclusive' },
-  { text: '고용한 용병은 길드 시설을 이용하며 저절로 강해져요. [⚔️ 토벌]에서 토벌을 고르고 파티를 편성해 출정해 보세요! 처음 클리어하면 새 시설이 열려요.', wait: 'expedition', pulse: 'dock-btn-subjugation' },
+  { text: '고용한 용병은 길드 시설을 이용하며 저절로 강해져요. [⚔️ 토벌]에서 단계를 고르고 파티를 편성해 출정해 보세요! 지역 보스를 처음 쓰러뜨리면 새 시설이 열려요.', wait: 'expedition', pulse: 'dock-btn-subjugation' },
   { text: '기본은 끝이에요! 💡 왼쪽 위 📜길드 의뢰를 하나씩 해결하면 보상이 나와요. 시설을 나란히 지으면 숨은 🔗콤보가, 구역에 맞게 지으면 ★보너스가 붙어요. 막히면 상단 [❓ 안내서]를 펼쳐 보세요. 건승을 빕니다!', btn: '시작하기' }
 ];
 // 각 wait 단계를 이미 해냈는지 (해냈으면 자동으로 다음 단계)
@@ -10159,7 +11193,7 @@ const TUT_DONE = {
   inn: () => hasUpperLodging(),
   dig: () => !!state.tutDug,
   hire: () => state.exclusives.some(e => !e.heroId),
-  expedition: () => clearedCount() > 0 || !!state.activeExp
+  expedition: () => Object.keys(state.cleared).length > 0
 };
 function tutorialSync() {
   let moved = false;
@@ -10301,7 +11335,7 @@ function updateDockBadges() {
   $('dock-excl-badge').textContent = `(${state.exclusives.length})${vm ? ` +${vm}🍺` : ''}`;
   const offer = HEROES_DATA.some(h => state.heroes[h.id] && state.heroes[h.id].offer);
   $('dock-hero-badge').textContent = `(${HEROES_DATA.filter(h => state.heroes[h.id] && state.heroes[h.id].joined).length}/${HEROES_DATA.length})${offer ? ' 🤝!' : ''}`;
-  $('dock-btn-subjugation').textContent = state.activeExp ? '⚔️ 토벌 (진행 중)' : '⚔️ 토벌';
+  $('dock-btn-subjugation').textContent = state.expRest > 0 ? '⚔️ 토벌 (재정비)' : '⚔️ 토벌';
   // 떠돌이 상인 측면 탭: 와 있는 동안 남은 시간 표시
   const pa = typeof peddlerAgent === 'function' ? peddlerAgent() : null, here = !!(pa && pa.stayLeft > 0 && !inTitle);
   $('peddler-tab').classList.toggle('hidden', !here);
@@ -10367,13 +11401,16 @@ const DG = {
   },
   selectExp(id) { selExp = selExp === id ? null : id; SoundFX.click(); renderSubjugation(); },
   toggleParty(id) { if (partySel.has(id)) partySel.delete(id); else if (partySel.size < 3) partySel.add(id); renderSubjugation(); },
-  depart() { if (selExp && partySel.size) { startExpedition(selExp, [...partySel]); partySel.clear(); selExp = null; } },
+  depart() { if (selExp && partySel.size && startBattle(selExp, [...partySel])) { partySel.clear(); selExp = null; } },
+  battleSpeed(v) { if (B) B.mul = v; [1, 2, 4].forEach(n => { const el = $('bspd-' + n); if (el) el.classList.toggle('px-btn-gold', n === v); }); },
+  battleSkip() { if (B) battleSkipAll(); },
+  battleClose() { SoundFX.click(); closeBattle(); },
   jsonView(k) { jsonView = k; renderDevtools(); },
   cheat(k) {
     if (k === 'gold') state.gold += 5000;
     if (k === 'fame') state.fame += 200;
     if (k === 'day') { state.time = Math.floor(state.time) + 1 + (state.time % 1); }
-    if (k === 'exp') EXPEDITIONS_DATA.forEach(ex => { state.cleared[ex.id] = state.cleared[ex.id] || 1; });
+    if (k === 'exp') EXPEDITIONS_DATA.forEach(ex => { state.cleared[ex.id] = state.cleared[ex.id] || 1; ex.stages.forEach(s => { state.cleared[s.id] = state.cleared[s.id] || 1; }); });
     if (k === 'merc') spawnMerc();
     if (k === 'ticket') state.inviteTickets++;
     if (k === 'export') {
@@ -10699,7 +11736,7 @@ function frame(now) {
   if (hudT > 0.25) {
     hudT = 0; updateHUD(); checkPromotion(); updateDockBadges();
     const open = !$('modal-overlay').classList.contains('hidden');
-    if (open && modalRefresher === renderSubjugation && state.activeExp) {
+    if (open && modalRefresher === renderSubjugation && (state.expRest > 0 || subjRestShown)) {
       const body = $('modal-body'), st = body.scrollTop;
       renderSubjugation(); body.scrollTop = st;
     }
