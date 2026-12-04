@@ -1317,6 +1317,6 @@ const DG = {
 };
 Object.assign(window, {
   DG, closeModal, openModal, openGuildMasterProfile, openDockModal, focusFirstUnreachable, focusCameraZone, setZoom, setSpeed,
-  toggleMute, toggleBgm, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide,
+  toggleMute, toggleBgm, openSoundPanel, soundVol, soundVolDone, soundToggle, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide,
   confirmUnlock, openGuildStats, toggleMobMenu
 });

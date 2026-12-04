@@ -38,13 +38,45 @@ const Audio8 = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return noiseBuf;
   }
+  // 📱 아이폰 무음 스위치(벨소리 끔)를 켜도 소리가 나게 — 오디오 세션을 '재생(playback)' 으로
+  //  · iOS 17 이상: navigator.audioSession.type = 'playback'
+  //  · 그 아래: 소리 없는 <audio> 를 반복 재생하면 세션이 '재생' 으로 바뀜 (첫 터치 때 시작)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 지원 안 함 */ }
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let keepAlive = null;
+  function silentWavUrl() {
+    const n = 8000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    str(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  function startKeepAlive() {
+    if (!isIOS || navigator.audioSession) return;
+    if (!keepAlive) {
+      try {
+        keepAlive = document.createElement('audio');
+        keepAlive.src = silentWavUrl(); keepAlive.loop = true; keepAlive.setAttribute('playsinline', ''); keepAlive.setAttribute('x-webkit-airplay', 'deny');
+      } catch (e) { keepAlive = null; return; }
+    }
+    if (keepAlive.paused && !document.hidden) keepAlive.play().catch(() => { /* 다음 터치 때 다시 */ });
+  }
+  // 아이폰은 touchend/click 때만 재생을 허락할 때가 있어서, 손을 뗄 때마다 한 번 더 확인
+  ['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => {
+    gesture = true; startKeepAlive();
+    if (ac && ac.state !== 'running' && !document.hidden) ac.resume();
+  }, { capture: true, passive: true }));
   // 탭을 숨기면 소리를 멈추고, 돌아오면 다시 재생
   document.addEventListener('visibilitychange', () => {
+    if (keepAlive) { if (document.hidden) keepAlive.pause(); else if (gesture) keepAlive.play().catch(() => {}); }
     if (!ac) return;
     if (document.hidden) ac.suspend(); else if (gesture) ac.resume();
   });
   return {
-    unlock() { gesture = true; return ensure(); },
+    unlock() { gesture = true; startKeepAlive(); return ensure(); },
     ensure, applyVolumes, pulse, noise,
     get ac() { return ac; }, get sfx() { return sfxBus; }, get bgm() { return bgmBus; }
   };

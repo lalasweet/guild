@@ -332,6 +332,44 @@ function syncSoundButtons() {
 }
 function toggleMute() { state.muted = gameSettings.muted = !state.muted; saveSettings(); Audio8.applyVolumes(); syncSoundButtons(); SoundFX.click(); saveGame(); }
 function toggleBgm() { SoundFX.unlock(); gameSettings.bgmMuted = !gameSettings.bgmMuted; saveSettings(); Audio8.applyVolumes(); syncSoundButtons(); SoundFX.click(); }
+// 🎵 버튼 → 소리 조절 창 (배경음·효과음 음량 막대 + 켜기/끄기). 바깥을 누르면 닫힘
+function openSoundPanel() {
+  SoundFX.unlock();
+  let el = $('sound-pop');
+  if (el) { el.remove(); return; }
+  el = document.createElement('div');
+  el.id = 'sound-pop'; el.className = 'px-parch';
+  const r = $('btn-bgm').getBoundingClientRect();
+  const w = 250, left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w));
+  el.style.cssText = `position:fixed;z-index:60;top:${Math.round(r.bottom + 6)}px;left:${Math.round(left)}px;width:${w}px;padding:8px 10px;font-size:12px`;
+  document.body.appendChild(el);
+  renderSoundPanel();
+  setTimeout(() => document.addEventListener('pointerdown', function off(ev) {
+    const p = $('sound-pop');
+    if (!p) { document.removeEventListener('pointerdown', off, true); return; }
+    if (p.contains(ev.target) || ev.target.closest('#btn-bgm')) return;
+    p.remove(); document.removeEventListener('pointerdown', off, true);
+  }, true), 0);
+}
+function renderSoundPanel() {
+  const el = $('sound-pop'); if (!el) return;
+  const row = (mk, vk, label, ic) => {
+    const off = mk === 'muted' ? state.muted : gameSettings[mk];
+    return `<div style="display:flex;align-items:center;gap:6px;margin:4px 0">
+      <span style="width:62px;font-weight:bold;white-space:nowrap">${ic} ${label}</span>
+      <input type="range" min="0" max="100" step="5" value="${Math.round(gameSettings[vk] * 100)}" style="flex:1;min-width:0;accent-color:#d99a2b" ${off ? 'disabled' : ''}
+        oninput="soundVol('${vk}', this.value)" onchange="soundVolDone('${vk}')">
+      <span id="snd-${vk}" style="width:28px;text-align:right">${Math.round(gameSettings[vk] * 100)}</span>
+      <button class="px-btn ${off ? '' : 'px-btn-gold'} px-1.5 py-0.5 text-[10px]" onclick="soundToggle('${mk}')">${off ? '🔇' : ic}</button></div>`;
+  };
+  el.innerHTML = `<div style="font-weight:bold;margin-bottom:2px">🎚️ 소리 조절</div>${row('bgmMuted', 'bgmVol', '배경음', '🎵')}${row('muted', 'sfxVol', '효과음', '🔊')}`;
+}
+function soundVol(k, v) {
+  gameSettings[k] = v / 100; Audio8.applyVolumes();
+  const n = $('snd-' + k); if (n) n.textContent = v;
+}
+function soundVolDone(k) { saveSettings(); if (k === 'sfxVol') SoundFX.coin(); }
+function soundToggle(mk) { if (mk === 'muted') toggleMute(); else toggleBgm(); renderSoundPanel(); }
 function focusCameraZone(z) {
   const rc = state.placements.find(p => p.defId === 'guild_reception');
   const midX = colToPxX(rc ? rc.col : 8, 2);

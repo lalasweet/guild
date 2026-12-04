@@ -423,7 +423,7 @@ pre.json-view {
         <button onclick="setSpeed(4)" id="spd-4" class="px-btn px-1.5 py-0.5 text-[10px]">4▶</button>
       </div>
       <button onclick="toggleMute()" id="btn-mute" class="px-btn px-1.5 py-0.5 text-[10px]" title="효과음 켜기/끄기">🔊</button>
-      <button onclick="toggleBgm()" id="btn-bgm" class="px-btn px-btn-gold px-1.5 py-0.5 text-[10px]" title="배경음 켜기/끄기">🎵</button>
+      <button onclick="openSoundPanel()" id="btn-bgm" class="px-btn px-btn-gold px-1.5 py-0.5 text-[10px]" title="소리 조절 — 배경음·효과음 음량">🎵</button>
       <button id="btn-guide" onclick="openGuide()" class="px-btn px-btn-green px-1.5 py-0.5 text-[10px]" title="길드 안내서 — 게임 방법 도움말">❓ 안내서</button>
       <button onclick="openResetConfirmModal()" class="px-btn px-btn-red px-1.5 py-0.5 text-[10px]" title="저장하고 타이틀 화면으로">🏠</button>
     </div>
@@ -8420,13 +8420,45 @@ const Audio8 = (() => {
     for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
     return noiseBuf;
   }
+  // 📱 아이폰 무음 스위치(벨소리 끔)를 켜도 소리가 나게 — 오디오 세션을 '재생(playback)' 으로
+  //  · iOS 17 이상: navigator.audioSession.type = 'playback'
+  //  · 그 아래: 소리 없는 <audio> 를 반복 재생하면 세션이 '재생' 으로 바뀜 (첫 터치 때 시작)
+  try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) { /* 지원 안 함 */ }
+  const isIOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let keepAlive = null;
+  function silentWavUrl() {
+    const n = 8000, buf = new ArrayBuffer(44 + n), v = new DataView(buf);
+    const str = (o, s) => { for (let i = 0; i < s.length; i++) v.setUint8(o + i, s.charCodeAt(i)); };
+    str(0, 'RIFF'); v.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt ');
+    v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+    v.setUint32(24, 8000, true); v.setUint32(28, 8000, true); v.setUint16(32, 1, true); v.setUint16(34, 8, true);
+    str(36, 'data'); v.setUint32(40, n, true);
+    for (let i = 0; i < n; i++) v.setUint8(44 + i, 128);
+    return URL.createObjectURL(new Blob([buf], { type: 'audio/wav' }));
+  }
+  function startKeepAlive() {
+    if (!isIOS || navigator.audioSession) return;
+    if (!keepAlive) {
+      try {
+        keepAlive = document.createElement('audio');
+        keepAlive.src = silentWavUrl(); keepAlive.loop = true; keepAlive.setAttribute('playsinline', ''); keepAlive.setAttribute('x-webkit-airplay', 'deny');
+      } catch (e) { keepAlive = null; return; }
+    }
+    if (keepAlive.paused && !document.hidden) keepAlive.play().catch(() => { /* 다음 터치 때 다시 */ });
+  }
+  // 아이폰은 touchend/click 때만 재생을 허락할 때가 있어서, 손을 뗄 때마다 한 번 더 확인
+  ['touchend', 'click'].forEach(ev => document.addEventListener(ev, () => {
+    gesture = true; startKeepAlive();
+    if (ac && ac.state !== 'running' && !document.hidden) ac.resume();
+  }, { capture: true, passive: true }));
   // 탭을 숨기면 소리를 멈추고, 돌아오면 다시 재생
   document.addEventListener('visibilitychange', () => {
+    if (keepAlive) { if (document.hidden) keepAlive.pause(); else if (gesture) keepAlive.play().catch(() => {}); }
     if (!ac) return;
     if (document.hidden) ac.suspend(); else if (gesture) ac.resume();
   });
   return {
-    unlock() { gesture = true; return ensure(); },
+    unlock() { gesture = true; startKeepAlive(); return ensure(); },
     ensure, applyVolumes, pulse, noise,
     get ac() { return ac; }, get sfx() { return sfxBus; }, get bgm() { return bgmBus; }
   };
@@ -11378,6 +11410,44 @@ function syncSoundButtons() {
 }
 function toggleMute() { state.muted = gameSettings.muted = !state.muted; saveSettings(); Audio8.applyVolumes(); syncSoundButtons(); SoundFX.click(); saveGame(); }
 function toggleBgm() { SoundFX.unlock(); gameSettings.bgmMuted = !gameSettings.bgmMuted; saveSettings(); Audio8.applyVolumes(); syncSoundButtons(); SoundFX.click(); }
+// 🎵 버튼 → 소리 조절 창 (배경음·효과음 음량 막대 + 켜기/끄기). 바깥을 누르면 닫힘
+function openSoundPanel() {
+  SoundFX.unlock();
+  let el = $('sound-pop');
+  if (el) { el.remove(); return; }
+  el = document.createElement('div');
+  el.id = 'sound-pop'; el.className = 'px-parch';
+  const r = $('btn-bgm').getBoundingClientRect();
+  const w = 250, left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w));
+  el.style.cssText = `position:fixed;z-index:60;top:${Math.round(r.bottom + 6)}px;left:${Math.round(left)}px;width:${w}px;padding:8px 10px;font-size:12px`;
+  document.body.appendChild(el);
+  renderSoundPanel();
+  setTimeout(() => document.addEventListener('pointerdown', function off(ev) {
+    const p = $('sound-pop');
+    if (!p) { document.removeEventListener('pointerdown', off, true); return; }
+    if (p.contains(ev.target) || ev.target.closest('#btn-bgm')) return;
+    p.remove(); document.removeEventListener('pointerdown', off, true);
+  }, true), 0);
+}
+function renderSoundPanel() {
+  const el = $('sound-pop'); if (!el) return;
+  const row = (mk, vk, label, ic) => {
+    const off = mk === 'muted' ? state.muted : gameSettings[mk];
+    return `<div style="display:flex;align-items:center;gap:6px;margin:4px 0">
+      <span style="width:62px;font-weight:bold;white-space:nowrap">${ic} ${label}</span>
+      <input type="range" min="0" max="100" step="5" value="${Math.round(gameSettings[vk] * 100)}" style="flex:1;min-width:0;accent-color:#d99a2b" ${off ? 'disabled' : ''}
+        oninput="soundVol('${vk}', this.value)" onchange="soundVolDone('${vk}')">
+      <span id="snd-${vk}" style="width:28px;text-align:right">${Math.round(gameSettings[vk] * 100)}</span>
+      <button class="px-btn ${off ? '' : 'px-btn-gold'} px-1.5 py-0.5 text-[10px]" onclick="soundToggle('${mk}')">${off ? '🔇' : ic}</button></div>`;
+  };
+  el.innerHTML = `<div style="font-weight:bold;margin-bottom:2px">🎚️ 소리 조절</div>${row('bgmMuted', 'bgmVol', '배경음', '🎵')}${row('muted', 'sfxVol', '효과음', '🔊')}`;
+}
+function soundVol(k, v) {
+  gameSettings[k] = v / 100; Audio8.applyVolumes();
+  const n = $('snd-' + k); if (n) n.textContent = v;
+}
+function soundVolDone(k) { saveSettings(); if (k === 'sfxVol') SoundFX.coin(); }
+function soundToggle(mk) { if (mk === 'muted') toggleMute(); else toggleBgm(); renderSoundPanel(); }
 function focusCameraZone(z) {
   const rc = state.placements.find(p => p.defId === 'guild_reception');
   const midX = colToPxX(rc ? rc.col : 8, 2);
@@ -12760,7 +12830,7 @@ const DG = {
 };
 Object.assign(window, {
   DG, closeModal, openModal, openGuildMasterProfile, openDockModal, focusFirstUnreachable, focusCameraZone, setZoom, setSpeed,
-  toggleMute, toggleBgm, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide,
+  toggleMute, toggleBgm, openSoundPanel, soundVol, soundVolDone, soundToggle, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide,
   confirmUnlock, openGuildStats, toggleMobMenu
 });
 // ===== js/title.js =====
