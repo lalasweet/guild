@@ -134,6 +134,8 @@ canvas {
 .title-desc { font-size: 11px; margin-bottom: 8px; }
 .title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 5px 2px; border-bottom: 1px dashed var(--parch-bd); text-align: left; }
 .title-row .px-btn { padding: 3px 8px; font-size: 11px; }
+/* 📰 실시간 소식 — 상단 날짜 바로 아래 */
+#news-box { width: min(460px, 92vw); }
 .title-vol { display: flex; align-items: center; gap: 6px; }
 .title-vol input[type=range] { width: 96px; accent-color: #c8892f; }
 .title-vol input[type=range]:disabled { opacity: 0.4; }
@@ -228,6 +230,11 @@ pre.json-view {
 .subj-node.is-locked { cursor: default; opacity: .6; }
 .subj-node.is-sel .subj-node-ic { box-shadow: 0 0 0 3px #f2bd41, 0 0 12px 4px rgba(242,189,65,.75); }
 @keyframes subjPulse { 50% { box-shadow: 0 0 0 2px #fff7e2, 0 0 10px 5px rgba(255,230,153,.7); } }
+/* 지도 그림이 있을 때: 그림에 이미 동그란 자리가 있으니 동그라미·아이콘은 숨기고(자리 크기는 유지), 고른 단계만 도트 노란 원 */
+.subj-map.has-art .subj-node-ic { background: none; border: 0; box-shadow: none; font-size: 0; animation: none; border-radius: 0; }
+.subj-map.has-art .subj-node.is-sel .subj-node-ic { background: var(--ring) center / 100% 100% no-repeat; image-rendering: pixelated; animation: subjRing 1s steps(2) infinite; }
+@keyframes subjRing { 50% { opacity: .55; } }
+.subj-map.has-art .subj-node.is-locked { opacity: .75; }
 .subj-map-lock { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(16,8,24,.6); color: #ffd0d0; font-weight: bold; font-size: 13px; text-align: center; padding: 10px; }
 .subj-party { display: flex; flex-wrap: wrap; gap: 4px; }
 .subj-chip { display: flex; flex-direction: column; align-items: flex-start; min-width: 92px; padding: 3px 6px; background: var(--parch-lt); border: 2px solid var(--parch-bd); border-radius: 4px; color: var(--ink); font-size: 11px; text-align: left; cursor: pointer; }
@@ -282,7 +289,8 @@ pre.json-view {
   .hud-row::-webkit-scrollbar { display: none; }
   .hud-row > * { flex-shrink: 0; }
   #hud-left { width: 100%; }
-  #hud-mid { flex: 1 1 auto; min-width: 0; padding: 1px 6px; }
+  #hud-mid-col { flex: 1 1 auto; min-width: 0; align-items: stretch; }
+  #hud-mid { min-width: 0; padding: 1px 6px; }
   #hud-mid #hud-date { font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #hud-right { flex: 0 1 auto; max-width: 100%; }
   #hud-gm-label { display: none; }
@@ -290,7 +298,7 @@ pre.json-view {
   #dock-row { width: 100%; }
   #dock-row .px-btn { padding: 6px 8px; font-size: 12px; white-space: nowrap; }
   #hud-right .px-btn { padding: 4px 7px; font-size: 11px; }
-  #news-box { min-width: 0 !important; max-width: none !important; width: 100%; }
+  #news-box { width: 100% !important; font-size: 10px; }
   #placement-banner { top: 6px; flex-wrap: wrap; justify-content: center; }
   #placement-banner .px-btn { padding: 5px 10px; font-size: 12px; }
   #modal-overlay { padding: 4px !important; }

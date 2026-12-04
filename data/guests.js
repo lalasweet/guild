@@ -79,7 +79,7 @@ GAME_DATA.guests = {
       "weight": 3, "looks": ["wanderer_m", "wanderer_f"], "bases": ["priest"],
       "clothColors": ["#3f7fd0", "#4a5a9a", "#c94a46", "#d8c4a0"],
       "heroIntro": ["hero_mika", "hero_amelia"],
-      "unlock": { "type": "satisfaction", "guestId": "rookie", "happy": 80 },
+      "unlock": { "type": "satisfaction", "guestId": "rookie", "happy": 56 },
       "needs": { "bath": 3, "sleep": 3, "quest": 1, "drink": 1 }
     },
     {
@@ -90,7 +90,7 @@ GAME_DATA.guests = {
       "weight": 3, "looks": ["adventurer_m", "adventurer_f", "wanderer_m", "wanderer_f"], "bases": ["hood", "bandana"],
       "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#8a5539"],
       "heroIntro": ["hero_finn"],
-      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 80 },
+      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 56 },
       "needs": { "train": 3, "quest": 2, "shop": 2, "drink": 2 }
     },
     {
@@ -99,7 +99,7 @@ GAME_DATA.guests = {
       "color": "#3f7fd0", "hi": "#9ed4ff", "hair": "#c97b3a",
       "spendMult": 0.85, "hat": "helmet", "pack": false,
       "weight": 3, "looks": ["adventurer_m"], "bases": ["squire"],
-      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 50 },
+      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 35 },
       "needs": { "train": 3, "quest": 2, "tag:food": 1 }
     },
     {
@@ -108,7 +108,7 @@ GAME_DATA.guests = {
       "color": "#e07a3a", "hi": "#ffb88a", "hair": "#3a2418",
       "spendMult": 1.1, "hat": "none", "pack": false,
       "weight": 2, "looks": ["adventurer_m"], "bases": ["glutton"],
-      "unlock": { "type": "satisfaction", "happy": 150 },
+      "unlock": { "type": "satisfaction", "happy": 105 },
       "needs": { "tag:food": 4, "drink": 2, "sleep": 1 }
     },
     {
@@ -117,7 +117,7 @@ GAME_DATA.guests = {
       "color": "#b8508a", "hi": "#ffa8d8", "hair": "#f2bd41",
       "spendMult": 1.15, "hat": "feather", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f", "merchant_m", "merchant_f"], "bases": ["bard"],
-      "unlock": { "type": "satisfaction", "happy": 300 },
+      "unlock": { "type": "satisfaction", "happy": 210 },
       "needs": { "drink": 4, "sleep": 2, "shop": 1 }
     },
     {
@@ -128,7 +128,7 @@ GAME_DATA.guests = {
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["scholar"],
       "clothColors": ["#4a5a9a", "#5c6470", "#7a45c2", "#2c8a8a"],
       "heroIntro": ["hero_lyra"],
-      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 80 },
+      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 56 },
       "needs": { "shop": 3, "sleep": 2, "bath": 1, "train": 1, "tag:mana": 1 }
     },
     {
@@ -138,7 +138,7 @@ GAME_DATA.guests = {
       "spendMult": 1.3, "hat": "helmet", "pack": true,
       "weight": 2, "looks": ["merchant_m", "adventurer_m"], "bases": ["dwarf"],
       "hairColors": ["#c97b3a", "#b8323f", "#7a4a2e", "#e8e0d0", "#3a2418"],
-      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 60 },
+      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 42 },
       "needs": { "drink": 3, "shop": 3, "train": 1, "tag:food": 1 }
     },
     {
@@ -147,7 +147,7 @@ GAME_DATA.guests = {
       "color": "#5fbf6f", "hi": "#a8ecb2", "hair": "#7a4a2e",
       "spendMult": 1.2, "hat": "none", "pack": true,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["cartographer"],
-      "unlock": { "type": "satisfaction", "guestId": "ranger", "happy": 60 },
+      "unlock": { "type": "satisfaction", "guestId": "ranger", "happy": 42 },
       "needs": { "tag:intel": 3, "shop": 2, "quest": 2 }
     },
     {
@@ -178,7 +178,7 @@ GAME_DATA.guests = {
       "spendMult": 1.25, "hat": "none", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["goggles"],
       "heroIntro": ["hero_ignis"],
-      "unlock": { "type": "satisfaction", "guestId": "scholar", "happy": 30 },
+      "unlock": { "type": "satisfaction", "guestId": "scholar", "happy": 21 },
       "needs": { "tag:mana": 3, "shop": 2, "sleep": 1 }
     },
     {
@@ -188,7 +188,7 @@ GAME_DATA.guests = {
       "spendMult": 1.45, "hat": "hood", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["informant"],
       "heroIntro": ["hero_orka"],
-      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 120 },
+      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 84 },
       "needs": { "tag:intel": 3, "drink": 2, "tag:luxury": 1 }
     },
     {
@@ -199,7 +199,7 @@ GAME_DATA.guests = {
       "weight": 2, "looks": ["wanderer_f"], "bases": ["witch"],
       "clothColors": ["#7a45c2", "#241724", "#2c8a8a", "#b8508a"],
       "heroIntro": ["hero_freya", "hero_ignis"],
-      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 120 },
+      "unlock": { "type": "satisfaction", "guestId": "mage", "happy": 84 },
       "needs": { "tag:mana": 3, "sleep": 2, "bath": 1 }
     },
     {
@@ -209,7 +209,7 @@ GAME_DATA.guests = {
       "spendMult": 1.6, "hat": "helmet", "pack": false,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["knight"],
       "heroIntro": ["hero_brann", "hero_artus"],
-      "unlock": { "type": "satisfaction", "guestId": "veteran", "happy": 100 },
+      "unlock": { "type": "satisfaction", "guestId": "veteran", "happy": 70 },
       "needs": { "train": 3, "sleep": 2, "bath": 2, "drink": 1 }
     },
     {
@@ -219,7 +219,7 @@ GAME_DATA.guests = {
       "spendMult": 1.5, "hat": "helmet", "pack": false,
       "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["paladin"],
       "heroIntro": ["hero_artus", "hero_amelia"],
-      "unlock": { "type": "satisfaction", "guestId": "cleric", "happy": 100 },
+      "unlock": { "type": "satisfaction", "guestId": "cleric", "happy": 70 },
       "needs": { "train": 2, "bath": 3, "sleep": 2 }
     },
     {
@@ -230,7 +230,7 @@ GAME_DATA.guests = {
       "weight": 2, "looks": ["merchant_m", "merchant_f"], "bases": ["gambler"],
       "clothColors": ["#c94a46", "#241724", "#4a5a9a", "#d9a12c"],
       "heroIntro": ["hero_ling", "hero_selene"],
-      "unlock": { "type": "satisfaction", "happy": 600 },
+      "unlock": { "type": "satisfaction", "happy": 420 },
       "needs": { "tag:entertainment": 4, "drink": 2, "tag:luxury": 1 }
     },
     {
@@ -240,7 +240,7 @@ GAME_DATA.guests = {
       "spendMult": 1.4, "hat": "none", "pack": false,
       "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["jester"],
       "heroIntro": ["hero_ling"],
-      "unlock": { "type": "satisfaction", "guestId": "bard", "happy": 60 },
+      "unlock": { "type": "satisfaction", "guestId": "bard", "happy": 42 },
       "needs": { "tag:entertainment": 3, "tag:food": 2, "sleep": 2 }
     },
     {
@@ -281,7 +281,7 @@ GAME_DATA.guests = {
       "hairColors": ["#e8e0d0", "#f2bd41", "#5fbf6f", "#c97b3a"],
       "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#d8c4a0"],
       "heroIntro": ["hero_selene", "hero_finn"],
-      "unlock": { "type": "satisfaction", "happy": 1500 },
+      "unlock": { "type": "satisfaction", "happy": 1050 },
       "needs": { "bath": 2, "shop": 2, "train": 2, "sleep": 1, "tag:nature": 1 }
     },
     {
@@ -292,7 +292,7 @@ GAME_DATA.guests = {
       "weight": 1, "looks": ["adventurer_m"], "bases": ["cursed"],
       "clothColors": ["#4a3a52", "#7a45c2", "#5e1d26"],
       "heroIntro": ["hero_theodor"],
-      "unlock": { "type": "satisfaction", "guestId": "abyss_hunter", "happy": 30 },
+      "unlock": { "type": "satisfaction", "guestId": "abyss_hunter", "happy": 21 },
       "needs": { "tag:mana": 2, "bath": 3, "train": 2 }
     },
     {
@@ -314,7 +314,7 @@ GAME_DATA.guests = {
       "weight": 1, "looks": ["wanderer_f"], "bases": ["fairy"],
       "hairColors": ["#f2bd41", "#e8e0d0", "#b8508a", "#5fbf6f"],
       "clothColors": ["#5fbf6f", "#b8508a", "#9ed4ff", "#d8c4a0"],
-      "unlock": { "type": "satisfaction", "guestId": "elf", "happy": 25 },
+      "unlock": { "type": "satisfaction", "guestId": "elf", "happy": 18 },
       "needs": { "tag:nature": 2, "tag:mana": 2, "bath": 2 }
     },
     {
@@ -326,7 +326,7 @@ GAME_DATA.guests = {
       "hairColors": ["#f2bd41", "#e8e0d0", "#b8323f"],
       "clothColors": ["#3f7fd0", "#b8508a", "#7a45c2", "#f0e4c0"],
       "heroIntro": ["hero_theodor", "hero_brann"],
-      "unlock": { "type": "satisfaction", "guestId": "noble", "happy": 30 },
+      "unlock": { "type": "satisfaction", "guestId": "noble", "happy": 21 },
       "needs": { "sleep": 3, "bath": 3, "drink": 2, "shop": 2, "tag:luxury": 2 }
     },
     {
@@ -337,8 +337,108 @@ GAME_DATA.guests = {
       "weight": 0.5, "looks": ["wanderer_m"], "bases": ["legend"],
       "hairColors": ["#e8e0d0", "#d8c4a0"],
       "heroIntro": ["hero_bark", "hero_theodor"],
-      "unlock": { "type": "satisfaction", "happy": 2000 },
+      "unlock": { "type": "satisfaction", "happy": 1400 },
       "needs": { "quest": 2, "drink": 2, "tag:food": 2, "train": 1, "tag:luxury": 2, "sleep": 1 }
+    },
+    {
+      "id": "street_vendor", "name": "행상 소녀", "icon": "🧺",
+      "desc": "바구니 가득 잡화를 이고 다니는 행상. 상인들 사이에서 장사 잘되는 길드라는 말을 듣고 왔다.",
+      "color": "#d9a12c", "hi": "#ffe08c", "hair": "#c97b3a",
+      "spendMult": 0.85, "hat": "none", "pack": true,
+      "weight": 3, "looks": ["merchant_f"], "bases": ["bun_apron", "girl01", "twin_tails"],
+      "clothColors": ["#d9a12c", "#e07a3a", "#b8508a", "#d8c4a0"],
+      "unlock": { "type": "satisfaction", "guestId": "merchant", "happy": 20 },
+      "needs": { "shop": 3, "tag:food": 2, "drink": 1, "sleep": 1 }
+    },
+    {
+      "id": "angler", "name": "낚시꾼", "icon": "🎣",
+      "desc": "지하 호수의 눈먼 물고기를 노리는 괴짜. 잡은 물고기 자랑을 들어 줄 술친구를 찾는다.",
+      "color": "#2c8a8a", "hi": "#8ae0e0", "hair": "#5a3522",
+      "spendMult": 0.9, "hat": "bandana", "pack": true,
+      "weight": 2.5, "looks": ["adventurer_m", "wanderer_m"], "bases": ["bandana", "short_tunic"],
+      "clothColors": ["#2c8a8a", "#46503a", "#8a5539", "#5c6470"],
+      "unlock": { "type": "satisfaction", "guestId": "rookie", "happy": 30 },
+      "needs": { "tag:nature": 2, "drink": 2, "tag:food": 2, "bath": 1 }
+    },
+    {
+      "id": "apprentice_smith", "name": "수습 대장장이", "icon": "🔨",
+      "desc": "스승 몰래 남의 무기를 구경하러 다니는 견습생. 전사들이 들고 다니는 장비에 눈을 반짝인다.",
+      "color": "#8a5539", "hi": "#d4a07a", "hair": "#3a2418",
+      "spendMult": 0.95, "hat": "headband", "pack": false,
+      "weight": 2.5, "looks": ["adventurer_m", "adventurer_f"], "bases": ["goggles", "bun_apron", "spiky_leather"],
+      "clothColors": ["#8a5539", "#5c6470", "#c94a46", "#46503a"],
+      "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 30 },
+      "needs": { "shop": 3, "train": 2, "drink": 1, "tag:food": 1 }
+    },
+    {
+      "id": "courier", "name": "길드 우편배달부", "icon": "📮",
+      "desc": "협회 공문과 편지를 나르는 배달부. E등급으로 정식 등록된 길드는 배달 경로에 들어간다.",
+      "color": "#3f7fd0", "hi": "#9ed4ff", "hair": "#7a4a2e",
+      "spendMult": 0.9, "hat": "none", "pack": true,
+      "weight": 2.5, "looks": ["adventurer_m", "adventurer_f"], "bases": ["clerk", "short_tunic"],
+      "clothColors": ["#3f7fd0", "#4a5a9a", "#c94a46", "#d9a12c"],
+      "unlock": { "type": "rank", "rank": "E" },
+      "needs": { "tag:intel": 2, "quest": 2, "drink": 2, "sleep": 1 }
+    },
+    {
+      "id": "monk", "name": "고행 수도승", "icon": "🧘",
+      "desc": "몸과 마음을 함께 단련하는 수도승. 순례자들이 쉬어 가기 좋은 길드라 일러 주었다.",
+      "color": "#e07a3a", "hi": "#ffb88a", "hair": "#241724",
+      "spendMult": 0.8, "hat": "none", "pack": false,
+      "weight": 2, "looks": ["wanderer_m", "wanderer_f"], "bases": ["priest", "elder_beard"],
+      "clothColors": ["#e07a3a", "#d9a12c", "#8a5539", "#d8c4a0"],
+      "unlock": { "type": "satisfaction", "guestId": "cleric", "happy": 30 },
+      "needs": { "train": 2, "bath": 3, "tag:nature": 1, "sleep": 1 }
+    },
+    {
+      "id": "rider", "name": "기마 전령", "icon": "🏇",
+      "desc": "국경을 오가며 소식을 전하는 기마 전령. 말도 사람도 푹 쉬어 갈 길드를 찾는다.",
+      "color": "#c94a46", "hi": "#ff9b96", "hair": "#3a2418",
+      "spendMult": 1.1, "hat": "helmet", "pack": false,
+      "weight": 2, "looks": ["adventurer_m", "adventurer_f"], "bases": ["squire", "short_tunic"],
+      "clothColors": ["#c94a46", "#3f7fd0", "#46503a", "#d9a12c"],
+      "unlock": { "type": "satisfaction", "happy": 70 },
+      "needs": { "sleep": 2, "tag:food": 2, "bath": 2, "drink": 1 }
+    },
+    {
+      "id": "sommelier", "name": "술 감정사", "icon": "🍷",
+      "desc": "혀 하나로 술의 산지와 해를 맞히는 감정사. 대식가들이 입이 마르게 칭찬한 주방을 확인하러 왔다.",
+      "color": "#7a45c2", "hi": "#c8a8ff", "hair": "#5a3522",
+      "spendMult": 1.5, "hat": "none", "pack": false,
+      "weight": 1.5, "looks": ["merchant_m", "merchant_f"], "bases": ["noble", "clerk"],
+      "clothColors": ["#7a45c2", "#8c2f2f", "#241724", "#d8c4a0"],
+      "unlock": { "type": "satisfaction", "guestId": "glutton", "happy": 25 },
+      "needs": { "drink": 3, "tag:food": 2, "tag:luxury": 1, "sleep": 1 }
+    },
+    {
+      "id": "astrologer", "name": "점성술사", "icon": "🌙",
+      "desc": "별자리로 미궁의 기운을 읽는 점성술사. 마도 학자의 소개장을 품고 밤에 주로 나타난다.",
+      "color": "#4a5a9a", "hi": "#a8b8ff", "hair": "#e8e0d0",
+      "spendMult": 1.35, "hat": "wizard", "pack": false,
+      "weight": 1.5, "looks": ["wanderer_m", "wanderer_f"], "bases": ["wizard_hat", "long_robe"],
+      "clothColors": ["#24123d", "#4a5a9a", "#7a45c2", "#2c8a8a"],
+      "unlock": { "type": "satisfaction", "guestId": "scholar", "happy": 20 },
+      "needs": { "tag:mana": 3, "tag:intel": 1, "sleep": 2, "bath": 1 }
+    },
+    {
+      "id": "relic_hunter", "name": "유적 탐험가", "icon": "🗿",
+      "desc": "고대 유적의 보물을 쫓는 탐험가. 지도 제작자에게서 이 길드에 정보가 모인다는 말을 들었다.",
+      "color": "#d9a12c", "hi": "#ffe08c", "hair": "#7a4a2e",
+      "spendMult": 1.4, "hat": "none", "pack": true,
+      "weight": 1.5, "looks": ["adventurer_m", "adventurer_f"], "bases": ["cartographer", "goggles"],
+      "clothColors": ["#8a5539", "#d9a12c", "#46503a", "#e07a3a"],
+      "unlock": { "type": "satisfaction", "guestId": "cartographer", "happy": 20 },
+      "needs": { "quest": 2, "tag:intel": 2, "shop": 2, "train": 1 }
+    },
+    {
+      "id": "necro_apprentice", "name": "사령술 견습생", "icon": "🦴",
+      "desc": "수정 미궁의 골렘이 쓰러졌다는 소식에 골렘 조각을 연구하러 온 음침한 견습생. 의외로 깔끔쟁이.",
+      "color": "#46503a", "hi": "#a8c890", "hair": "#241724",
+      "spendMult": 1.3, "hat": "hood", "pack": false,
+      "weight": 1.5, "looks": ["wanderer_m", "wanderer_f"], "bases": ["hood", "witch"],
+      "clothColors": ["#241724", "#46503a", "#3b1f66", "#5c6470"],
+      "unlock": { "type": "expedition", "expeditionId": "exp_3" },
+      "needs": { "tag:mana": 2, "shop": 2, "bath": 2, "sleep": 1 }
     }
   ]
 };

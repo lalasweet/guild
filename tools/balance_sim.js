@@ -154,12 +154,13 @@ const BalanceSim = (() => {
         rows.push({
           분: checkpoints[next], 일차: Math.floor(state.time), 해금: pct(list) + '%',
           시설: pct(list.filter(x => FAC_MAP[x.id] === x || DEC_MAP[x.id] === x)) + '%', 손님: pct(list.filter(x => GUEST_MAP[x.id] === x)) + '%',
-          골드: Math.round(state.gold), 누적수입: Math.round(state.totalGold), 등급: RANK_ORDER[state.tierIdx], 점수: guildScore(), 명성: Math.round(state.fame), 매력: layoutStats.totalCharm, 스탯: `${layoutStats.guild.rest}/${layoutStats.guild.shop}/${layoutStats.guild.combat}`,
+          골드: Math.round(state.gold), 누적수입: Math.round(state.totalGold), 등급: RANK_ORDER[state.tierIdx], 점수: guildScore(), 순위: myPosition(), 명성: Math.round(state.fame), 매력: layoutStats.totalCharm, 스탯: `${layoutStats.guild.rest}/${layoutStats.guild.shop}/${layoutStats.guild.combat}`,
           만족손님: happyTotal(), 다녀간손님: leftTotal(), 평균만족: Math.round(avgSat() || 0), 지은시설: state.placements.filter(p => p.kind === 'facility' && !isTransit(p)).length,
           층: state.open.filter(Boolean).length, 토벌: clearedCount(), 토벌단계: Object.values(STAGE_MAP).filter(s => state.cleared[s.id]).length,
           토벌대: (() => { const p = state.exclusives.map(powerOf).sort((a, b) => b - a).slice(0, 3); return p.length ? Math.round(p.reduce((s, v) => s + v, 0) / p.length) : 0; })(), 용병: state.exclusives.length,
           의뢰: Object.keys(state.questClaimed || {}).length, 레시피: (state.recipes || []).length, 길드스탯: layoutStats.guild ? `휴${Math.round(layoutStats.guild.rest)}/쇼${Math.round(layoutStats.guild.shop)}/전${Math.round(layoutStats.guild.combat)}` : ''
         });
+        if (opts.probe) rows[rows.length - 1].probe = opts.probe();   // 추가로 보고 싶은 값 (콘솔에서 함수로 넘김)
         next++;
       }
       if (steps % 400 === 0) await new Promise(r => setTimeout(r, 0));

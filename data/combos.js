@@ -2,6 +2,71 @@ GAME_DATA.combos = {
   "schemaVersion": 1,
   "combos": [
     {
+      "id": "warm_rooms_above_bath",
+      "name": "온수 난방 객실",
+      "description": "목욕탕의 따뜻한 김이 바로 위아래 여관 객실까지 데워 줍니다. 밤새 뜨끈뜨끈!",
+      "rule": {
+        "type": "vertical_stack",
+        "requires": [{ "kind": "id", "value": "inn" }, { "kind": "id", "value": "bathhouse" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.1, "charmAdd": 8, "satisfactionAdd": 8, "statGainMult": 1 },
+      "discoveryReward": { "gold": 100, "fame": 10 }
+    },
+    {
+      "id": "rookie_welcome_course",
+      "name": "신입 환영 코스",
+      "description": "접수 → 축하주 한 잔 → 첫 장비 쇼핑. 갓 등록한 신입이 한 바퀴 돌며 길드에 정을 붙입니다.",
+      "rule": {
+        "type": "adjacent_chain",
+        "requires": [{ "kind": "id", "value": "guild_reception" }, { "kind": "id", "value": "tavern" }, { "kind": "id", "value": "adventurer_shop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.14, "charmAdd": 12, "satisfactionAdd": 10, "statGainMult": 1 },
+      "discoveryReward": { "gold": 150, "fame": 14 }
+    },
+    {
+      "id": "torchlit_night_drill",
+      "name": "횃불 아래 야간 수련",
+      "description": "횃불을 밝힌 층에서는 해가 져도 검술 수련이 이어집니다.",
+      "rule": {
+        "type": "same_floor",
+        "requires": [{ "kind": "id", "value": "sword_dojo" }, { "kind": "tag", "value": "light" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.08, "charmAdd": 6, "satisfactionAdd": 4, "statGainMult": 1.1 },
+      "discoveryReward": { "gold": 80, "fame": 8 }
+    },
+    {
+      "id": "shop_then_pint",
+      "name": "장 보고 한잔",
+      "description": "장비를 사고 계단 하나만 오르내리면 바로 선술집. 영수증을 안주 삼아 건배!",
+      "rule": {
+        "type": "vertical_stack",
+        "requires": [{ "kind": "id", "value": "tavern" }, { "kind": "id", "value": "adventurer_shop" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.1, "charmAdd": 8, "satisfactionAdd": 6, "statGainMult": 1 },
+      "discoveryReward": { "gold": 100, "fame": 10 }
+    },
+    {
+      "id": "herb_garden_direct",
+      "name": "약초밭 직송",
+      "description": "정원에서 갓 딴 약초를 바로 옆 상점에서 팝니다. 신선도 최고!",
+      "rule": {
+        "type": "adjacent_horizontal",
+        "requires": [{ "kind": "id", "value": "herb_shop" }, { "kind": "id", "value": "small_garden" }],
+        "orderMatters": false,
+        "requiredZone": null
+      },
+      "bonuses": { "incomeMult": 1.12, "charmAdd": 10, "satisfactionAdd": 8, "statGainMult": 1 },
+      "discoveryReward": { "gold": 120, "fame": 12 }
+    },
+    {
       "id": "after_work_club",
       "name": "모험가 사교 클럽",
       "description": "선술집에서 한잔하고 옆 당구장에서 내기 한 판 즐기는 유쾌한 밤문화!",

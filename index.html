@@ -57,12 +57,18 @@
       </div>
     </div>
 
-    <!-- 중앙: 날짜 / 계절 / 분기 평가 카운트다운 (누르면 랭킹) -->
+    <!-- 중앙: 날짜 / 계절 / 분기 평가 카운트다운 (누르면 랭킹) + 바로 아래 실시간 소식 -->
+    <div id="hud-mid-col" class="flex flex-col items-center gap-0.5 min-w-0">
     <div id="hud-mid" class="flex items-center gap-1.5 bg-[#241724] px-2 py-0.5 rounded border border-[#734734]">
       <span id="hud-season-icon" class="text-xs">🌸</span>
       <span id="hud-date" class="text-[11px] font-bold text-[#fff5d6]">1년 1월 1일 (봄) 08:00</span>
       <span class="text-[#734734]">|</span>
       <span id="hud-eval-d" onclick="renderRanking()" title="다음 분기 평가 (1·2·3분기 시상식, 4분기 종합 평가) — 누르면 랭킹" class="text-[10px] font-bold text-[#ffe699] cursor-pointer">🛏️ 시상식 D-90</span>
+    </div>
+    <div id="news-box" class="bg-[#241724] border border-[#5c3626] rounded px-2 py-0.5 text-[11px] text-[#ffe699] truncate text-center">
+      <span class="text-[#8cd8ff] font-bold">📰</span>
+      <span id="news-ticker">가랜드 성 길드 관리 협회의 임시 인가를 받아 미궁 길드를 개업했습니다!</span>
+    </div>
     </div>
 
     <!-- 우측: 카메라 퀵포커스, 줌, 배속, 사운드, 데이터, 리셋 -->
@@ -86,7 +92,6 @@
       <button onclick="toggleMute()" id="btn-mute" class="px-btn px-1.5 py-0.5 text-[10px]" title="효과음 켜기/끄기">🔊</button>
       <button onclick="toggleBgm()" id="btn-bgm" class="px-btn px-btn-gold px-1.5 py-0.5 text-[10px]" title="배경음 켜기/끄기">🎵</button>
       <button id="btn-guide" onclick="openGuide()" class="px-btn px-btn-green px-1.5 py-0.5 text-[10px]" title="길드 안내서 — 게임 방법 도움말">❓ 안내서</button>
-      <button onclick="openDockModal('devtools')" class="mob-hide px-btn px-btn-blue px-1.5 py-0.5 text-[10px]" title="JSON 스키마 & 무결성 검사 / 테스트 도구">{} 데이터</button>
       <button onclick="openResetConfirmModal()" class="px-btn px-btn-red px-1.5 py-0.5 text-[10px]" title="저장하고 타이틀 화면으로">🏠</button>
     </div>
   </header>
@@ -123,7 +128,7 @@
           </div>
           <p id="tut-text" class="text-[11px] text-[#241724] leading-snug mt-1"></p>
           <div class="flex items-center justify-between gap-1.5 mt-2">
-            <button onclick="skipTutorial()" class="text-[10px] underline text-[#8a5539] hover:text-[#241724]">튜토리얼 건너뛰기</button>
+            <button id="tut-skip-btn" onclick="skipTutorial()" class="text-[10px] underline text-[#8a5539] hover:text-[#241724]">튜토리얼 건너뛰기</button>
             <button id="tut-action-btn" onclick="onTutorialActionClick()" class="px-btn px-btn-gold px-2 py-0.5 text-[10px]">확인</button>
           </div>
         </div>
@@ -165,10 +170,6 @@
       <button id="dock-btn-dex" onclick="openDex()" class="px-btn px-btn-green px-2 py-1 text-[11px]">📖 도감</button>
       <button onclick="openDockModal('heroes')" class="px-btn px-2 py-1 text-[11px]">🌟 영웅 <span id="dock-hero-badge" class="text-[#ffe08c]">(0/4)</span></button>
       <button onclick="openDockModal('ranking')" class="px-btn px-btn-gold px-2 py-1 text-[11px]">🏆 협회 랭킹</button>
-    </div>
-    <div id="news-box" class="flex-1 min-w-[180px] max-w-[440px] bg-[#241724] border border-[#5c3626] rounded px-2 py-1 text-[10px] text-[#ffe699] truncate">
-      <span class="text-[#8cd8ff] font-bold">📰</span>
-      <span id="news-ticker">가랜드 성 길드 관리 협회의 임시 인가를 받아 미궁 길드를 개업했습니다!</span>
     </div>
   </footer>
 

@@ -56,6 +56,7 @@ function newState() {
     run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null,
     mercHappy: {}, mercLeft: {}, seenClasses: null,
     recipes: [], questClaimed: {}, questDoneAt: {},
+    questActive: [], questPopup: [], questNextAt: 0,   // 레온이 가져온(맡은) 의뢰 · 아직 안 본 팝업 · 다음 의뢰 날짜
     nextUid: 2,
     tierIdx: 0,
     discovered: [],
@@ -64,7 +65,7 @@ function newState() {
     exclusives: [],
     nextExclId: 1,
     heroes: {},
-    rivals: RIVALS_DATA.map(r => ({ name: r.name, score: r.score, growth: r.growth })),
+    rivals: RIVALS_DATA.map(r => ({ name: r.name, score: r.s0 })),
     halfYearGold: 0, totalGold: 0, guestsServed: 0,
     tutorial: 0,
     satV2: true,
@@ -102,6 +103,9 @@ function loadGame() {
     }
     ['guestHappy', 'guestSatSum', 'guestLeft', 'mercHappy', 'mercLeft', 'questClaimed', 'questDoneAt'].forEach(k => { if (!state[k] || typeof state[k] !== 'object') state[k] = {}; });
     if (!Array.isArray(state.recipes)) state.recipes = [];
+    ['questActive', 'questPopup'].forEach(k => { if (!Array.isArray(state[k])) state[k] = []; });
+    if (typeof state.questNextAt !== 'number') state.questNextAt = 0;
+    refreshRivals(Math.floor(state.time || 0), true);   // 라이벌 점수 공식(data/rivals.js)이 바뀌어도 지금 날짜 기준으로 맞춤
     // 만족도 개편(0에서 시작 · 100이면 만족) 전 세이브: 예전 기준 만족 손님 수는 그대로 두고 표시용 최근 만족도만 초기화
     if (!s.satV2) { state.satRecent = null; state.satV2 = true; }
     // 용병 직업 해금 도입 전 세이브: 이미 모든 직업을 만난 것으로 처리
@@ -234,6 +238,17 @@ function rankingList() {
   return list;
 }
 const myPosition = () => rankingList().findIndex(r => r.me) + 1;
+/* 라이벌 길드 점수 (data/rivals.js): s0 + a × 일수^curve, 매일 ±jitter 흔들림
+   fresh = true 면 흔들림 없이 공식값 (세이브 불러올 때 · 데이터에 없는 이름이면 목록을 새로 맞춤) */
+function refreshRivals(day, fresh) {
+  const R = GAME_DATA.rivals, curve = R.curve || 1.25, jit = R.jitter ?? 0.03;
+  const names = RIVALS_DATA.map(r => r.name).join('|');
+  if (!Array.isArray(state.rivals) || state.rivals.map(r => r.name).join('|') !== names) state.rivals = RIVALS_DATA.map(r => ({ name: r.name, score: r.s0 }));
+  state.rivals.forEach((r, i) => {
+    const d = RIVALS_DATA[i], base = d.s0 + d.a * Math.pow(Math.max(0, day), curve);
+    r.score = Math.round(base * (fresh ? 1 : 1 + (Math.random() * 2 - 1) * jit));
+  });
+}
 const exclCapacity = () => 2 + state.tierIdx;
 const regularExclCount = () => state.exclusives.filter(e => !e.heroId).length;
 

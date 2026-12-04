@@ -1,5 +1,6 @@
-// quests.js — 📜 길드 의뢰(퀘스트): 중간 목표를 순서대로 제시하고, 달성하면 보상 (data/quests.js)
-//   화면 왼쪽 위 의뢰판(최대 maxActive 개) · 달성하면 [보상 받기] · 전체 목록은 의뢰판 제목을 눌러서
+// quests.js — 📜 길드 의뢰(퀘스트): 서기 레온이 며칠마다 의뢰를 하나씩 가져옴 (data/quests.js)
+//   목록을 미리 보여 주지 않고, 받을 수 있는 의뢰 중 "곧 해낼 수 있는 것" 위주로 무작위 제시 → 말풍선 팝업(튜토리얼 상자 재사용)
+//   맡은 의뢰는 화면 왼쪽 위 의뢰판에 최대 maxActive 개 · 달성하면 [보상 받기]
 
 
 const QUEST_MAP = {}; QUESTS_DATA.forEach(q => { QUEST_MAP[q.id] = q; });
@@ -36,7 +37,64 @@ function questProgress(q) {
 const questDone = q => { const p = questProgress(q); return p.cur >= p.need; };
 // 받을 수 있는 의뢰: 아직 보상을 안 받았고, 등급 조건·앞 의뢰(after) 조건을 채운 것
 const questOpen = q => !questClaimed(q.id) && (state.run || 1) >= (q.minRun || 1) && state.tierIdx >= tierIdxOf(q.rank || 'F') && (!q.after || questClaimed(q.after));
-const activeQuests = () => QUESTS_DATA.filter(questOpen).slice(0, QUEST_CFG.maxActive || 3);
+// 맡은(의뢰판에 올라온) 의뢰
+const activeQuests = () => (state.questActive || []).map(id => QUEST_MAP[id]).filter(q => q && !questClaimed(q.id));
+
+// 얼마나 가까운지 0~1 — 토벌은 그 지역 단계를 몇 개 깼는지(앞 지역 보스를 못 잡았으면 0)
+function questNearness(q) {
+  if (q.goal.type === 'expedition') {
+    const r = EXP_MAP[q.goal.id]; if (!r) return 0;
+    if (state.cleared[r.id]) return 1;
+    const i = EXPEDITIONS_DATA.indexOf(r), prev = EXPEDITIONS_DATA[i - 1];
+    if (prev && !state.cleared[prev.id]) return 0;
+    if (r.reqTier && state.tierIdx < tierIdxOf(r.reqTier)) return 0;
+    return 0.35 + 0.65 * r.stages.filter(s => state.cleared[s.id]).length / Math.max(1, r.stages.length);
+  }
+  const p = questProgress(q);
+  return clamp(p.need > 0 ? p.cur / p.need : 1, 0, 1);
+}
+const randIn = ([a, b]) => a + Math.random() * (b - a);
+// 새 의뢰 하나 고르기: 받을 수 있는 것 중 가까운 순 상위 pickTop 개에서 무작위 (너무 먼 의뢰는 의뢰판이 비었을 때만)
+function pickQuestOffer() {
+  const cfg = QUEST_CFG.offer || {}, act = state.questActive || [];
+  const cands = QUESTS_DATA.filter(q => questOpen(q) && !act.includes(q.id)).map(q => ({ q, r: questNearness(q) }));
+  let pool = cands.filter(c => c.r >= (cfg.nearRatio ?? 0.3));
+  if (!pool.length && !act.length) pool = cands.filter(c => c.r > 0);
+  if (!pool.length) return null;
+  pool.sort((a, b) => b.r - a.r);
+  return pick(pool.slice(0, cfg.pickTop || 3)).q;
+}
+// 레온이 의뢰를 가져옴 (튜토리얼이 끝난 뒤, 의뢰판에 빈자리가 있고 정해진 날이 되면)
+function offerQuests() {
+  if (state.tutorial >= 0 || (typeof inTitle !== 'undefined' && inTitle)) return;
+  const cfg = QUEST_CFG.offer || {}, max = QUEST_CFG.maxActive || 3;
+  state.questActive = activeQuests().map(q => q.id);
+  if (state.questActive.length >= max || state.time < (state.questNextAt || 0)) return;
+  const q = pickQuestOffer();
+  if (!q) { state.questNextAt = state.time + 1; return; }
+  state.questActive.push(q.id);
+  (state.questPopup = state.questPopup || []).push(q.id);
+  state.questNextAt = state.time + randIn(cfg.everyDays || [1.5, 3]);
+  pushNews(`📋 레온: ${q.from || '협회'}의 새 의뢰 「${q.title}」 — 의뢰판에 올려 뒀어요!`);
+  SoundFX.open();
+  questSig = '';
+  renderTutorial(); saveGame();
+}
+// 팝업으로 보여 줄 다음 의뢰 (이미 끝난 건 건너뜀)
+function questPopupHead() {
+  const act = activeQuests().map(q => q.id);
+  state.questPopup = (state.questPopup || []).filter(id => act.includes(id));
+  return state.questPopup.length ? QUEST_MAP[state.questPopup[0]] : null;
+}
+function questOfferHtml(q) {
+  const p = questProgress(q), done = p.cur >= p.need;
+  return `📨 <b>${q.from || '협회'}</b>의 의뢰가 들어왔어요!<br><b style="color:#5c3626">${q.icon || '📜'} 「${q.title}」</b><br>${q.desc || ''}
+    <span style="display:block;margin-top:3px;font-size:10px;color:#5c3626">🎯 ${p.text}<br>🎁 ${rewardText(q)}${done ? '<br>✨ 벌써 해냈네요! 의뢰판에서 바로 보상을 받으세요.' : ''}</span>`;
+}
+function acceptQuestPopup() {
+  if (state.questPopup && state.questPopup.length) state.questPopup.shift();
+  renderTutorial(); saveGame();
+}
 
 // 보상 설명 — 이 의뢰로 열리는 시설(unlock.type "quest")도 함께 표시
 function rewardText(q) {
@@ -51,6 +109,7 @@ function rewardText(q) {
 // 달성 알림 (한 번만) — 보상은 의뢰판에서 직접 받기
 function checkQuests() {
   if (!state.questDoneAt) state.questDoneAt = {};
+  offerQuests();
   activeQuests().forEach(q => {
     if (state.questDoneAt[q.id] == null && questDone(q)) {
       state.questDoneAt[q.id] = Math.floor(state.time);
@@ -63,9 +122,13 @@ function checkQuests() {
 }
 function claimQuest(id) {
   const q = QUEST_MAP[id];
-  if (!q || questClaimed(id) || !questOpen(q) || !questDone(q)) return false;
+  if (!q || questClaimed(id) || !(state.questActive || []).includes(id) || !questDone(q)) return false;
   const r = q.reward || {};
   state.questClaimed[id] = true;
+  state.questActive = state.questActive.filter(x => x !== id);
+  // 자리가 비면 조금 뒤에 다음 의뢰
+  const soon = state.time + randIn((QUEST_CFG.offer || {}).afterClaimDays || [0.5, 1.5]);
+  state.questNextAt = (state.questNextAt || 0) <= state.time ? soon : Math.min(state.questNextAt, soon);
   if (r.gold) { state.gold += r.gold; state.totalGold += r.gold; }
   if (r.fame) state.fame += r.fame;
   if (r.tickets) state.inviteTickets += r.tickets;
@@ -89,7 +152,7 @@ function renderQuestTracker() {
   box.classList.toggle('hidden', !!hidden);
   if (hidden) return;
   const list = activeQuests();
-  const total = QUESTS_DATA.filter(q => (state.run || 1) >= (q.minRun || 1)).length, doneN = QUESTS_DATA.filter(q => questClaimed(q.id)).length;
+  const doneN = QUESTS_DATA.filter(q => questClaimed(q.id)).length;
   const sig = (questFold ? 'F' : 'O') + list.map(q => q.id + (questDone(q) ? '!' : '')).join(',');
   if (sig !== questSig) {
     questSig = sig;
@@ -100,9 +163,9 @@ function renderQuestTracker() {
         <div class="qt-goal" id="qt-goal-${q.id}"></div>
         <div class="qt-bar"><div id="qt-bar-${q.id}"></div></div>
         <div class="qt-foot"><span class="qt-reward">${rewardText(q)}</span>${done ? `<button class="px-btn px-btn-gold qt-claim" onclick="DG.claimQuest('${q.id}')">보상 받기</button>` : ''}</div></div>`;
-    }).join('') || '<div class="qt-row">지금 받을 수 있는 의뢰가 없어요. 협회 등급이 오르면 새 의뢰가 와요.</div>';
-    box.innerHTML = `<button class="qt-head" onclick="DG.questFold()">📜 길드 의뢰 <span>${doneN}/${total}</span><span class="qt-fold">${questFold ? '▼' : '▲'}</span></button>${rows}
-      ${questFold ? '' : '<button class="qt-all" onclick="DG.questLog()">전체 의뢰 보기</button>'}`;
+    }).join('') || '<div class="qt-row">📋 맡은 의뢰가 없어요. 서기 레온이 곧 새 의뢰를 가져올 거예요.</div>';
+    box.innerHTML = `<button class="qt-head" onclick="DG.questFold()">📜 길드 의뢰 <span>완료 ${doneN}</span><span class="qt-fold">${questFold ? '▼' : '▲'}</span></button>${rows}
+      ${questFold ? '' : '<button class="qt-all" onclick="DG.questLog()">의뢰 기록 보기</button>'}`;
   }
   if (questFold) return;
   list.forEach(q => {
@@ -112,15 +175,20 @@ function renderQuestTracker() {
     if (b) b.style.width = `${clamp(p.cur / p.need * 100, 0, 100)}%`;
   });
 }
-// 전체 의뢰 목록 (완료 · 진행 중 · 잠김)
+// 의뢰 기록 (맡은 것 · 끝낸 것만 — 앞으로 올 의뢰는 미리 보여 주지 않음)
 function openQuestLog() {
   SoundFX.click();
-  const rows = QUESTS_DATA.filter(q => (state.run || 1) >= (q.minRun || 1)).map(q => {
-    const claimed = questClaimed(q.id), open = questOpen(q), p = questProgress(q);
-    const st = claimed ? '✅ 완료' : open ? (p.cur >= p.need ? '🎁 보상 대기' : '⏳ 진행 가능') : state.tierIdx < tierIdxOf(q.rank || 'F') ? `🔒 ${q.rank}등급부터` : '🔒 앞 의뢰 먼저';
+  const row = q => {
+    const claimed = questClaimed(q.id), p = questProgress(q);
+    const st = claimed ? '✅ 완료' : p.cur >= p.need ? '🎁 보상 대기' : '⏳ 진행 중';
     return `<div class="px-card p-2 ${claimed ? 'opacity-60' : ''}"><div class="flex justify-between gap-1"><b>${q.icon || '📜'} ${q.title}</b><span class="text-[10px] shrink-0">${st}</span></div>
-      <div class="text-[10px]">${q.desc || ''}</div>
+      <div class="text-[10px]">의뢰인: ${q.from || '협회'} — ${q.desc || ''}</div>
       <div class="text-[10px] text-[#5c3626]">목표: ${p.text} • 보상: ${rewardText(q)}</div></div>`;
-  }).join('');
-  openModal('📜 길드 의뢰 목록', `<div class="px-card p-2 text-[11px]">협회와 손님들이 맡기는 <b>중간 목표</b>예요. 의뢰판(왼쪽 위)에 한 번에 ${QUEST_CFG.maxActive || 3}개까지 올라오고, 달성하면 <b>[보상 받기]</b>로 골드·명성·초대장·📜콤보 레시피, 때로는 <b>특수 시설</b>을 받아요. 등급이 오르면 새 의뢰가 와요.</div><div class="space-y-1">${rows}</div>`);
+  };
+  const act = activeQuests(), done = QUESTS_DATA.filter(q => questClaimed(q.id));
+  const ne = state.questNextAt > state.time ? Math.ceil(state.questNextAt - state.time) : 0;
+  openModal('📜 길드 의뢰 기록', `<div class="px-card p-2 text-[11px]">협회와 손님들이 맡기는 <b>중간 목표</b>예요. 서기 레온이 며칠마다 지금 길드 형편에 맞는 의뢰를 하나씩 가져오고, 의뢰판(왼쪽 위)에 ${QUEST_CFG.maxActive || 3}개까지 쌓여요. 달성하면 <b>[보상 받기]</b>로 골드·명성·초대장·📜콤보 레시피, 때로는 <b>특수 시설</b>을 받아요.
+    ${act.length < (QUEST_CFG.maxActive || 3) ? `<br>📋 다음 의뢰: ${ne ? `약 ${ne}일 뒤` : '곧'}` : ''}</div>
+    <div class="font-bold text-[11px] mt-1">⏳ 맡은 의뢰 (${act.length}/${QUEST_CFG.maxActive || 3})</div><div class="space-y-1">${act.map(row).join('') || '<div class="px-card p-2 text-[10px]">없음</div>'}</div>
+    <div class="font-bold text-[11px] mt-1">✅ 끝낸 의뢰 (${done.length})</div><div class="space-y-1">${done.map(row).join('') || '<div class="px-card p-2 text-[10px]">아직 없음</div>'}</div>`);
 }

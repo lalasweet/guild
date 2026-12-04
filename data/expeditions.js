@@ -58,7 +58,7 @@ GAME_DATA.expeditions = {
       "theme": { "sky": "#1e2440", "ground": "#34406a", "accent": "#8ae0e8" },
       "unlocksFac": ["accessory_shop", "magic_teleporter", "magic_training", "alchemy_workshop"],
       "unlocksDec": ["mana_crystal_obelisk"],
-      "unlocksGuest": [],
+      "unlocksGuest": ["necro_apprentice"],
       "stages": [
         { "id": "exp_3_1", "kind": "mob",  "name": "수정 박쥐 무리", "desc": "반짝이는 날개로 빠르게 덤벼드는 박쥐들.", "enemies": ["crystal_bat", "crystal_bat", "crystal_bat"], "rewardGold": 800, "rewardFame": 30 },
         { "id": "exp_3_2", "kind": "mid",  "name": "수정 전갈",      "desc": "단단한 수정 껍질에 독침까지 달린 전갈.", "enemies": ["crystal_bat", "crystal_scorpion", "crystal_bat"], "rewardGold": 1600, "rewardFame": 55 },

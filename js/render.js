@@ -183,7 +183,8 @@ function drawWorldLabels(c) {
   if (o0) {
     const sx = (cellX(o0.l) - 8 + cellX(o0.r + 1) + 8) / 2, ry = floorTop(topF);
     c.font = `bold 9px ${FONT}`; c.textAlign = 'center';
-    c.fillStyle = PAL.goldHi; c.fillText(state.guildName.slice(0, 12), sx, ry - 26);
+    // 간판 그림은 위 4줄이 고리라서 판자 가운데가 그림 가운데보다 2칸 아래 → 글씨도 그만큼 내림 (+한글이 살짝 떠 보여 0.5칸 더)
+    c.fillStyle = PAL.goldHi; c.fillText(state.guildName.slice(0, 12), sx, ry - 23.5);
   }
   c.textAlign = 'center'; c.font = `bold 10px ${FONT}`;
   for (let f = 0; f < FLOORS; f++) {
