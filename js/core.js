@@ -115,6 +115,9 @@ function loadGame() {
       if (e.cls === 'rogue') e.cls = 'fighter';   // 도적 → 격투가 (패치 11)
       if (!e.heroId && !e.cloth) e.cloth = pick(GAME_DATA.classes.clothColors || ['#c94a46']);
       if (typeof e.luck !== 'number') e.luck = e.heroId && HERO_MAP[e.heroId] ? HERO_MAP[e.heroId].stats.luck : Math.round(rand(4, 8));
+      // 직업별 전용 도트 도입: 이름의 (남)/(여)를 지금 도트에 맞춤 (예: "전사(남) 3호")
+      const nm = !e.heroId && typeof e.name === 'string' && e.name.match(/^(.+?)(\((?:남|여)\))?( \d+호)$/);
+      if (nm && CLASS_MAP[e.cls] && typeof exclLook === 'function') e.name = mercLabel(e.cls, baseIdxOf(exclLook(e))) + nm[3];
     });
     Object.values(state.heroes).forEach(hs => { hs.visiting = false; hs.offer = false; if (typeof hs.cooldown !== 'number') hs.cooldown = 0; });
     if (state.gmType && !GM_MAP[state.gmType]) state.gmType = null;

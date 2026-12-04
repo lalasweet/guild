@@ -83,7 +83,7 @@ function baseIdxOf(o) {
 // 몸 도트 위에 무기 그림을 겹침 (용병·영웅 — weapon 이 있을 때만)
 function withWeapon(b, weapon) {
   const wp = weapon && (CB().weapons || {})[weapon];
-  if (!wp || b.fixed) return b.rows;   // 영웅 전용 도트는 무기까지 직접 그려져 있음
+  if (!wp || b.fixed || b.ownWeapon) return b.rows;   // 영웅·용병 전용 도트(ownWeapon)는 무기까지 직접 그려져 있음
   const g = b.rows.map(r => [...r]);
   wp.rows.forEach((r, dy) => [...r].forEach((ch, dx) => {
     const x = wp.at[0] + dx, y = wp.at[1] + dy;
