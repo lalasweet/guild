@@ -434,8 +434,8 @@ function renderPeddler() {
   openModal(`🧳 ${PEDDLER.name}의 좌판`, `<div class="px-card p-2 text-[11px]">"흐흐, 어디서도 못 구하는 시설 설계도와 비밀 조합법이라네." — 설계도를 사면 <b>건설 카탈로그</b>에 시설이, 📜레시피를 사면 <b>🔗 콤보 도감</b>에 조합이 적혀요. 상인은 <b>${Math.max(0, Math.ceil(a.stayLeft))}초</b> 뒤 떠납니다 (보유 ${fmt(state.gold)}G)</div>
     <div class="font-bold text-[11px]">🏗️ 시설 설계도</div>${rows}${recs ? `<div class="font-bold text-[11px] pt-1">📜 콤보 레시피</div>${recs}` : ''}`, { refresh: renderPeddler });
 }
-/* ⚔️ 토벌 창 — 지역마다 잡몹 → 중간 보스 → 보스 3단계. 단계를 고르고 토벌대(최대 3명)를 꾸려 출정 */
-let winEst = { key: '', p: 0 }, subjRestShown = false;
+/* ⚔️ 토벌 창 — 위쪽 지역 탭 → 지도(입구에서 위로: 잡몹 → 중간 보스 → 보스) → 고른 단계의 토벌대 편성 */
+let winEst = { key: '', p: 0 }, subjRestShown = false, subjRegion = null;
 function stageWinRate(st, members) {
   const key = st.id + '|' + members.map(e => e.id + ':' + powerOf(e)).join(',') + '|' + gmBonus().partyPowerMult + '|' + staffEffect('powerMult');
   if (winEst.key !== key) winEst = { key, p: estimateWin(members, st.enemies, 60) };
@@ -446,49 +446,81 @@ function enemyLine(st) {
   return Object.entries(n).map(([id, c]) => `${MON_MAP[id].icon}${MON_MAP[id].name}${c > 1 ? '×' + c : ''}`).join(' · ');
 }
 const SKILL_TXT = { aoe: '3번째 공격마다 전체 공격', power: '3번째 공격마다 강타' };
+// 지도 위 단계 자리 (가로·세로 비율) — 아래 입구에서 위로 올라감
+const MAP_NODES = [[0.5, 0.78], [0.27, 0.47], [0.66, 0.17]];
+const mapBgCache = {};
+function regionMapUrl(reg) {
+  const im = battleArtImg('maps', reg.id); if (im) return im.src;
+  if (mapBgCache[reg.id]) return mapBgCache[reg.id];
+  const W = 160, H = 100, cv = newCanvas(W, H), c = cv.getContext('2d'), th = reg.theme;
+  c.fillStyle = shade(th.ground, -0.08); c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 260; i++) { const x = (i * 37 + (i >> 3)) % W, y = (i * 53 + (i * i) % 17) % H; c.fillStyle = shade(th.ground, ((i * 7) % 5 - 2) * 0.05); c.fillRect(x, y, 2 + (i % 3), 1 + (i % 2)); }
+  c.fillStyle = shade(th.sky, -0.25); c.fillRect(0, 0, W, 6); c.fillStyle = shade(th.sky, 0.05); for (let x = 0; x < W; x += 8) c.fillRect(x, 5, 6, 2);
+  const pts = [[W / 2, H + 2], ...MAP_NODES.map(([px, py]) => [px * W, py * H])];
+  const nearPath = (x, y) => pts.some(([px, py]) => Math.hypot(px - x, py - y) < 14);
+  for (let i = 0; i < 22; i++) {
+    const x = (i * 61 + 11) % (W - 6), y = 10 + (i * 29) % (H - 18); if (nearPath(x, y)) continue;
+    c.fillStyle = shade(th.ground, -0.4); c.fillRect(x, y + 4, 6, 2);
+    c.fillStyle = i % 4 ? shade(th.ground, 0.22) : th.accent; c.fillRect(x + 1, y + 1, 4, 3); c.fillRect(x + 2, y, 2, 1);
+  }
+  for (let s = 0; s < pts.length - 1; s++) {
+    const [x0, y0] = pts[s], [x1, y1] = pts[s + 1], n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 4);
+    for (let i = 1; i < n; i++) { const q = i / n, x = x0 + (x1 - x0) * q + Math.sin(q * Math.PI) * 5, y = y0 + (y1 - y0) * q;
+      c.fillStyle = shade(th.ground, -0.35); c.fillRect(Math.round(x) - 1, Math.round(y), 3, 2); c.fillStyle = shade(th.ground, 0.4); c.fillRect(Math.round(x) - 1, Math.round(y) - 1, 2, 2); }
+  }
+  return (mapBgCache[reg.id] = cv.toDataURL());
+}
+// 지역을 열면 바로 다음에 할 단계를 골라 둠
+function nextStageOf(reg) { return reg.stages.find(s => stageAvailable(s) && !state.cleared[s.id]) || [...reg.stages].reverse().find(stageAvailable) || null; }
 function renderSubjugation() {
-  let html = '';
   const rest = state.expRest > 0, rr = EXP_CFG.repeatRewardMult;
   subjRestShown = rest;
-  if (rest) html += `<div class="px-card p-2 text-[11px]">🏕️ 토벌대 재정비 중 — <b>${Math.ceil(state.expRest)}초</b> 뒤 다시 출정할 수 있어요 (게임 시간 기준)</div>`;
+  if (!subjRegion || !EXP_MAP[subjRegion]) subjRegion = (selExp && STAGE_REGION[selExp] ? STAGE_REGION[selExp].id : null) || ([...EXPEDITIONS_DATA].reverse().find(regionAvailable) || EXPEDITIONS_DATA[0]).id;
+  const reg = EXP_MAP[subjRegion], rOk = regionAvailable(reg);
+  if (selExp && (!STAGE_MAP[selExp] || STAGE_REGION[selExp] !== reg || !stageAvailable(STAGE_MAP[selExp]))) selExp = null;
+  if (!selExp && rOk) { const nx = nextStageOf(reg); selExp = nx ? nx.id : null; }
+  let html = rest ? `<div class="px-card p-2 text-[11px]">🏕️ 토벌대 재정비 중 — <b>${Math.ceil(state.expRest)}초</b> 뒤 다시 출정할 수 있어요</div>` : '';
+  // 지역 탭
+  html += `<div class="subj-tabs">${EXPEDITIONS_DATA.map(r => {
+    const ok = regionAvailable(r), boss = MON_MAP[r.stages[r.stages.length - 1].enemies[0]];
+    return `<button class="subj-tab ${r.id === subjRegion ? 'is-on' : ''} ${ok ? '' : 'is-locked'}" onclick="DG.subjRegion('${r.id}')">${state.cleared[r.id] ? '🏆' : ok ? boss.icon : '🔒'}<span>${r.name}</span></button>`;
+  }).join('')}</div>`;
+  // 지도
+  const unl = [...reg.unlocksFac.map(id => FAC_MAP[id] && FAC_MAP[id].icon + FAC_MAP[id].name), ...reg.unlocksDec.map(id => DEC_MAP[id] && DEC_MAP[id].icon + DEC_MAP[id].name), ...reg.unlocksGuest.map(id => GUEST_MAP[id] && '👤' + GUEST_MAP[id].name)].filter(Boolean);
+  html += `<div class="subj-map" style="background-image:url(${regionMapUrl(reg)})">
+    <div class="subj-map-title">${reg.name}<small>📍${reg.floorLabel} · ${reg.reqTier}등급부터</small></div>
+    ${reg.stages.map((st, i) => {
+      const ok = stageAvailable(st), cnt = state.cleared[st.id] || 0, k = STAGE_KIND[st.kind];
+      const icon = MON_MAP[st.kind === 'mob' ? st.enemies[0] : st.enemies.find(x => MON_MAP[x].size === st.kind)].icon;
+      const [x, y] = MAP_NODES[i];
+      return `<button class="subj-node kind-${st.kind} ${cnt ? 'is-done' : ok ? 'is-open' : 'is-locked'} ${selExp === st.id ? 'is-sel' : ''}" style="left:${x * 100}%;top:${y * 100}%" ${ok ? `onclick="DG.selectExp('${st.id}')"` : ''}>
+        <span class="subj-node-ic">${ok ? icon : '🔒'}</span><span class="subj-node-lb">${k.label}${cnt ? ' ✅' : ''}<b>${st.name}</b></span></button>`;
+    }).join('')}
+    ${rOk ? '' : `<div class="subj-map-lock">🔒 ${stageLockText(reg.stages[0])}</div>`}
+  </div>
+  ${unl.length ? `<div class="text-[10px] text-[#6b35a8] px-1">${state.cleared[reg.id] ? '✅ 해금 완료' : '👑 보스 첫 토벌 시 해금'}: ${unl.join(', ')}</div>` : ''}`;
+  // 고른 단계 + 편성
   const avail = state.exclusives.filter(e => !e.away && e.injured <= 0);
   partySel.forEach(id => { if (!avail.find(e => e.id === id)) partySel.delete(id); });
-  if (selExp && (!STAGE_MAP[selExp] || !stageAvailable(STAGE_MAP[selExp]))) selExp = null;
   const members = [...partySel].map(exclById).filter(Boolean);
   if (selExp) {
-    const st = STAGE_MAP[selExp], reg = STAGE_REGION[selExp], k = STAGE_KIND[st.kind];
+    const st = STAGE_MAP[selExp], k = STAGE_KIND[st.kind], cnt = state.cleared[st.id] || 0;
     const pct = members.length ? Math.round(stageWinRate(st, members) * 100) : 0;
     const mons = [...new Set(st.enemies)].map(id => MON_MAP[id]);
-    html += `<div class="px-card p-2 space-y-1 ring-2 ring-[#9c5de0]"><div class="font-bold">👥 토벌대 편성 (최대 3명) — ${reg.name} · ${k.icon}${st.name}</div>
+    html += `<div class="px-card p-2 space-y-1">
+      <div class="flex justify-between gap-1 items-center"><b>${k.icon} ${k.label} · ${st.name}</b><span class="text-[10px] shrink-0">보상 ${fmt(Math.round(st.rewardGold * (cnt ? rr.gold : 1)))}G ★${Math.round(st.rewardFame * (cnt ? rr.fame : 1))}${cnt ? ' (재토벌)' : ''}</span></div>
       <div class="text-[10px] leading-snug">${st.desc}</div>
-      ${mons.map(m => `<div class="text-[10px] px-card px-1.5 py-0.5">${m.icon} <b>${m.name}</b>${st.enemies.filter(x => x === m.id).length > 1 ? ' ×' + st.enemies.filter(x => x === m.id).length : ''} — ⚔️${m.atk} 🛡️${m.def} ❤️${m.hp} ⏱️${m.spd}초${m.skill ? ` • ✨${m.skillName || ''} (${SKILL_TXT[m.skill]})` : ''}</div>`).join('')}
-      ${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => {
-        const cc = classCombat(exclCls(e));
-        return `<label class="px-card flex items-start gap-2 text-[11px] px-2 py-1 ${partySel.has(e.id) ? 'ring-2 ring-[#9c5de0]' : ''}"><input type="checkbox" class="mt-1" ${partySel.has(e.id) ? 'checked' : ''} onchange="DG.toggleParty(${e.id})">
-          <span class="flex-1 min-w-0"><b>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon} ${e.name}</b> <span class="text-[10px]">${e.heroId ? '영웅' : CLASS_MAP[e.cls].name} • 전투력 <b>${powerOf(e)}</b>${cc.role ? ` • ${cc.role}` : ''}</span>
-          <span class="block text-[10px]">⚔️${e.atk.toFixed(0)} 🛡️${e.def.toFixed(0)} ❤️${e.hp.toFixed(0)} 🍀${(e.luck || 0).toFixed(0)}</span></span></label>`;
-      }).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}
-      <div class="text-[11px]">파티 전투력 <b>${partyPower(members)}</b>${gmBonus().partyPowerMult > 1 ? ` <span class="text-[10px]">(길드장 +${Math.round((gmBonus().partyPowerMult - 1) * 100)}%)</span>` : ''}${staffEffect('powerMult') > 1 ? ` <span class="text-[10px]">(경비대장 +${Math.round((staffEffect('powerMult') - 1) * 100)}%)</span>` : ''} • 예상 승률 <b class="${pct >= 70 ? 'text-[#2f8243]' : 'text-[#b8323f]'}">${pct}%</b></div>
+      ${mons.map(m => { const n = st.enemies.filter(x => x === m.id).length; return `<div class="text-[10px]">${m.icon} <b>${m.name}</b>${n > 1 ? ' ×' + n : ''} — ⚔️${m.atk} 🛡️${m.def} ❤️${m.hp} ⏱️${m.spd}초${m.skill ? ` • ✨${m.skillName || ''} (${SKILL_TXT[m.skill]})` : ''}</div>`; }).join('')}
+      <div class="text-[10px] font-bold pt-1">👥 토벌대 (최대 3명 — 눌러서 넣고 빼기)</div>
+      <div class="subj-party">${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => {
+        const cc = classCombat(exclCls(e)), on = partySel.has(e.id);
+        return `<button class="subj-chip ${on ? 'is-on' : ''}" onclick="DG.toggleParty(${e.id})"><span>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon}</span><b>${e.name}</b><small>💪${powerOf(e)}${cc.role ? ' · ' + cc.role : ''}</small></button>`;
+      }).join('') : '<div class="text-[10px]">출전 가능한 용병이 없어요. 🛡️ 용병단에서 길드에 들른 용병을 고용하세요!</div>'}</div>
+      <div class="text-[11px]">파티 전투력 <b>${partyPower(members)}</b> • 예상 승률 <b class="${pct >= 70 ? 'text-[#2f8243]' : 'text-[#b8323f]'}">${pct}%</b>${gmBonus().partyPowerMult > 1 ? ` <span class="text-[10px]">(길드장 +${Math.round((gmBonus().partyPowerMult - 1) * 100)}%)</span>` : ''}${staffEffect('powerMult') > 1 ? ` <span class="text-[10px]">(경비대장 +${Math.round((staffEffect('powerMult') - 1) * 100)}%)</span>` : ''}</div>
       ${bar(pct, 100, pct >= 70 ? '#52b867' : pct >= 40 ? '#e0a83a' : '#d9534f')}
-      <div class="text-[10px]">🍀 행운 보너스(보상 +${Math.round((EXP_CFG.luckyBonus || 0.2) * 100)}%) 확률 <b>${Math.round(luckyChance(members) * 100)}%</b> • 이기면 토벌대 전원 성장 (⚔️+${k.growth.atk} 🛡️+${k.growth.def} ❤️+${k.growth.hp} 🍀+${k.growth.luck}) • 쓰러진 대원은 요양</div>
-      <div class="flex gap-1"><button class="px-btn flex-1 py-1.5" onclick="DG.selectExp('${st.id}')">취소</button>
-      <button class="px-btn px-btn-purple flex-[3] py-1.5" ${partySel.size && !rest ? '' : 'disabled'} onclick="DG.depart()">${rest ? `🏕️ 재정비 중 (${Math.ceil(state.expRest)}초)` : '⚔️ 출정!'}</button></div></div>`;
+      <div class="text-[10px]">🍀 행운(보상 +${Math.round((EXP_CFG.luckyBonus || 0.2) * 100)}%) ${Math.round(luckyChance(members) * 100)}% • 이기면 성장 ⚔️+${k.growth.atk} 🛡️+${k.growth.def} ❤️+${k.growth.hp}${cnt ? ' (재토벌은 ×' + (EXP_CFG.repeatGrowthMult ?? 0.1) + ')' : ''} • 쓰러지면 요양</div>
+      <button class="px-btn px-btn-purple w-full py-1.5" ${partySel.size && !rest ? '' : 'disabled'} onclick="DG.depart()">${rest ? `🏕️ 재정비 중 (${Math.ceil(state.expRest)}초)` : '⚔️ 출정!'}</button></div>`;
   }
-  html += EXPEDITIONS_DATA.map(reg => {
-    const rOk = regionAvailable(reg), boss = state.cleared[reg.id] || 0;
-    const unl = [...reg.unlocksFac.map(id => FAC_MAP[id] && FAC_MAP[id].icon + FAC_MAP[id].name), ...reg.unlocksDec.map(id => DEC_MAP[id] && DEC_MAP[id].icon + DEC_MAP[id].name), ...reg.unlocksGuest.map(id => GUEST_MAP[id] && '👤' + GUEST_MAP[id].name)].filter(Boolean);
-    const stages = rOk ? reg.stages.map(st => {
-      const ok = stageAvailable(st), cnt = state.cleared[st.id] || 0, sel = selExp === st.id, k = STAGE_KIND[st.kind];
-      return `<div class="px-card px-2 py-1 ${ok ? '' : 'opacity-60'} ${sel ? 'ring-2 ring-[#9c5de0]' : ''}">
-        <div class="flex justify-between gap-1 items-center"><span class="text-[11px]">${ok ? k.icon : '🔒'} <span class="text-[10px] text-[#6b35a8]">${k.label}</span> <b>${st.name}</b></span><span class="text-[10px] shrink-0">${cnt ? `✅ ${cnt}회` : ''}</span></div>
-        <div class="text-[10px]">${enemyLine(st)} • 보상 ${fmt(Math.round(st.rewardGold * (cnt ? rr.gold : 1)))}G ★${Math.round(st.rewardFame * (cnt ? rr.fame : 1))}${cnt ? ' (재토벌)' : ''}</div>
-        ${ok ? `<button class="px-btn ${sel ? 'px-btn-purple' : ''} px-2 py-0.5 text-[10px] mt-0.5" onclick="DG.selectExp('${st.id}')">${sel ? '✔ 선택됨' : '이 단계 선택'}</button>` : `<div class="text-[10px] font-bold text-[#b8323f]">${stageLockText(st)}</div>`}</div>`;
-    }).join('') : `<div class="text-[10px] font-bold text-[#b8323f]">${stageLockText(reg.stages[0])}</div>`;
-    return `<div class="px-card p-2 space-y-1 ${rOk ? '' : 'opacity-60'}">
-      <div class="flex justify-between gap-1"><b>${boss ? '🏆' : rOk ? '🗺️' : '🔒'} ${reg.name}</b><span class="text-[10px]">📍${reg.floorLabel} • ${reg.reqTier}등급부터</span></div>
-      ${unl.length ? `<div class="text-[10px] text-[#6b35a8]">${boss ? '해금 완료' : '👑 보스 첫 토벌 시 해금'}: ${unl.join(', ')}</div>` : ''}
-      <div class="space-y-1">${stages}</div></div>`;
-  }).join('');
   openModal('⚔️ 미궁 토벌', html, { refresh: renderSubjugation });
 }function renderSynergy() { openModal('🔗 콤보 시너지 도감', comboDexHtml()); }
 function comboDexHtml() {
@@ -626,7 +658,7 @@ function renderHeroes() {
       ${action}</div>`;
   }).join('');
   openModal('🌟 영웅 용병', `<div class="px-card p-2 text-[11px]">영웅 용병은 <b>원하는 시설 조건</b>을 갖추면 가끔 길드를 찾아옵니다 (🎟️초대장으로 바로 부를 수도 있어요). 좋아하는 시설을 이용하며 만족도가 오르고, <b>만족도 100</b>이 되면 머무는 동안 고용을 제안할 수 있어요. 협상이 결렬돼도 만족도는 유지됩니다.
-    <div class="mt-1 font-bold">🎟️ 보유 초대장: ${state.inviteTickets}장 <span class="font-normal text-[10px]">(첫 토벌 클리어 · 반기 평가 5위 이내 · 협회 이벤트로 획득)</span></div></div>${html}`, { refresh: renderHeroes });
+    <div class="mt-1 font-bold">🎟️ 보유 초대장: ${state.inviteTickets}장 <span class="font-normal text-[10px]">(첫 토벌 클리어 · 4분기 종합 평가 5위 이내 · 협회 이벤트로 획득)</span></div></div>${html}`, { refresh: renderHeroes });
   // 영웅 초상화 — 아직 만나지 못한 영웅은 실루엣
   HEROES_DATA.forEach(h => {
     const cv = $('hero-pv-' + h.id); if (!cv) return;
@@ -639,11 +671,117 @@ function renderRanking() {
   const tier = CONFIG_DATA.ranks[state.tierIdx], next = CONFIG_DATA.ranks[state.tierIdx + 1];
   const day = Math.floor(state.time);
   const html = `<div class="px-card p-2 space-y-1">
-      <div class="flex justify-between"><b>현재 ${tier.tier}등급 • 길드 점수 ${fmt(guildScore())}</b><span class="text-[10px]">평가까지 D-${180 - (day % 180)}</span></div>
+      <div class="flex justify-between"><b>현재 ${tier.tier}등급 • 길드 점수 ${fmt(guildScore())}</b><span class="text-[10px]">${nextEvalInfo(day).label} D-${evalDaysLeft(day)}</span></div>
       ${next ? `<div class="text-[10px]">다음 ${next.tier}등급: ${fmt(next.minScore)}점</div>${bar(guildScore() - tier.minScore, next.minScore - tier.minScore, '#f2bd41')}` : '<div class="text-[10px] font-bold">🏆 최고 등급 달성!</div>'}
-      <div class="text-[10px] text-[#5c3626]">점수 = 명성×2 + 총 매력도 + 발동 콤보×40 + 토벌 종류×120 • 반기 평가 장려금 ${fmt(tier.prize)}G + 순위 보너스</div></div>
+      <div class="text-[10px] text-[#5c3626]">점수 = 명성×2 + 총 매력도 + 발동 콤보×40 + 보스 토벌 지역×120 • 1·2·3분기 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 시상식, 4분기 📜 종합 평가(순위 장려금)</div>
+      <button class="px-btn px-btn-gold w-full py-1 text-[11px]" onclick="openRankGuide()">🎖️ 등급 기준 · 점수 내역 보기</button></div>
     <div class="space-y-1">${list.map((r, i) => `<div class="px-card px-2 py-1 flex justify-between ${r.me ? 'ring-2 ring-[#f2bd41] font-bold' : ''}"><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : `${i + 1}.`} ${r.name}${r.me ? ' (우리)' : ''}</span><span>${fmt(r.score)}</span></div>`).join('')}</div>`;
   openModal('🏆 가랜드 성 길드 협회 랭킹', html, { refresh: renderRanking });
+}
+/* 🎖️ 길드 등급 기준 창 — 등급별 필요 점수 · 혜택, 지금 점수 내역 (HUD 등급 배지 · 랭킹 창에서 열림) */
+function openRankGuide() {
+  SoundFX.click();
+  const sc = guildScore(), C = EVAL_CFG();
+  const parts = [
+    ['★', '명성 ×2', `${fmt(Math.floor(state.fame))} × 2`, Math.floor(state.fame * 2), '의뢰 · 토벌 · 평가 · 손님 만족으로 올라요'],
+    ['✨', '총 매력도', '', layoutStats.totalCharm, '시설 · 장식 · 선호 구역 · 강화'],
+    ['🔗', '발동 콤보 ×40', `${layoutStats.active.length} × 40`, layoutStats.active.length * 40, '시설을 알맞게 붙여 지으면 발동'],
+    ['⚔️', '보스 토벌 지역 ×120', `${clearedCount()} × 120`, clearedCount() * 120, '지역 보스를 처음 쓰러뜨리면 +120']
+  ];
+  const maxP = Math.max(1, ...parts.map(p => p[3]));
+  const rows = CONFIG_DATA.ranks.map((r, i) => {
+    const now = i === state.tierIdx, done = i < state.tierIdx, left = r.minScore - sc;
+    const st = done ? '✅' : now ? '▶ 지금' : left <= 0 ? '곧 승급' : `${fmt(left)}점 남음`;
+    return `<tr class="${now ? 'bg-[#ffe699] font-bold' : done ? 'opacity-60' : ''}"><td class="py-0.5 px-1">${r.tier}</td><td class="text-right px-1">${fmt(r.minScore)}</td><td class="text-center px-1">${2 + i}명</td><td class="text-right px-1">${fmt(Math.round(r.prize * C.prizeMult))}G</td><td class="text-right px-1 text-[10px]">${st}</td></tr>`;
+  }).join('');
+  openModal('🎖️ 길드 등급 기준', `
+    <div class="px-card p-2 text-[11px] space-y-0.5"><div class="flex justify-between"><b>지금 길드 점수</b><b>${fmt(sc)}점</b></div>
+      ${parts.map(([ic, n, f, v, tip]) => `<div class="mt-1"><div class="flex justify-between"><span>${ic} ${n} <span class="text-[10px] text-[#8a5539]">${f}</span></span><b>${fmt(v)}</b></div>${bar(v, maxP, '#f2bd41')}<div class="text-[10px] text-[#5c3626]">${tip}</div></div>`).join('')}</div>
+    <div class="px-card p-2"><table class="w-full text-[11px]"><thead><tr class="text-[10px] text-[#8a5539]"><th class="text-left px-1">등급</th><th class="text-right px-1">필요 점수</th><th class="px-1">용병단 정원</th><th class="text-right px-1">종합 평가 장려금</th><th></th></tr></thead><tbody>${rows}</tbody></table></div>
+    <div class="px-card p-2 text-[10px] leading-snug">• 점수가 다음 등급 기준을 넘으면 <b>그 즉시</b> 승급해요 (평가 날을 기다리지 않아요).<br>• 등급이 오르면 용병단 정원이 늘고, 더 강한 용병 · 손님이 찾아와요.<br>• <b>${C.everyDays}일마다(1년 4번) 분기 평가</b>: 1분기 🛏️휴식 · 2분기 🛍️쇼핑 · 3분기 ⚔️전투 부문 시상식 (라이벌 길드와 스탯 비교, 1~3위 상금 · 명성), <b>4분기 📜 종합 평가</b> = 협회 순위 장려금(위 표 + 순위 보너스) · 5위 안이면 영웅 초대장 · 1위면 🏆 종합 대상.</div>`, { refresh: openRankGuide });
+}
+/* 🏆 분기 평가 시상식 컷인 — 표지 → 부문별 수상 → (종합 대상) → 결과표
+   그림: data/battleart.js cutins (eval_bg · award_rest · award_shop · award_combat · award_grand), 없으면 이모지·CSS 무대 */
+let ceremony = null;
+const cutinSrc = id => ((GAME_DATA.battleart || {}).cutins || {})[id];
+const AWARD_EMOJI = { rest: '🛏️', shop: '🛍️', combat: '⚔️', grand: '🏆' };
+function trophyHtml(id) {
+  const src = cutinSrc('award_' + id);
+  return src ? `<img src="${src}" class="award-trophy-img" alt="">` : `<div class="award-trophy-emoji"><span>🏆</span><b>${AWARD_EMOJI[id]}</b></div>`;
+}
+function showAwardCeremony(res) {
+  if (!res) return;
+  const pages = res.kind === 'total'
+    ? [{ type: 'cover' }, { type: 'rank' }, ...(res.grand ? [{ type: 'grand' }] : [])]
+    : [{ type: 'cover' }, ...res.awards.map(a => ({ type: 'award', a }))];
+  ceremony = { res, pages, i: 0, resume: speed };
+  speed = 0; syncSpeedButtons();
+  let el = $('award-cutin');
+  if (!el) { el = document.createElement('div'); el.id = 'award-cutin'; el.className = 'award-cutin'; el.onclick = advanceCeremony; document.body.appendChild(el); }
+  const bg = cutinSrc('eval_bg');
+  el.style.backgroundImage = bg ? `url("${bg}")` : '';
+  el.classList.toggle('has-bg', !!bg);
+  el.classList.remove('hidden');
+  drawCeremonyPage();
+}
+const evalTitle = res => res.kind === 'total' ? `${res.year}년 📜 종합 평가` : `${res.year}년 ${res.quarter}분기 ${res.awards[0].ic}${res.awards[0].n} 부문 시상식`;
+function drawCeremonyPage() {
+  const { res, pages, i } = ceremony, p = pages[i], el = $('award-cutin');
+  const medal = n => ['🥇', '🥈', '🥉'][n - 1] || `${n}위`;
+  const podium = (top, val) => `<div class="award-podium">${top.map((x, n) => `<div class="award-pl pl-${n + 1} ${x.me ? 'is-me' : ''}"><span>${medal(n + 1)}</span><b>${x.name}</b><i>${fmt(val(x))}</i></div>`).join('')}</div>`;
+  let body = '';
+  if (p.type === 'cover') {
+    const a = res.awards[0];
+    body = res.kind === 'total'
+      ? `<div class="award-kicker">가랜드 성 길드 관리 협회</div><div class="award-title">${res.year}년 종합 평가</div>
+        <div class="award-big">${res.tier}등급 길드 • ${state.guildName}</div>
+        <div class="award-line">1년 동안의 길드 점수로 협회 순위를 매깁니다</div>
+        <div class="award-line">올해 휴식 · 쇼핑 · 전투 시상식에 이은 마지막 평가!</div>`
+      : `<div class="award-kicker">가랜드 성 길드 관리 협회</div><div class="award-title">${res.year}년 ${res.quarter}분기 시상식</div>
+        ${trophyHtml(a.k)}<div class="award-big">${a.ic} ${a.n} 부문</div>
+        <div class="award-line">길드 ${a.ic}${a.n} 스탯이 가장 높은 길드는?</div>`;
+    SoundFX.fanfare();
+  } else if (p.type === 'award') {
+    const a = p.a, won = a.place <= 3;
+    body = `<div class="award-kicker">${a.ic} ${a.n} 부문</div>${trophyHtml(a.k)}${podium(a.top, x => x.v)}
+      <div class="award-big ${won ? 'is-win' : ''}">${won ? `${medal(a.place)} ${state.guildName} ${a.place}위 수상!` : `우리 길드 ${a.place}위 (${a.ic}${fmt(a.v)})`}</div>
+      <div class="award-line">${won ? `상금 <b>+${fmt(a.gold)}G</b> • 명성 <b>+${a.fame}</b>` : `${a.n} 시설을 더 짓거나 강화하면 내년 ${res.quarter}분기에 노려볼 수 있어요`}</div>`;
+    if (won) SoundFX.fanfare(); else SoundFX.click();
+  } else if (p.type === 'rank') {
+    body = `<div class="award-kicker">📜 협회 순위</div>${podium(res.top, x => x.score)}
+      <div class="award-big ${res.pos <= 3 ? 'is-win' : ''}">${state.guildName} 협회 ${res.pos}위</div>
+      <div class="award-line">순위 장려금 <b>+${fmt(res.prize)}G</b> • 명성 <b>+${res.fameGain}</b>${res.ticket ? ' • 🎟️ 영웅 초대장 +1' : ''}</div>`;
+    SoundFX.fanfare();
+  } else {
+    body = `<div class="award-kicker">협회 1위 길드</div>${trophyHtml('grand')}<div class="award-title">🏆 종합 대상</div>
+      <div class="award-big is-win">${state.guildName}</div><div class="award-line">상금 <b>+${fmt(res.grand.gold)}G</b> • 명성 <b>+${res.grand.fame}</b></div>`;
+    SoundFX.fanfare();
+  }
+  el.innerHTML = `<div class="award-curtain l"></div><div class="award-curtain r"></div><div class="award-confetti"></div>
+    <div class="award-card">${body}<div class="award-next">${i < pages.length - 1 ? '화면을 누르면 다음 ▶' : '화면을 누르면 결과표 ▶'} <span>${i + 1}/${pages.length}</span></div></div>`;
+}
+function advanceCeremony() {
+  if (!ceremony) return;
+  ceremony.i++;
+  if (ceremony.i < ceremony.pages.length) { drawCeremonyPage(); return; }
+  const { res, resume } = ceremony; ceremony = null;
+  $('award-cutin').classList.add('hidden');
+  if (speed === 0) speed = resume; syncSpeedButtons();
+  const next = nextEvalInfo(Math.floor(state.time));
+  openModal(`📜 ${evalTitle(res)} 결과`, `
+    <div class="px-card p-3 text-center space-y-1">
+      <div class="text-[11px] text-[#8a5539]">가랜드 성 길드 관리 협회 공문</div>
+      <div class="text-lg font-bold">${res.tier}등급 • 협회 ${res.pos}위</div>
+      <div>분기 매출 <b>${fmt(res.earned)}G</b> • 매력도 <b>${fmt(layoutStats.totalCharm)}</b> • 콤보 <b>${layoutStats.active.length}</b></div>
+      ${res.awards.map(a => `<div>${a.ic} ${a.n} 부문 <b>${a.place}위</b> (${fmt(a.v)})${a.gold ? ` • +${fmt(a.gold)}G` : ''}</div>`).join('')}
+      ${res.kind === 'total' ? `<div>📜 협회 순위 장려금 +${fmt(res.prize)}G</div>` : ''}
+      ${res.grand ? `<div class="font-bold text-[#6b35a8]">🏆 종합 대상 +${fmt(res.grand.gold)}G</div>` : ''}
+      <div class="text-sm font-bold text-[#2f8243]">합계 +${fmt(res.gold)}G • 명성 +${res.fame}</div>
+      ${res.ticket ? '<div class="text-[11px] font-bold text-[#6b35a8]">🎟️ 상위 5위 특전: 영웅 초대장 +1</div>' : ''}
+      <div class="text-[10px] text-[#5c3626]">다음: ${next.label} (D-${next.left})</div>
+    </div>
+    <button class="px-btn px-btn-gold w-full py-1.5" onclick="closeModal()">확인</button>`);
+  saveGame();
 }
 /* 🏛️ 길드 스탯 창 — 휴식·쇼핑·전투 합계와 많이 올려 주는 시설 */
 function openGuildStats() {
@@ -657,10 +795,12 @@ function openGuildStats() {
   const maxV = Math.max(1, gs.rest, gs.shop, gs.combat);
   const html = GUILD_STATS.map(([k, ic, n]) => {
     const top = Object.entries(by[k] || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id, v]) => `${FAC_MAP[id].icon}${FAC_MAP[id].name} ${Math.round(v)}`).join(' · ');
+    const st = awardStandings(k), place = st.findIndex(x => x.me) + 1, best = st.find(x => !x.me);
     return `<div class="px-card p-2 space-y-1"><div class="flex justify-between"><b>${ic} ${n}</b><b>${fmt(gs[k])}</b></div>${bar(gs[k], maxV, k === 'rest' ? '#52b867' : k === 'shop' ? '#e0a83a' : '#d9534f')}
+      <div class="text-[10px]">🏆 ${k === 'rest' ? 1 : k === 'shop' ? 2 : 3}분기 시상식 — 지금이면 <b>${place}위</b>${place > 1 ? ` • 1위 ${st[0].name} ${fmt(st[0].v)}` : ` • 2위 ${best.name} ${fmt(best.v)}`}</div>
       <div class="text-[10px] text-[#5c3626]">${top || '아직 이 스탯을 올리는 시설이 없어요'}</div></div>`;
   }).join('');
-  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. 📜 의뢰와 반기 평가에 쓰입니다.</div>${html}`);
+  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. 📜 의뢰와 <b>분기 시상식</b>(1분기 휴식 · 2분기 쇼핑 · 3분기 전투, 라이벌 길드와 비교)에 쓰입니다.</div>${html}`);
 }
 function integrityCheck() {
   const errs = [];
@@ -792,9 +932,9 @@ function openResetConfirmModal() {
 // 처음 하는 사람도 따라올 수 있게: 설명(btn) 단계와 직접 해 보기(wait) 단계를 섞음. wait 단계는 해내면 자동으로 넘어감
 const TUT = [
   { text: '어서 오세요, 길드장님! 저는 협회 수습 서기 레온입니다. 이 미궁 길드를 대륙 최고의 S급 길드로 키우는 걸 도와드릴게요!', btn: '좋아요!' },
-  { text: '이 게임은 길드에 시설을 지어 모험가 손님을 받고, 손님이 쓰는 돈과 명성으로 협회 등급(F → S)을 올리는 경영 게임이에요. 화면은 드래그로 이동, 휠(또는 Ctrl+드래그)로 확대할 수 있어요.', btn: '알겠어요' },
+  { text: '이 게임은 길드에 시설을 지어 모험가 손님을 받고, 손님이 쓰는 돈과 명성으로 협회 등급(F → S)을 올리는 경영 게임이에요. 화면은 드래그로 이동, 두 손가락 벌리기(PC는 휠)로 확대할 수 있어요.', btn: '알겠어요' },
   { text: '먼저 시설을 지어요. 하단 [🏗️ 시설]을 누르거나 1F의 빈 칸(+)을 눌러 🍺 선술집이나 🎒 모험가 상점을 지어보세요. 손님이 이용할 때마다 돈이 들어와요!', wait: 'build', pulse: 'dock-btn-facility' },
-  { text: '2F를 쓰려면 층을 이어야 해요! [🪜 이동]에서 나무 계단을 골라 1F에 하나 지으면 바로 위 2F와 연결돼요. (R 키로 좌우 반전)', wait: 'connect', pulse: 'dock-btn-transit' },
+  { text: '2F를 쓰려면 층을 이어야 해요! [🪜 이동]에서 나무 계단을 골라 1F에 하나 지으면 바로 위 2F와 연결돼요. (배치 중 [↔️ 좌우 반전] 버튼으로 방향을 바꿀 수 있어요)', wait: 'connect', pulse: 'dock-btn-transit' },
   { text: '좋아요! 이제 2F에 숙소를 지어 볼까요? [🏗️ 시설]에서 모험가 여관을 골라 2F 빈 칸에 지으세요. 2F~3F 생활 구역은 숙박 시설의 ★선호 구역이라 보너스가 붙어요!', wait: 'inn', pulse: 'dock-btn-facility' },
   { text: '길드를 돌아다니는 손님을 직접 눌러 보세요! 이름·직업과 💗좋아하는 것(욕구), 만족도를 볼 수 있어요. 머리 위 아이콘(🍺🛍️💤 등)은 지금 찾고 있는 시설이에요.', wait: 'agentInfo' },
   { text: '손님 만족도는 0에서 시작해 원하는 시설을 이용할 때마다 올라요. 100을 채우면 😊만족 손님! 만족 손님이 쌓이면 새 시설·새 손님이 해금돼요. 하단 [📖 도감]에서 다음 목표를 확인해 보세요.', wait: 'dex', pulse: 'dock-btn-dex' },
@@ -867,7 +1007,7 @@ const GUIDE = [
       <div>만족도 <b>${SAT_CFG.happyAt}</b>을 채운 손님 = <b>😊 만족 손님</b>. 이 수가 쌓이면 <b>새 시설·새 손님</b>이 해금돼요 (📖 도감에서 조건 확인). 해금되면 게임이 잠깐 멈추고 알려 줘요.</div>
       <div>만족한 손님은 가끔 팁·용병 소개·새 손님 소개·설계도·📜콤보 레시피, 때로는 <b>🌟영웅 소개</b>까지 해 줘요.</div>` },
   { id: 'quest', t: '📜 의뢰와 길드 스탯', h: `<div>왼쪽 위 <b>📜 길드 의뢰</b>판에 지금 해결할 목표가 ${QUEST_CFG.maxActive || 3}개까지 올라와요. 달성하면 <b>[보상 받기]</b> — 골드·명성·초대장·📜레시피, 때로는 <b>4칸 특수 시설</b>이 열려요.</div>
-      <div><b>길드 스탯</b>: 시설마다 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 점수가 있어요 (예: 무기 상점 = 쇼핑+전투). 지으면 길드 스탯이 오르고, 강화하면 더 올라요. 의뢰와 반기 평가에 쓰여요 (상단 스탯 배지를 눌러 확인).</div>` },
+      <div><b>길드 스탯</b>: 시설마다 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 점수가 있어요 (예: 무기 상점 = 쇼핑+전투). 지으면 길드 스탯이 오르고, 강화하면 더 올라요. 의뢰와 1·2·3분기 시상식(휴식 · 쇼핑 · 전투)에 쓰여요 (상단 스탯 배지를 눌러 확인).</div>` },
   { id: 'build', t: '🏗️ 층과 공사', h: `<div>위에서부터 <b>6F~2F(지상)</b> · <b>1F(입구)</b> · <b>B1~B6(지하)</b>.</div>
       <div>🏗️ <b>증축</b>: 맨 위층의 바로 위 칸 · ⛏️ <b>굴착</b>: 맨 아래층의 바로 아래 칸 · 좌우 확장: 열린 칸 바로 옆.</div>
       <div>🪜 <b>계단</b>은 지은 층과 <b>바로 위층</b>을 이어요 (2F로 가려면 1F에, B1로 가려면 B1에). 연결되지 않은 층의 시설은 ⚠️ 단절 — 손님이 못 가요.</div>
@@ -932,7 +1072,7 @@ function updateHUD() {
   renderQuestTracker();
   $('hud-guild-name').textContent = state.guildName;
   $('hud-gm-icon').textContent = state.gmIcon;
-  $('hud-tier').textContent = `${RANK_ORDER[state.tierIdx]}등급`;
+  $('hud-tier').textContent = `${RANK_ORDER[state.tierIdx]}등급 ⓘ`;
   const gt = GM_MAP[state.gmType];
   $('hud-gm-label').textContent = `${runNo() > 1 ? runNo() + '회차 • ' : ''}${gt ? gt.name + ' ' : ''}${state.gmName || '길드장'} • 협회 ${myPosition()}위`;
   // 배속 버튼: 잠겨 있으면 🔒 표시
@@ -945,7 +1085,7 @@ function updateHUD() {
   const hour = Math.floor((state.time % 1) * 24), minute = Math.floor(((state.time % 1) * 24 % 1) * 6) * 10;
   $('hud-season-icon').textContent = s.icon;
   $('hud-date').textContent = `${Math.floor(d / 360) + 1}년 ${Math.floor((d % 360) / 30) + 1}월 ${d % 30 + 1}일 (${s.name}) ${String(hour).padStart(2, '0')}:${String(minute).padStart(2, '0')}`;
-  $('hud-eval-d').textContent = `평가 D-${180 - (d % 180)}`;
+  { const ne = nextEvalInfo(d); $('hud-eval-d').textContent = `${ne.short} D-${ne.left}`; }
 }
 function updateDockBadges() {
   const vm = typeof visitingMercs === 'function' ? visitingMercs().length : 0;
@@ -1016,7 +1156,8 @@ const DG = {
     removeExclAgent(id);
     updateDockBadges(); saveGame(); renderExclusive();
   },
-  selectExp(id) { selExp = selExp === id ? null : id; SoundFX.click(); renderSubjugation(); },
+  selectExp(id) { selExp = id; SoundFX.click(); renderSubjugation(); },
+  subjRegion(id) { subjRegion = id; selExp = null; SoundFX.click(); renderSubjugation(); },
   toggleParty(id) { if (partySel.has(id)) partySel.delete(id); else if (partySel.size < 3) partySel.add(id); renderSubjugation(); },
   depart() { if (selExp && partySel.size && startBattle(selExp, [...partySel])) { partySel.clear(); selExp = null; } },
   battleSpeed(v) { if (B) B.mul = v; [1, 2, 4].forEach(n => { const el = $('bspd-' + n); if (el) el.classList.toggle('px-btn-gold', n === v); }); },

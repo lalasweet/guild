@@ -151,6 +151,8 @@ function upgrade(uid) {
 }
 
 function setBanner(text) {
+  const fb = $('banner-flip');   // 계단 배치 중에만 ↔️ 좌우 반전 버튼 (모바일엔 R 키가 없으니까)
+  if (fb) fb.classList.toggle('hidden', !(text && mode && mode.type === 'place' && mode.kind === 'facility' && isStairsDef(mode.defId)));
   if (!text) { $('placement-banner').classList.add('hidden'); return; }
   $('placement-banner-text').textContent = text;
   $('placement-banner').classList.remove('hidden');
@@ -162,7 +164,7 @@ function enterPlaceMode(kind, defId) {
 function placeBanner() {
   const it = itemOf(mode.kind, mode.defId);
   const stairs = mode.kind === 'facility' && isStairsDef(mode.defId);
-  setBanner(`🏗️ ${it.icon} ${it.name} 배치 — ${stairs ? '바로 위층과 연결돼요 (시설 위에도 OK) • R: 좌우 반전' : '빈 칸을 클릭'} (${it.buildCost}G)`);
+  setBanner(`🏗️ ${it.icon} ${it.name} 배치 — ${stairs ? `바로 위층과 연결돼요 (시설 위에도 OK) • 방향 ${mode.flip ? '반전' : '기본'}` : '빈 칸을 누르세요'} (${it.buildCost}G)`);
 }
 // 계단 좌우 반전: 배치 중이면 미리보기 방향, 이미 지은 계단이면 바로 뒤집기 (무료)
 function flipStairs(uid) {
@@ -382,5 +384,5 @@ document.addEventListener('keydown', e => {
   if (e.key === 'Escape') { if (!$('modal-overlay').classList.contains('hidden')) { if (!window.modalLocked) closeModal(); } else cancelInteractionMode(); }
   if (e.target && e.target.tagName === 'INPUT') return;
   if (e.key === ' ') { setSpeed(speed === 0 ? 1 : 0); e.preventDefault(); }
-  if (e.key === 'r' || e.key === 'R') flipStairs();
+  if (e.key === 'r' || e.key === 'R') { flipStairs(); if (mode && mode.type === 'place') placeBanner(); }   // PC 단축키 (화면에는 ↔️ 버튼)
 });

@@ -13,13 +13,13 @@
   <!-- 상단 HUD -->
   <header class="w-full bg-[#38211b] border-b-[3px] border-[#241724] px-2 py-1 flex flex-wrap items-center justify-between gap-1.5 shrink-0 z-30">
     <!-- 좌측: 길드장 프로필 & 협회 랭크 -->
-    <div class="flex items-center gap-1.5 flex-wrap">
+    <div id="hud-left" class="hud-row flex items-center gap-1.5 flex-wrap">
       <button onclick="openGuildMasterProfile()" class="flex items-center gap-1.5 bg-[#2c1a18] hover:bg-[#4a2b22] px-2 py-0.5 rounded border-2 border-[#f2bd41] text-left">
         <span id="hud-gm-icon" class="text-sm">⚔️</span>
         <div class="leading-tight">
           <div class="flex items-center gap-1">
             <span id="hud-guild-name" class="text-[11px] font-bold text-[#ffe699]">미궁 길드</span>
-            <span id="hud-tier" class="text-[9px] font-bold px-1 rounded bg-[#f2bd41] text-[#241724]">F등급</span>
+            <span id="hud-tier" onclick="event.stopPropagation();openRankGuide()" title="길드 등급 기준 보기" class="text-[9px] font-bold px-1 rounded bg-[#f2bd41] text-[#241724] cursor-pointer hover:bg-[#ffe699]">F등급 ⓘ</span>
           </div>
           <div id="hud-gm-label" class="text-[9px] text-[#d8c4a0]">길드장 • 협회 10위</div>
         </div>
@@ -57,22 +57,22 @@
       </div>
     </div>
 
-    <!-- 중앙: 날짜 / 계절 / 반기 평가 카운트다운 -->
-    <div class="flex items-center gap-1.5 bg-[#241724] px-2 py-0.5 rounded border border-[#734734]">
+    <!-- 중앙: 날짜 / 계절 / 분기 평가 카운트다운 (누르면 랭킹) -->
+    <div id="hud-mid" class="flex items-center gap-1.5 bg-[#241724] px-2 py-0.5 rounded border border-[#734734]">
       <span id="hud-season-icon" class="text-xs">🌸</span>
       <span id="hud-date" class="text-[11px] font-bold text-[#fff5d6]">1년 1월 1일 (봄) 08:00</span>
       <span class="text-[#734734]">|</span>
-      <span id="hud-eval-d" class="text-[10px] font-bold text-[#ffe699]">평가 D-179</span>
+      <span id="hud-eval-d" onclick="renderRanking()" title="다음 분기 평가 (1·2·3분기 시상식, 4분기 종합 평가) — 누르면 랭킹" class="text-[10px] font-bold text-[#ffe699] cursor-pointer">🛏️ 시상식 D-90</span>
     </div>
 
     <!-- 우측: 카메라 퀵포커스, 줌, 배속, 사운드, 데이터, 리셋 -->
-    <div class="flex items-center gap-1 flex-wrap">
+    <div id="hud-right" class="hud-row flex items-center gap-1 flex-wrap">
       <div class="hidden md:flex items-center gap-0.5 bg-[#241724] p-0.5 rounded border border-[#5c3626]">
         <button onclick="focusCameraZone('top')" class="px-btn px-1.5 py-0.5 text-[10px]" title="1F 지상 상권으로 이동">1F</button>
         <button onclick="focusCameraZone('center')" class="px-btn px-1.5 py-0.5 text-[10px]" title="길드 중앙으로 이동">중앙</button>
         <button onclick="focusCameraZone('bottom')" class="px-btn px-1.5 py-0.5 text-[10px]" title="최하층으로 이동">최하층</button>
       </div>
-      <div class="flex items-center gap-0.5 bg-[#241724] p-0.5 rounded border border-[#5c3626]">
+      <div class="mob-hide flex items-center gap-0.5 bg-[#241724] p-0.5 rounded border border-[#5c3626]">
         <button onclick="setZoom(1.0)" id="zoom-1" class="px-btn px-1.5 py-0.5 text-[10px]">1x</button>
         <button onclick="setZoom(1.5)" id="zoom-1.5" class="px-btn px-btn-gold px-1.5 py-0.5 text-[10px]">1.5x</button>
         <button onclick="setZoom(2.0)" id="zoom-2" class="px-btn px-1.5 py-0.5 text-[10px]">2x</button>
@@ -85,7 +85,7 @@
       </div>
       <button onclick="toggleMute()" id="btn-mute" class="px-btn px-1.5 py-0.5 text-[10px]" title="효과음 켜기/끄기">🔊</button>
       <button id="btn-guide" onclick="openGuide()" class="px-btn px-btn-green px-1.5 py-0.5 text-[10px]" title="길드 안내서 — 게임 방법 도움말">❓ 안내서</button>
-      <button onclick="openDockModal('devtools')" class="px-btn px-btn-blue px-1.5 py-0.5 text-[10px]" title="JSON 스키마 & 무결성 검사 / 테스트 도구">{} 데이터</button>
+      <button onclick="openDockModal('devtools')" class="mob-hide px-btn px-btn-blue px-1.5 py-0.5 text-[10px]" title="JSON 스키마 & 무결성 검사 / 테스트 도구">{} 데이터</button>
       <button onclick="openResetConfirmModal()" class="px-btn px-btn-red px-1.5 py-0.5 text-[10px]" title="저장하고 타이틀 화면으로">🏠</button>
     </div>
   </header>
@@ -97,7 +97,8 @@
     <!-- 배치 / 이동 모드 상단 안내 배너 -->
     <div id="placement-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-frame border-[#8cd8ff] px-3 py-1.5 flex items-center gap-2 text-xs shadow-2xl anim-pop max-w-[95%]">
       <span id="placement-banner-text" class="text-[#ffe699] font-bold truncate">🏗️ 배치 모드</span>
-      <button onclick="cancelInteractionMode()" class="px-btn px-btn-red px-2 py-0.5 text-[10px] shrink-0">취소 (ESC)</button>
+      <button id="banner-flip" onclick="flipStairs();placeBanner()" class="hidden px-btn px-btn-blue px-2 py-0.5 text-[10px] shrink-0">↔️ 좌우 반전</button>
+      <button onclick="cancelInteractionMode()" class="px-btn px-btn-red px-2 py-0.5 text-[10px] shrink-0">취소</button>
     </div>
 
     <!-- 📜 길드 의뢰판 (js/quests.js) -->
@@ -144,14 +145,14 @@
     <!-- 우측 하단 20×12 미니맵 / 조작 힌트 -->
     <div class="hidden sm:flex flex-col items-end gap-1 absolute bottom-2.5 right-2.5 z-10 pointer-events-none">
       <div class="bg-[#241724]/85 border border-[#734734] rounded px-2 py-1 text-[10px] text-[#d8c4a0]">
-        드래그: 화면 이동 • Ctrl+드래그 / 휠: 확대·축소 • 캐릭터 클릭: 정보 • 빈 칸 클릭: 건설·증축·굴착
+        드래그: 화면 이동 • 휠 / 두 손가락: 확대·축소 • 캐릭터 누르기: 정보 • 빈 칸 누르기: 건설·증축·굴착
       </div>
     </div>
   </main>
 
   <!-- 하단 도크 + 실시간 뉴스 티커 -->
   <footer class="w-full bg-[#38211b] border-t-[3px] border-[#241724] px-2 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shrink-0 z-30">
-    <div class="flex items-center gap-1 flex-wrap">
+    <div id="dock-row" class="hud-row flex items-center gap-1 flex-wrap">
       <button id="dock-btn-facility" onclick="openBuildCatalog('facility')" class="px-btn px-btn-gold px-2 py-1 text-[11px]">🏗️ 시설</button>
       <button id="dock-btn-decoration" onclick="openBuildCatalog('decoration')" class="px-btn px-btn-green px-2 py-1 text-[11px]">🌿 장식</button>
       <button id="dock-btn-transit" onclick="openBuildCatalog('transit')" class="px-btn px-btn-blue px-2 py-1 text-[11px]">🪜 이동</button>
@@ -164,7 +165,7 @@
       <button onclick="openDockModal('heroes')" class="px-btn px-2 py-1 text-[11px]">🌟 영웅 <span id="dock-hero-badge" class="text-[#ffe08c]">(0/4)</span></button>
       <button onclick="openDockModal('ranking')" class="px-btn px-btn-gold px-2 py-1 text-[11px]">🏆 협회 랭킹</button>
     </div>
-    <div class="flex-1 min-w-[180px] max-w-[440px] bg-[#241724] border border-[#5c3626] rounded px-2 py-1 text-[10px] text-[#ffe699] truncate">
+    <div id="news-box" class="flex-1 min-w-[180px] max-w-[440px] bg-[#241724] border border-[#5c3626] rounded px-2 py-1 text-[10px] text-[#ffe699] truncate">
       <span class="text-[#8cd8ff] font-bold">📰</span>
       <span id="news-ticker">가랜드 성 길드 관리 협회의 임시 인가를 받아 미궁 길드를 개업했습니다!</span>
     </div>
@@ -188,7 +189,7 @@
         <h2 class="text-sm font-bold">🔓 새로운 해금!</h2>
       </div>
       <div id="unlock-popup-body" class="p-3 overflow-y-auto px-scroll space-y-2 text-xs"></div>
-      <div class="px-3 shrink-0" style="padding-bottom:12px"><button class="px-btn px-btn-gold w-full py-1.5 text-sm" onclick="confirmUnlock()">확인 (Enter)</button></div>
+      <div class="px-3 shrink-0" style="padding-bottom:12px"><button class="px-btn px-btn-gold w-full py-1.5 text-sm" onclick="confirmUnlock()">확인</button></div>
     </div>
   </div>
 

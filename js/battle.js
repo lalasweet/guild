@@ -177,13 +177,28 @@ function startBattle(stageId, partyIds) {
 /* =========================================================================
    전투 화면 — 420×236 도트 캔버스 (2배로 그림), 게임 시간은 멈춤
    ========================================================================= */
-const BW = 420, BH = 236, BS = 2, BLEAD = 0.22;
+const BW = 320, BH = 180, BS = 2, BLEAD = 0.22;   // 전투 화면 크기(도트 칸) — 화면에는 약 440px 너비로 보임
 let B = null, battleResume = null;
 const battleOpen = () => !!B;
+/* 그림 파일 (data/battleart.js · tools/embed_battle_art.ps1 로 넣음) — 있으면 그림, 없으면 코드 도트
+   monsters[몬스터id] 왼쪽을 보는 몬스터 · backgrounds[지역id] 전투 배경 · maps[지역id] 토벌 지도 · fx[몬스터id] 기술 이펙트(가로로 이어 붙인 정사각형 프레임) */
+const BART = GAME_DATA.battleart || {};
+const battleArtImg = (kind, id) => artImage((BART[kind] || {})[id]);
+Object.keys(BART).forEach(k => { if (BART[k] && typeof BART[k] === 'object') Object.values(BART[k]).forEach(src => artImage(src)); });   // 미리 불러 둠
+// 그림 몬스터 크기(도트 칸 기준 키) — 그림이 크면 이 키에 맞춰 줄임
+const MON_ART_H = { mob: 34, mid: 46, boss: 72 };
 const monSprCache = {};
 function monsterSprite(m, sc) {
-  const key = m.id + '|' + sc;
+  const im = battleArtImg('monsters', m.id);
+  const key = m.id + '|' + sc + (im ? '|img' : '');
   if (monSprCache[key]) return monSprCache[key];
+  if (im) {
+    const k = Math.min(1, (m.artH || MON_ART_H[m.size] || 40) / im.naturalHeight);
+    const cv = newCanvas(Math.round(im.naturalWidth * k), Math.round(im.naturalHeight * k)), c = cv.getContext('2d');
+    c.imageSmoothingEnabled = false; c.drawImage(im, 0, 0, cv.width, cv.height);
+    cv.cx = Math.floor(cv.width / 2); cv.foot = cv.height - 1;
+    return (monSprCache[key] = cv);
+  }
   const w = m.rows[0].length, h = m.rows.length;
   const cv = newCanvas(w * sc + 2, h * sc + 2), c = cv.getContext('2d');
   const each = f => m.rows.forEach((row, y) => [...row].forEach((ch, x) => { if (ch !== '.') f(x, y, ch); }));
@@ -203,13 +218,13 @@ function whiteOf(cv) {
 const battleLook = e => Object.assign({}, exclLook(e), { ui: true, badge: false, outline: 1 });
 const monScale = m => (m.size === 'boss' ? 3 : 2);
 // 자리: 토벌대 왼쪽 · 몬스터 오른쪽 (0번이 맨 앞 = 근접 공격을 먼저 받음)
-const PARTY_SLOTS = [[150, 190], [108, 166], [102, 214]];
-const ENEMY_SLOTS = [[272, 172], [322, 192], [276, 216]];
-const BOSS_SLOT = [302, 206];
+const PARTY_SLOTS = [[112, 144], [76, 116], [72, 170]];
+const ENEMY_SLOTS = [[208, 128], [250, 150], [214, 172]];
+const BOSS_SLOT = [236, 160];
 
 function battleBackground(reg) {
   const th = reg.theme || { sky: '#2a2a3a', ground: '#3d3d55', accent: '#f2bd41' };
-  const cv = newCanvas(BW, BH), c = cv.getContext('2d'), horizon = 128;
+  const cv = newCanvas(BW, BH), c = cv.getContext('2d'), horizon = Math.round(BH * 0.52);
   // 뒷벽: 돌벽돌
   c.fillStyle = shade(th.sky, -0.25); c.fillRect(0, 0, BW, horizon);
   for (let y = 0, row = 0; y < horizon; y += 12, row++) {
@@ -221,7 +236,7 @@ function battleBackground(reg) {
   // 벽 아래 그늘 + 지역 색 장식 (수정·횃불 느낌)
   const g = c.createLinearGradient(0, horizon - 40, 0, horizon); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,0.45)');
   c.fillStyle = g; c.fillRect(0, horizon - 40, BW, 40);
-  for (let x = 30; x < BW; x += 92) {
+  for (let x = 26; x < BW; x += 74) {
     c.fillStyle = shade(th.accent, -0.35); c.fillRect(x, 44, 6, 14); c.fillRect(x - 1, 56, 8, 3);
     c.fillStyle = th.accent; c.fillRect(x + 1, 38, 4, 6); c.fillStyle = shade(th.accent, 0.45); c.fillRect(x + 2, 36, 2, 4);
     const glow = c.createRadialGradient(x + 3, 40, 1, x + 3, 40, 26); glow.addColorStop(0, th.accent + '55'); glow.addColorStop(1, th.accent + '00');
@@ -243,7 +258,7 @@ function openBattleScreen(st, reg, party, sim, res) {
   if (!el) {
     el = document.createElement('div'); el.id = 'battle-screen';
     el.style.cssText = 'position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;background:rgba(16,8,24,0.82)';
-    el.innerHTML = `<div class="px-parch" style="width:min(880px,96vw);padding:8px">
+    el.innerHTML = `<div class="px-parch" style="width:min(460px,96vw);padding:6px">
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:6px;flex-wrap:wrap">
         <div id="battle-title" style="flex:1;min-width:0;font-weight:bold;font-size:13px"></div>
         <button class="px-btn px-2 py-0.5 text-[11px]" id="bspd-1" onclick="DG.battleSpeed(1)">1×</button>
@@ -272,7 +287,7 @@ function openBattleScreen(st, reg, party, sim, res) {
     }
     return Object.assign({}, u, { x, y, cv, hp: u.maxHp, flash: -9, lunge: null, kb: -9, dead: null });
   });
-  B = { st, reg, sim, res, units, bg: battleBackground(reg), T: -0.6, mul: 1, pre: 0, idx: 0, fx: [], nums: [], ended: false, last: performance.now() };
+  B = { st, reg, sim, res, units, bg: battleArtImg('backgrounds', reg.id) || battleBackground(reg), T: -0.6, mul: 1, pre: 0, idx: 0, fx: [], nums: [], ended: false, last: performance.now() };
   if (battleResume == null) battleResume = speed;
   speed = 0; syncSpeedButtons();
   DG.battleSpeed(1);
@@ -328,12 +343,14 @@ function impactEvent(e, silent) {
     tg.flash = B.T; tg.kb = B.T;
     B.nums.push({ x: tg.x + rand(-4, 4), y: headY(tg) - 4, t0: B.T, text: String(h.dmg) + (h.crit ? '!' : ''), col: h.crit ? '#ffd84a' : s.side ? '#ff8080' : '#ffffff', big: h.crit || e.skill });
     const fx = { x: tg.x - fwd(s) * 2, y: midY(tg), t0: B.T, dur: 0.22, dir: fwd(s) };
-    if (s.side === 1) B.fx.push(Object.assign(fx, { type: e.type === 'aoe' ? 'blast' : e.skill ? 'bigslash' : 'claw' }));
+    const skIm = s.side === 1 && e.skill && battleArtImg('fx', s.mon.id);
+    if (skIm) B.fx.push(Object.assign(fx, { type: 'img', im: skIm, x: tg.x, dur: 0.5 }));
+    else if (s.side === 1) B.fx.push(Object.assign(fx, { type: e.type === 'aoe' ? 'blast' : e.skill ? 'bigslash' : 'claw' }));
     else if (s.cls === 'mage') B.fx.push(Object.assign(fx, { type: 'burst', col: '#c08aff' }));
     else if (s.cls === 'ranger') B.fx.push(Object.assign(fx, { type: 'pierce' }));
     else B.fx.push(Object.assign(fx, { type: s.weapon === 'mace' ? 'impact' : s.weapon === 'fist' ? 'fist' : s.weapon === 'axe' ? 'axe' : 'slash' }));
   });
-  if (!silent && s.side === 1 && e.type === 'aoe') B.fx.push({ type: 'shock', x: 120, y: 194, t0: B.T, dur: 0.45 });
+  if (!silent && s.side === 1 && e.type === 'aoe') B.fx.push({ type: 'shock', x: 92, y: 148, t0: B.T, dur: 0.45 });
   if (!silent && performance.now() - battleSfxT > 70) {
     battleSfxT = performance.now();
     if (e.type === 'heal') SoundFX.heal(); else if (s.side === 1) SoundFX.hurt(); else SoundFX.slash();
@@ -358,8 +375,8 @@ function showBattleResult() {
   const g = res.growth;
   $('battle-skip').disabled = true;
   const box = $('battle-result');
-  box.innerHTML = `<div class="px-parch anim-pop" style="padding:12px 16px;min-width:260px;max-width:90%;text-align:center">
-    <div style="font-size:22px;font-weight:bold;color:${res.win ? '#2f8243' : '#b8323f'}">${res.win ? (res.lucky ? '🍀 대승리!' : '🏆 승리!') : res.timeout ? '⌛ 시간 초과...' : '💀 패배...'}</div>
+  box.innerHTML = `<div class="px-parch anim-pop" style="padding:8px 12px;min-width:200px;max-width:94%;max-height:96%;overflow:auto;text-align:center;font-size:11px">
+    <div style="font-size:17px;font-weight:bold;color:${res.win ? '#2f8243' : '#b8323f'}">${res.win ? (res.lucky ? '🍀 대승리!' : '🏆 승리!') : res.timeout ? '⌛ 시간 초과...' : '💀 패배...'}</div>
     <div style="font-size:11px;margin:2px 0 6px">${reg.name} · ${st.name} • ${sim.time.toFixed(1)}초</div>
     ${res.win ? `<div style="font-size:13px"><b>+${fmt(res.gold)}G</b> · <b>★+${res.fame}</b>${res.first ? ' <span style="color:#6b35a8">(첫 클리어)</span>' : ''}${res.lucky ? ' <span style="color:#2f8243">(행운 +20%)</span>' : ''}</div>
       <div style="font-size:11px;margin-top:4px">💪 토벌대 성장: ⚔️+${(g.atk * res.growthF).toFixed(1)} 🛡️+${(g.def * res.growthF).toFixed(1)} ❤️+${(g.hp * res.growthF).toFixed(1)} 🍀+${(g.luck * res.growthF).toFixed(1)}${res.growthF < 0.95 ? `<br><span style="color:#8a6a40">(${res.first ? '적이 약해서' : '다시 깬 단계라서'} 성장 ×${res.growthF.toFixed(2)})</span>` : ''}</div>` : `<div style="font-size:12px">★+${res.fame} • 훈련으로 더 강해져서 다시 도전해요</div>`}
@@ -462,10 +479,15 @@ function drawBattleFx(c, f) {
       else { c.fillStyle = '#ffffff'; c.fillRect(f.x - 4 - p * 4, f.y, 8 + p * 8, 1); c.fillRect(f.x, f.y - 3 - p * 2, 1, 6 + p * 4); }
       break;
     }
+    case 'img': {   // 그림 이펙트: 가로로 이어 붙인 정사각형 프레임을 차례로
+      const fh = f.im.naturalHeight, n = Math.max(1, Math.round(f.im.naturalWidth / fh)), i = Math.min(n - 1, Math.floor(p * n));
+      c.imageSmoothingEnabled = false; c.drawImage(f.im, i * fh, 0, fh, fh, Math.round(f.x - fh / 2), Math.round(f.y - fh / 2), fh, fh);
+      break;
+    }
     case 'shock': {
       c.globalAlpha = 1 - p; c.strokeStyle = '#ff8a3a'; c.lineWidth = 3;
-      c.beginPath(); c.ellipse(f.x, f.y, 20 + p * 90, 6 + p * 26, 0, 0, Math.PI * 2); c.stroke();
-      c.strokeStyle = '#ffe066'; c.lineWidth = 1; c.beginPath(); c.ellipse(f.x, f.y, 14 + p * 70, 4 + p * 20, 0, 0, Math.PI * 2); c.stroke();
+      c.beginPath(); c.ellipse(f.x, f.y, 16 + p * 64, 5 + p * 20, 0, 0, Math.PI * 2); c.stroke();
+      c.strokeStyle = '#ffe066'; c.lineWidth = 1; c.beginPath(); c.ellipse(f.x, f.y, 11 + p * 50, 3 + p * 15, 0, 0, Math.PI * 2); c.stroke();
       break;
     }
     case 'charge': {
@@ -488,7 +510,7 @@ function drawBattle() {
   const cv = $('battle-canvas'); if (!cv) return;
   const c = cv.getContext('2d');
   c.setTransform(BS, 0, 0, BS, 0, 0); c.imageSmoothingEnabled = false;
-  c.drawImage(B.bg, 0, 0);
+  c.drawImage(B.bg, 0, 0, BW, BH);
   B.units.forEach(u => { u._o = lungeOffset(u); });
   [...B.units].sort((a, b) => a.y + a._o.y - (b.y + b._o.y)).forEach(u => drawBattleUnit(c, u));
   B.fx = B.fx.filter(f => drawBattleFx(c, f));

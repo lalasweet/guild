@@ -16,6 +16,19 @@ GAME_DATA.config = {
   },
   "powerWeights": { "atk": 1.1, "def": 1, "hp": 1.1, "luck": 1 },
   "trainRate": 0.06,
+  "evaluation": {
+    "everyDays": 90,
+    "prizeMult": 2,
+    "rankBonusPerPlace": 60,
+    "rivalStatK": 0.75,
+    "awards": [
+      { "gold": 1, "fame": 15 },
+      { "gold": 0.5, "fame": 8 },
+      { "gold": 0.2, "fame": 4 }
+    ],
+    "grandGold": 2,
+    "grandFame": 40
+  },
   "guestFlow": {
     "baseSec": 14,
     "minSec": 3.5,

@@ -5,7 +5,7 @@ GAME_DATA.expeditions = {
   "maxBattleSec": 90,
   "repeatRewardMult": { "gold": 0.4, "fame": 0.3 },
   "luckyBonus": 0.2,
-  "repeatGrowthMult": 0.25,
+  "repeatGrowthMult": 0.1,
   "minGrowthMult": 0.05,
   "stageKinds": {
     "mob":  { "label": "잡몹",      "icon": "🗡️", "growth": { "atk": 0.5, "def": 0.3, "hp": 1.5, "luck": 0.2 } },

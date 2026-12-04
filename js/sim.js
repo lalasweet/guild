@@ -732,7 +732,7 @@ function onNewDay(day) {
     showEventBanner(`${s.icon} 계절 변화`, `${s.name}이 찾아왔습니다`, s.charmNote);
     pushNews(`${s.icon} ${s.name} 시즌 — ${s.charmNote}`);
   }
-  if (day > 0 && day % 180 === 0) halfYearEvaluation();
+  if (day > 0 && day % EVAL_CFG().everyDays === 0) quarterEvaluation(day);
   saveGame();
 }
 function checkPromotion() {
@@ -746,25 +746,60 @@ function checkPromotion() {
   }
   checkRunGoals();   // 회차 클리어 · 진 엔딩 (manage.js)
 }
-function halfYearEvaluation() {
+/* 📜 분기 평가 (data/config.js evaluation — 90일마다, 1년 4번)
+   1분기 🛏️휴식 · 2분기 🛍️쇼핑 · 3분기 ⚔️전투 부문 시상식 (라이벌 길드와 그 길드 스탯 비교, 1~3위 상금·명성)
+   4분기 📜 종합 평가 (협회 순위 장려금 · 명성 · 상위 5위 영웅 초대장, 협회 1위면 🏆 종합 대상)
+   라이벌 스탯 = √(라이벌 점수) × rivalStatK × 길드마다 정해진 성향(0.6~1.5) */
+const EVAL_CFG = () => Object.assign({ everyDays: 90, prizeMult: 2, rankBonusPerPlace: 60, rivalStatK: 0.75, awards: [{ gold: 1, fame: 15 }, { gold: 0.5, fame: 8 }, { gold: 0.2, fame: 4 }], grandGold: 2, grandFame: 40 }, CONFIG_DATA.evaluation || {});
+const EVAL_ORDER = ['rest', 'shop', 'combat', 'total'];   // 1~4분기에 하는 평가
+function rivalBias(name, k) { let h = 7; for (const ch of name + '/' + k) h = (h * 31 + ch.charCodeAt(0)) | 0; return 0.6 + ((h >>> 0) % 1000) / 1000 * 0.9; }
+const rivalStat = (r, k) => Math.round(Math.sqrt(Math.max(0, r.score)) * EVAL_CFG().rivalStatK * rivalBias(r.name, k));
+function awardStandings(k) {
+  const list = state.rivals.map(r => ({ name: r.name, v: rivalStat(r, k), me: false }));
+  list.push({ name: state.guildName, v: Math.round((layoutStats.guild || {})[k] || 0), me: true });
+  return list.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0));   // 동점이면 우리 길드가 앞
+}
+const evalDaysLeft = day => { const n = EVAL_CFG().everyDays; return n - (day % n); };
+// 평가 날(day)이 몇 분기인지 (1~4)
+const quarterOfDay = day => Math.min(4, Math.max(1, Math.round((((day - 1) % 360) + 1) / EVAL_CFG().everyDays)));
+// 다음 평가 이름 (HUD · 랭킹 창)
+function nextEvalInfo(day) {
+  const left = evalDaysLeft(day), q = quarterOfDay(day + left), k = EVAL_ORDER[q - 1];
+  const st = GUILD_STATS.find(s => s[0] === k);
+  return { left, q, k, label: st ? `${st[1]}${st[2]} 시상식` : '📜 종합 평가', short: st ? `${st[1]} 시상식` : '📜 종합 평가' };
+}
+function quarterEvaluation(day) {
+  const C = EVAL_CFG();
+  const d = day || Math.floor(state.time), quarter = quarterOfDay(d), kind = EVAL_ORDER[quarter - 1];
   const pos = myPosition();
   const tier = CONFIG_DATA.ranks[state.tierIdx];
-  const prize = tier.prize + Math.max(0, (11 - pos)) * 60;
-  state.gold += prize; state.fame += Math.max(5, 30 - pos * 2);
-  const earned = state.halfYearGold;
+  const earned = state.halfYearGold;   // 저장 호환을 위해 이름은 그대로 — 지난 평가 이후 매출
   state.halfYearGold = 0;
-  openModal('📜 반기 협회 평가 결과', `
-    <div class="px-card p-3 text-center space-y-1">
-      <div class="text-[11px] text-[#8a5539]">가랜드 성 길드 관리 협회 공문</div>
-      <div class="text-lg font-bold">${tier.tier}등급 • 협회 ${pos}위</div>
-      <div>반기 매출 <b>${fmt(earned)}G</b> • 매력도 <b>${fmt(layoutStats.totalCharm)}</b> • 콤보 <b>${layoutStats.active.length}</b></div>
-      <div>길드 스탯 ${GUILD_STATS.map(([k, ic, n]) => `${ic}${n} <b>${fmt(layoutStats.guild[k])}</b>`).join(' • ')}</div>
-      <div class="text-sm font-bold text-[#2f8243]">평가 장려금 +${fmt(prize)}G</div>
-      ${pos <= 5 ? '<div class="text-[11px] font-bold text-[#6b35a8]">🎟️ 상위 5위 특전: 영웅 초대장 +1</div>' : ''}
-    </div>
-    <button class="px-btn px-btn-gold w-full py-1.5" onclick="closeModal()">확인</button>`);
-  if (pos <= 5) state.inviteTickets++;
-  SoundFX.fanfare();
+  const res = { year: Math.floor((d - 1) / 360) + 1, quarter, kind, tier: tier.tier, pos, earned, prize: 0, fameGain: 0, awards: [], grand: null, ticket: false, gold: 0, fame: 0 };
+  if (kind === 'total') {
+    // 4분기 종합 평가
+    res.prize = Math.round((tier.prize + Math.max(0, 11 - pos) * C.rankBonusPerPlace) * C.prizeMult);
+    res.fameGain = Math.round(Math.max(5, 30 - pos * 2) * C.prizeMult);
+    res.grand = pos === 1 ? { gold: Math.round(tier.prize * C.grandGold), fame: C.grandFame } : null;
+    res.ticket = pos <= 5;
+    res.top = rankingList().slice(0, 3);
+  } else {
+    // 1~3분기 부문 시상식
+    const [k, ic, n] = GUILD_STATS.find(s => s[0] === kind);
+    const list = awardStandings(k), place = list.findIndex(x => x.me) + 1, rw = C.awards[place - 1];
+    res.awards = [{ k, ic, n, top: list.slice(0, 3), place, v: list[place - 1].v, gold: rw ? Math.round(tier.prize * rw.gold) : 0, fame: rw ? rw.fame : 0 }];
+  }
+  res.gold = res.prize + res.awards.reduce((s, a) => s + a.gold, 0) + (res.grand ? res.grand.gold : 0);
+  res.fame = res.fameGain + res.awards.reduce((s, a) => s + a.fame, 0) + (res.grand ? res.grand.fame : 0);
+  state.gold += res.gold; state.totalGold += res.gold; state.fame += res.fame;
+  if (res.ticket) state.inviteTickets++;
+  const a = res.awards[0];
+  pushNews(kind === 'total'
+    ? `📜 ${res.year}년 종합 평가: 협회 ${pos}위${res.grand ? ' • 🏆 종합 대상' : ''} (+${fmt(res.gold)}G)`
+    : `🏆 ${res.year}년 ${quarter}분기 ${a.ic}${a.n} 시상식: 우리 길드 ${a.place}위${res.gold ? ` (+${fmt(res.gold)}G)` : ''}`);
+  if (window.BALANCE_SIM) return res;
+  showAwardCeremony(res);   // js/ui.js — 시상식 컷인 → 결과표
+  return res;
 }
 
 /* 사교 이벤트 (원본 로직 계승) */
