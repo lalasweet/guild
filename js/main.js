@@ -49,6 +49,7 @@ function frame(now) {
   const rdt = Math.min(0.05, (now - last) / 1000);
   last = now;
   Music.want(musicForScene());
+  Ambience.update(rdt, !inTitle && !ceremony && !B);
   try {
     if (inTitle) {
       // 타이틀: 게임 시간은 멈추고 배경 카메라만 천천히 흐름

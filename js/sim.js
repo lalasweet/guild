@@ -386,6 +386,7 @@ function spawnGuest() {
   a.sat += arrivalSatBonus();   // 접객원 · 축제
   agents.push(a);
   decideNext(a);
+  Ambience.guest();
 }
 // 용병 손님: 시설을 이용하며 돈을 쓰고, 머무는 동안 고용할 수 있음
 const mercMaxVisiting = () => Math.floor(MERC_VISIT.maxVisiting + state.tierIdx * MERC_VISIT.maxPerTier);
@@ -401,6 +402,7 @@ function spawnMerc() {
   agents.push(a);
   decideNext(a);
   pushNews(`🗡️ ${c.icon} ${m.name} 용병(전투력 ${powerOf(m)})이 길드에 들렀습니다! 머무는 동안 고용할 수 있어요.`);
+  SoundFX.arrive('merc');
   return a;
 }
 function hireMercAgent(agentId) {
@@ -527,6 +529,7 @@ function spawnHeroAgent(h) {
   decideNext(a);
   if (hs.sat >= 100) setTimeout(() => { if (agents.includes(a) && a.role === 'hero') heroOffer(a); }, 1500);
   updateDockBadges();
+  SoundFX.arrive('hero');
   return a;
 }
 function trySpawnHero() {
@@ -640,7 +643,7 @@ function spawnPeddler() {
   state.peddlerDay = Math.floor(state.time);
   showEventBanner('🧳 떠돌이 상인 방문!', PEDDLER.name, '희귀한 시설 설계도와 📜콤보 레시피를 팔아요 — 왼쪽 [🧳 상인] 탭을 눌러 보세요');
   pushNews(`🧳 ${PEDDLER.name}이(가) 1층에 좌판을 폈습니다! 시설 설계도와 콤보 레시피를 살 수 있어요.`);
-  SoundFX.fanfare();
+  SoundFX.arrive('peddler');
   return a;
 }
 function buyFromPeddler(id) {

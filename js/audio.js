@@ -111,7 +111,95 @@ const SoundFX = (() => {
     heal() { tone(784, 0.07, 'triangle', 0.04); tone(988, 0.07, 'triangle', 0.035, 0.06); tone(1319, 0.12, 'triangle', 0.035, 0.12); },
     victory() { seq([523, 523, 523, 659, 0, 784, 1047], 0.09, 'p25', 0.055); tone(1047, 0.5, 'p25', 0.05, 0.63, { vib: true }); tone(131, 0.9, 'triangle', 0.08, 0.27); },
     defeat() { seq([392, 370, 349, 330], 0.18, 'p25', 0.045); tone(98, 0.8, 'triangle', 0.07, 0.36); },
-    levelup() { seq([523, 659, 784, 1047, 1319], 0.06, 'p12', 0.045); }
+    levelup() { seq([523, 659, 784, 1047, 1319], 0.06, 'p12', 0.045); },
+    // 특별한 손님 도착: hero 영웅(반짝 화음) · peddler 떠돌이 상인(방울) · merc 용병(갑옷 철컥)
+    arrive(kind) {
+      if (window.BALANCE_SIM) return;
+      if (kind === 'hero') { seq([784, 988, 1175, 1568], 0.07, 'p12', 0.04); tone(1568, 0.6, 'sine', 0.02, 0.28, { vib: true }); }
+      else if (kind === 'peddler') { [0, 0.12, 0.24].forEach((d, i) => { tone(1760 + i * 120, 0.12, 'sine', 0.025, d); tone(2637 + i * 150, 0.08, 'sine', 0.012, d); }); }
+      else { hiss(0.05, 0.04, 2500); tone(520, 0.06, 'square', 0.02); tone(740, 0.05, 'square', 0.015, 0.05); }
+    }
+  };
+})();
+
+/* =========================================================================
+   환경음 — 카메라가 보는 구역에 따라 바뀌는 은은한 소리 (효과음 음량을 따름)
+   · 바탕 소리: 걸러 낸 잡음(웅성임·바람·동굴 울림)을 계속 깔고 구역마다 음색만 바꿈
+   · 띄엄띄엄: 지상 상권 동전·새소리/밤 귀뚜라미 · 생활 구역 장작 · 마탑 반짝임 · 단련장 쇠 소리 · 심층 물방울
+   ========================================================================= */
+const Ambience = (() => {
+  // 구역별 바탕 소리 (필터 종류·주파수·음량) · 띄엄띄엄 소리 간격(초)
+  const ZONES = {
+    ground:   { type: 'bandpass', f: 520,  q: 0.7, vol: 0.022, every: [1.2, 3.5] },
+    living:   { type: 'lowpass',  f: 380,  q: 0.5, vol: 0.016, every: [0.5, 2.2] },
+    mana:     { type: 'bandpass', f: 2400, q: 2.0, vol: 0.010, every: [0.9, 2.8] },
+    training: { type: 'lowpass',  f: 260,  q: 0.6, vol: 0.020, every: [1.6, 4.5] },
+    abyss:    { type: 'lowpass',  f: 160,  q: 1.2, vol: 0.024, every: [1.4, 4.0], drone: 55 }
+  };
+  let bed = null, zoneId = null, wait = 1, guestT = 0;
+  function makeBed(a) {
+    const src = a.createBufferSource(); src.buffer = Audio8.noise(); src.loop = true;
+    const f = a.createBiquadFilter(), g = a.createGain();
+    g.gain.value = 0;
+    src.connect(f); f.connect(g); g.connect(Audio8.sfx); src.start();
+    const o = a.createOscillator(), og = a.createGain();   // 심층 저음 울림
+    o.type = 'sine'; o.frequency.value = 55; og.gain.value = 0;
+    o.connect(og); og.connect(Audio8.sfx); o.start();
+    return { f, g, og, o };
+  }
+  const hour = () => ((typeof state !== 'undefined' ? state.time : 0) % 1) * 24;
+  const night = () => { const h = hour(); return h < 5.5 || h >= 20; };
+  // 화면 가운데가 있는 층 → 구역
+  function viewZone() {
+    const wy = cam.y + viewH / cam.zoom / 2;
+    const f = Math.max(0, Math.min(FLOORS - 1, Math.floor((wy - G.skyH) / TILE_H)));
+    return zoneOfFloor(f).id;
+  }
+  const groundVisible = () => { const top = cam.y, bot = cam.y + viewH / cam.zoom; return floorTop(GROUND) < bot && floorTop(GROUND + 1) > top; };
+  // 띄엄띄엄 소리
+  function blip(z, a) {
+    const t = a.currentTime + 0.02, bus = Audio8.sfx, r = Math.random;
+    switch (z) {
+      case 'ground':
+        if (night()) { for (let i = 0; i < 3; i++) synthTone(bus, 4200 + r() * 300, t + i * 0.07, 0.04, 'sine', 0.008); }   // 귀뚜라미
+        else if (r() < 0.45) { const f = 2600 + r() * 900; synthTone(bus, f, t, 0.07, 'sine', 0.01, { slide: 1.25 }); synthTone(bus, f * 1.1, t + 0.1, 0.06, 'sine', 0.008, { slide: 0.85 }); }   // 새
+        else if (r() < 0.6) synthTone(bus, 1900 + r() * 400, t, 0.05, 'p25', 0.008);   // 동전 짤랑
+        else for (let i = 0; i < 2 + (r() * 3 | 0); i++) synthNoise(bus, t + i * 0.09, 0.06, 0.012, 0, 700 + r() * 500);   // 말소리 웅성
+        break;
+      case 'living': synthNoise(bus, t, 0.02 + r() * 0.03, 0.02 + r() * 0.015, 1500); break;   // 장작 타닥
+      case 'mana': { const f = [1568, 1760, 2093, 2349, 2637][r() * 5 | 0]; synthTone(bus, f, t, 0.5, 'sine', 0.008, { atk: 0.02 }); synthTone(bus, f * 1.5, t + 0.08, 0.4, 'sine', 0.004, { atk: 0.02 }); break; }   // 마력 반짝임
+      case 'training': { const f = 820 + r() * 500; synthTone(bus, f, t, 0.18, 'square', 0.007); synthTone(bus, f * 1.41, t, 0.14, 'triangle', 0.009); synthNoise(bus, t, 0.03, 0.02, 3000); break; }   // 쇠 부딪힘
+      case 'abyss': { const f = 900 + r() * 700; synthTone(bus, f, t, 0.12, 'sine', 0.016, { slide: 1.8, atk: 0.003 }); synthTone(bus, f * 0.5, t + 0.25 + r() * 0.2, 0.3, 'sine', 0.004, { slide: 1.4 }); break; }   // 물방울 + 메아리
+    }
+  }
+  return {
+    // 매 프레임: active = 길드 화면(타이틀·전투·시상식이 아님)
+    update(dt, active) {
+      const a = Audio8.ac; if (!a || a.state !== 'running') return;
+      if (!bed) bed = makeBed(a);
+      const t = a.currentTime;
+      if (!active || state.muted) { bed.g.gain.setTargetAtTime(0, t, 0.3); bed.og.gain.setTargetAtTime(0, t, 0.3); zoneId = null; return; }
+      const z = viewZone(), Z = ZONES[z] || ZONES.ground;
+      if (z !== zoneId) {
+        zoneId = z;
+        bed.f.type = Z.type; bed.f.frequency.setTargetAtTime(Z.f, t, 0.4); bed.f.Q.setTargetAtTime(Z.q, t, 0.4);
+        bed.og.gain.setTargetAtTime(Z.drone ? 0.014 : 0, t, 0.6);
+        wait = Math.min(wait, 0.6);
+      }
+      // 밤에는 지상 웅성임을 줄임
+      bed.g.gain.setTargetAtTime(Z.vol * (z === 'ground' && night() ? 0.45 : 1), t, 0.5);
+      if (Z.drone) bed.o.frequency.setTargetAtTime(Z.drone + Math.sin(t * 0.3) * 2, t, 0.5);
+      if ((wait -= dt) <= 0) { wait = Z.every[0] + Math.random() * (Z.every[1] - Z.every[0]); blip(z, a); }
+      guestT -= dt;
+    },
+    // 손님이 들어올 때 문 종 (지상층이 보일 때만, 너무 잦지 않게)
+    guest() {
+      if (state.muted || guestT > 0 || typeof cam === 'undefined' || !groundVisible()) return;
+      const a = Audio8.ensure(); if (!a || window.BALANCE_SIM) return;
+      guestT = 4;
+      const t = a.currentTime + 0.01;
+      synthTone(Audio8.sfx, 1319, t, 0.35, 'sine', 0.018, { atk: 0.003 }); synthTone(Audio8.sfx, 1047, t + 0.12, 0.45, 'sine', 0.015, { atk: 0.003 });
+    }
   };
 })();
 

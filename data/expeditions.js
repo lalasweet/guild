@@ -69,7 +69,7 @@ GAME_DATA.expeditions = {
       "id": "exp_4", "mapNodes": [[0.50, 0.84], [0.15, 0.51], [0.80, 0.60]],
       "name": "지하 검투장",
       "floorLabel": "암반 심층",
-      "reqTier": "B",
+      "reqTier": "C",
       "theme": { "sky": "#2e1c1c", "ground": "#5a3a2c", "accent": "#e04a4a" },
       "unlocksFac": ["brewery"],
       "unlocksDec": [],
