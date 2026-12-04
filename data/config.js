@@ -15,6 +15,7 @@ GAME_DATA.config = {
     "initialColRight": 13
   },
   "powerWeights": { "atk": 1.1, "def": 1, "hp": 1.1, "luck": 1 },
+  "trainRate": 0.06,
   "guestFlow": {
     "baseSec": 14,
     "minSec": 3.5,

@@ -4,7 +4,7 @@ GAME_DATA.monsters = {
   "monsters": [
     {
       "id": "slime", "name": "슬라임", "icon": "🟢", "size": "mob",
-      "atk": 5, "def": 2, "hp": 22, "spd": 1.4,
+      "atk": 13, "def": 5, "hp": 59, "spd": 1.4,
       "keys": "LMDWE", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20"],
       "rows": [
         "....MMMM.....",
@@ -22,7 +22,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "slime_knight", "name": "슬라임 기사", "icon": "🛡️", "size": "mid",
-      "atk": 9, "def": 6, "hp": 80, "spd": 1.3, "skill": "power", "skillName": "방패 돌진",
+      "atk": 20, "def": 13, "hp": 177, "spd": 1.3, "skill": "power", "skillName": "방패 돌진",
       "keys": "LMDWEHhSsGKR", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20", "c8d0dc", "7a8494", "e8ecf4", "9aa4b8", "f2bd41", "6b4226", "c94a46"],
       "rows": [
         ".......RR.......",
@@ -43,7 +43,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "king_slime", "name": "킹 슬라임", "icon": "👑", "size": "boss",
-      "atk": 13, "def": 7, "hp": 260, "spd": 1.6, "skill": "aoe", "skillName": "대지 강타",
+      "atk": 29, "def": 16, "hp": 588, "spd": 1.6, "skill": "aoe", "skillName": "대지 강타",
       "keys": "LMDWEGgRB", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20", "ffd84a", "c9962a", "e04a5a", "f39a9a"],
       "rows": [
         "........G...G...G......",
@@ -70,7 +70,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "goblin", "name": "고블린", "icon": "👺", "size": "mob",
-      "atk": 8, "def": 3, "hp": 32, "spd": 1.1,
+      "atk": 26, "def": 10, "hp": 106, "spd": 1.1,
       "keys": "GgdEeTBbKk", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "8a5539", "5a3a24", "c8d0dc", "7a8494"],
       "rows": [
         "....gGGGGg....",
@@ -92,7 +92,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "goblin_shaman", "name": "고블린 주술사", "icon": "🔥", "size": "mid",
-      "atk": 14, "def": 5, "hp": 100, "spd": 1.5, "skill": "aoe", "skillName": "화염 주문",
+      "atk": 38, "def": 14, "hp": 272, "spd": 1.5, "skill": "aoe", "skillName": "화염 주문",
       "keys": "GgdEeTBbWwFfYnR", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "6b35a8", "3b1f66", "e8e0d0", "b8b0a0", "ff9b3a", "e04a2a", "ffe699", "5a3a24", "c94a46"],
       "rows": [
         ".Y..............",
@@ -117,7 +117,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "goblin_chief", "name": "고블린 족장", "icon": "👹", "size": "boss",
-      "atk": 19, "def": 10, "hp": 380, "spd": 1.5, "skill": "power", "skillName": "몽둥이 내려찍기",
+      "atk": 47, "def": 25, "hp": 931, "spd": 1.5, "skill": "power", "skillName": "몽둥이 내려찍기",
       "keys": "GgdEeTHhXxBbCcRF", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "c8d0dc", "7a8494", "e8e0d0", "b8b0a0", "8a5539", "5a3a24", "a06a3a", "6a4224", "c94a46", "4a3a3a"],
       "rows": [
         "....X..............X..",
@@ -144,7 +144,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "crystal_bat", "name": "수정 박쥐", "icon": "🦇", "size": "mob",
-      "atk": 13, "def": 4, "hp": 45, "spd": 0.9,
+      "atk": 52, "def": 16, "hp": 180, "spd": 0.9,
       "keys": "PpdCcEW", "pal": ["9a6ad8", "5a3a90", "2c1f50", "bfe0ff", "7ab0e0", "ff5a7a", "ffffff"],
       "rows": [
         ".......C.......",
@@ -160,7 +160,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "crystal_scorpion", "name": "수정 전갈", "icon": "🦂", "size": "mid",
-      "atk": 22, "def": 16, "hp": 200, "spd": 1.3, "skill": "power", "skillName": "수정 독침",
+      "atk": 67, "def": 48, "hp": 606, "spd": 1.3, "skill": "power", "skillName": "수정 독침",
       "keys": "CcdWE", "pal": ["8ae0e8", "3aa0b0", "1f5a70", "e8ffff", "ff5a7a"],
       "rows": [
         "...........ccc.....",
@@ -179,7 +179,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "crystal_golem", "name": "수정 골렘", "icon": "💎", "size": "boss",
-      "atk": 30, "def": 24, "hp": 800, "spd": 1.8, "skill": "aoe", "skillName": "수정 파편 폭발",
+      "atk": 96, "def": 77, "hp": 2552, "spd": 1.8, "skill": "aoe", "skillName": "수정 파편 폭발",
       "keys": "RrdCcWE", "pal": ["9a8a9a", "6a5a70", "3a3048", "bfe0ff", "6ab0e8", "ffffff", "7affea"],
       "rows": [
         "......C.........C.......",
@@ -207,7 +207,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "skeleton_gladiator", "name": "해골 검투사", "icon": "💀", "size": "mob",
-      "atk": 24, "def": 12, "hp": 110, "spd": 1.2,
+      "atk": 131, "def": 66, "hp": 602, "spd": 1.2,
       "keys": "WwdRSsBbGH", "pal": ["f0ead8", "b8b0a0", "6a6460", "e04a4a", "c8d0dc", "7a8494", "8a5539", "5a3a24", "f2bd41", "c94a46"],
       "rows": [
         ".......HHH......",
@@ -231,7 +231,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "orc_brawler", "name": "오크 투사", "icon": "💪", "size": "mid",
-      "atk": 38, "def": 24, "hp": 380, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
+      "atk": 105, "def": 66, "hp": 1049, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
       "keys": "GgdETHBbSsR", "pal": ["8aa070", "5a7048", "34442c", "ff4a4a", "f8f4e0", "2a2a2a", "6b4226", "3a2418", "c8d0dc", "7a8494", "c94a46"],
       "rows": [
         ".......HHH.......",
@@ -257,7 +257,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "minotaur", "name": "미노타우로스", "icon": "🐂", "size": "boss",
-      "atk": 52, "def": 34, "hp": 1300, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
+      "atk": 164, "def": 107, "hp": 4095, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
       "keys": "BbdFXxENGAaWRr", "pal": ["8a5539", "5a3a24", "3a2418", "c08a5a", "f0e8d0", "b8a888", "ff3a3a", "2a1a14", "f2bd41", "c8d0dc", "7a8494", "6a4224", "c94a46", "8c2f2f"],
       "rows": [
         "XX..................XX",
@@ -288,7 +288,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "flying_tome", "name": "떠도는 마도서", "icon": "📖", "size": "mob",
-      "atk": 32, "def": 10, "hp": 130, "spd": 1,
+      "atk": 161, "def": 50, "hp": 655, "spd": 1,
       "keys": "PpWwERYL", "pal": ["6b35a8", "3b1f66", "fff7e2", "d8c8a0", "1a1020", "e04a5a", "ffe066", "c9b285"],
       "rows": [
         "P............P",
@@ -308,7 +308,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "ghost_librarian", "name": "망령 사서", "icon": "👻", "size": "mid",
-      "atk": 50, "def": 26, "hp": 520, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
+      "atk": 143, "def": 74, "hp": 1482, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
       "keys": "WwdEGBbP", "pal": ["e8f4ff", "a8c8e8", "6a88b0", "1a2a40", "f2bd41", "8a5539", "5a3a24", "fff7e2"],
       "rows": [
         "......wwwww.....",
@@ -334,7 +334,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "lich_lord", "name": "리치 로드", "icon": "☠️", "size": "boss",
-      "atk": 70, "def": 42, "hp": 2000, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
+      "atk": 193, "def": 116, "hp": 5520, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
       "keys": "WwdERGgPpqOoN", "pal": ["f0ead8", "b8b0a0", "5a5048", "1a1020", "7affa0", "f2bd41", "b8862a", "6b35a8", "3b1f66", "24123d", "7affa0", "2fbf6a", "5a3a24"],
       "rows": [
         ".oOo.....G..G..G.......",

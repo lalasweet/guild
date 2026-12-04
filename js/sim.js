@@ -209,7 +209,7 @@ function finishUse(a) {
       const e = exclById(a.exclId);
       const se = def.interaction.statEffects;
       if (e && se) {
-        const m = st.statGainMult * staffEffect('trainMult') * 0.1 * 100 / (100 + powerOf(e) * 0.5); // 강해질수록 성장 둔화 · 트레이너 보너스
+        const m = st.statGainMult * staffEffect('trainMult') * (CONFIG_DATA.trainRate ?? 0.1) * 100 / (100 + powerOf(e) * 0.5); // 강해질수록 성장 둔화 · 트레이너 보너스 (config.js → trainRate)
         e.atk += se.atk * m; e.def += se.def * m; e.hp += se.hp * m * 1.5;
         // 유흥·고급 시설은 운을 올려줌
         const luckUp = def.tags.some(t => t === 'entertainment' || t === 'luxury') ? 3 * m : 0.3 * m;

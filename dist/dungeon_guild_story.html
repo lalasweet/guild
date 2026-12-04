@@ -430,6 +430,7 @@ window.GAME_DATA = {"config":{
     "initialColRight": 13
   },
   "powerWeights": { "atk": 1.1, "def": 1, "hp": 1.1, "luck": 1 },
+  "trainRate": 0.06,
   "guestFlow": {
     "baseSec": 14,
     "minSec": 3.5,
@@ -2936,11 +2937,13 @@ window.GAME_DATA = {"config":{
   ]
 },"expeditions":{
   "schemaVersion": 2,
-  "note": "⚔️ 토벌 — 지역 5곳 × 3단계(잡몹 → 중간 보스 → 보스). 단계는 앞 단계를 깨야 열리고, 지역은 앞 지역 보스를 잡고 reqTier 등급이 되면 열림. unlocks* 는 보스 첫 토벌 때 풀림. 다시 깨면 보상 repeatRewardMult 배. enemies = data/monsters.js 의 id",
+  "note": "⚔️ 토벌 — 지역 5곳 × 3단계(잡몹 → 중간 보스 → 보스). 단계는 앞 단계를 깨야 열리고, 지역은 앞 지역 보스를 잡고 reqTier 등급이 되면 열림. unlocks* 는 보스 첫 토벌 때 풀림. 다시 깨면 보상 repeatRewardMult 배. 승리 성장(stageKinds.growth)은 대원 전투력이 적 세기(몬스터 합÷인원)보다 높을수록 (적 세기÷전투력)² 배로 줄고(최소 minGrowthMult), 다시 깬 단계면 repeatGrowthMult 배. enemies = data/monsters.js 의 id",
   "restSec": 20,
   "maxBattleSec": 90,
   "repeatRewardMult": { "gold": 0.4, "fame": 0.3 },
   "luckyBonus": 0.2,
+  "repeatGrowthMult": 0.25,
+  "minGrowthMult": 0.05,
   "stageKinds": {
     "mob":  { "label": "잡몹",      "icon": "🗡️", "growth": { "atk": 0.5, "def": 0.3, "hp": 1.5, "luck": 0.2 } },
     "mid":  { "label": "중간 보스", "icon": "🛡️", "growth": { "atk": 1.0, "def": 0.6, "hp": 3.0, "luck": 0.3 } },
@@ -5272,7 +5275,7 @@ window.GAME_DATA = {"config":{
   "monsters": [
     {
       "id": "slime", "name": "슬라임", "icon": "🟢", "size": "mob",
-      "atk": 5, "def": 2, "hp": 22, "spd": 1.4,
+      "atk": 13, "def": 5, "hp": 59, "spd": 1.4,
       "keys": "LMDWE", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20"],
       "rows": [
         "....MMMM.....",
@@ -5290,7 +5293,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "slime_knight", "name": "슬라임 기사", "icon": "🛡️", "size": "mid",
-      "atk": 9, "def": 6, "hp": 80, "spd": 1.3, "skill": "power", "skillName": "방패 돌진",
+      "atk": 20, "def": 13, "hp": 177, "spd": 1.3, "skill": "power", "skillName": "방패 돌진",
       "keys": "LMDWEHhSsGKR", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20", "c8d0dc", "7a8494", "e8ecf4", "9aa4b8", "f2bd41", "6b4226", "c94a46"],
       "rows": [
         ".......RR.......",
@@ -5311,7 +5314,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "king_slime", "name": "킹 슬라임", "icon": "👑", "size": "boss",
-      "atk": 13, "def": 7, "hp": 260, "spd": 1.6, "skill": "aoe", "skillName": "대지 강타",
+      "atk": 29, "def": 16, "hp": 588, "spd": 1.6, "skill": "aoe", "skillName": "대지 강타",
       "keys": "LMDWEGgRB", "pal": ["8ee06a", "4fb84a", "2c7a3a", "e8ffd8", "1a2a20", "ffd84a", "c9962a", "e04a5a", "f39a9a"],
       "rows": [
         "........G...G...G......",
@@ -5338,7 +5341,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "goblin", "name": "고블린", "icon": "👺", "size": "mob",
-      "atk": 8, "def": 3, "hp": 32, "spd": 1.1,
+      "atk": 26, "def": 10, "hp": 106, "spd": 1.1,
       "keys": "GgdEeTBbKk", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "8a5539", "5a3a24", "c8d0dc", "7a8494"],
       "rows": [
         "....gGGGGg....",
@@ -5360,7 +5363,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "goblin_shaman", "name": "고블린 주술사", "icon": "🔥", "size": "mid",
-      "atk": 14, "def": 5, "hp": 100, "spd": 1.5, "skill": "aoe", "skillName": "화염 주문",
+      "atk": 38, "def": 14, "hp": 272, "spd": 1.5, "skill": "aoe", "skillName": "화염 주문",
       "keys": "GgdEeTBbWwFfYnR", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "6b35a8", "3b1f66", "e8e0d0", "b8b0a0", "ff9b3a", "e04a2a", "ffe699", "5a3a24", "c94a46"],
       "rows": [
         ".Y..............",
@@ -5385,7 +5388,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "goblin_chief", "name": "고블린 족장", "icon": "👹", "size": "boss",
-      "atk": 19, "def": 10, "hp": 380, "spd": 1.5, "skill": "power", "skillName": "몽둥이 내려찍기",
+      "atk": 47, "def": 25, "hp": 931, "spd": 1.5, "skill": "power", "skillName": "몽둥이 내려찍기",
       "keys": "GgdEeTHhXxBbCcRF", "pal": ["7cc05a", "4a8a3a", "2c5a2a", "ffd84a", "1a1020", "f0f0e0", "c8d0dc", "7a8494", "e8e0d0", "b8b0a0", "8a5539", "5a3a24", "a06a3a", "6a4224", "c94a46", "4a3a3a"],
       "rows": [
         "....X..............X..",
@@ -5412,7 +5415,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "crystal_bat", "name": "수정 박쥐", "icon": "🦇", "size": "mob",
-      "atk": 13, "def": 4, "hp": 45, "spd": 0.9,
+      "atk": 52, "def": 16, "hp": 180, "spd": 0.9,
       "keys": "PpdCcEW", "pal": ["9a6ad8", "5a3a90", "2c1f50", "bfe0ff", "7ab0e0", "ff5a7a", "ffffff"],
       "rows": [
         ".......C.......",
@@ -5428,7 +5431,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "crystal_scorpion", "name": "수정 전갈", "icon": "🦂", "size": "mid",
-      "atk": 22, "def": 16, "hp": 200, "spd": 1.3, "skill": "power", "skillName": "수정 독침",
+      "atk": 67, "def": 48, "hp": 606, "spd": 1.3, "skill": "power", "skillName": "수정 독침",
       "keys": "CcdWE", "pal": ["8ae0e8", "3aa0b0", "1f5a70", "e8ffff", "ff5a7a"],
       "rows": [
         "...........ccc.....",
@@ -5447,7 +5450,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "crystal_golem", "name": "수정 골렘", "icon": "💎", "size": "boss",
-      "atk": 30, "def": 24, "hp": 800, "spd": 1.8, "skill": "aoe", "skillName": "수정 파편 폭발",
+      "atk": 96, "def": 77, "hp": 2552, "spd": 1.8, "skill": "aoe", "skillName": "수정 파편 폭발",
       "keys": "RrdCcWE", "pal": ["9a8a9a", "6a5a70", "3a3048", "bfe0ff", "6ab0e8", "ffffff", "7affea"],
       "rows": [
         "......C.........C.......",
@@ -5475,7 +5478,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "skeleton_gladiator", "name": "해골 검투사", "icon": "💀", "size": "mob",
-      "atk": 24, "def": 12, "hp": 110, "spd": 1.2,
+      "atk": 131, "def": 66, "hp": 602, "spd": 1.2,
       "keys": "WwdRSsBbGH", "pal": ["f0ead8", "b8b0a0", "6a6460", "e04a4a", "c8d0dc", "7a8494", "8a5539", "5a3a24", "f2bd41", "c94a46"],
       "rows": [
         ".......HHH......",
@@ -5499,7 +5502,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "orc_brawler", "name": "오크 투사", "icon": "💪", "size": "mid",
-      "atk": 38, "def": 24, "hp": 380, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
+      "atk": 105, "def": 66, "hp": 1049, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
       "keys": "GgdETHBbSsR", "pal": ["8aa070", "5a7048", "34442c", "ff4a4a", "f8f4e0", "2a2a2a", "6b4226", "3a2418", "c8d0dc", "7a8494", "c94a46"],
       "rows": [
         ".......HHH.......",
@@ -5525,7 +5528,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "minotaur", "name": "미노타우로스", "icon": "🐂", "size": "boss",
-      "atk": 52, "def": 34, "hp": 1300, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
+      "atk": 164, "def": 107, "hp": 4095, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
       "keys": "BbdFXxENGAaWRr", "pal": ["8a5539", "5a3a24", "3a2418", "c08a5a", "f0e8d0", "b8a888", "ff3a3a", "2a1a14", "f2bd41", "c8d0dc", "7a8494", "6a4224", "c94a46", "8c2f2f"],
       "rows": [
         "XX..................XX",
@@ -5556,7 +5559,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "flying_tome", "name": "떠도는 마도서", "icon": "📖", "size": "mob",
-      "atk": 32, "def": 10, "hp": 130, "spd": 1,
+      "atk": 161, "def": 50, "hp": 655, "spd": 1,
       "keys": "PpWwERYL", "pal": ["6b35a8", "3b1f66", "fff7e2", "d8c8a0", "1a1020", "e04a5a", "ffe066", "c9b285"],
       "rows": [
         "P............P",
@@ -5576,7 +5579,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "ghost_librarian", "name": "망령 사서", "icon": "👻", "size": "mid",
-      "atk": 50, "def": 26, "hp": 520, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
+      "atk": 143, "def": 74, "hp": 1482, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
       "keys": "WwdEGBbP", "pal": ["e8f4ff", "a8c8e8", "6a88b0", "1a2a40", "f2bd41", "8a5539", "5a3a24", "fff7e2"],
       "rows": [
         "......wwwww.....",
@@ -5602,7 +5605,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "lich_lord", "name": "리치 로드", "icon": "☠️", "size": "boss",
-      "atk": 70, "def": 42, "hp": 2000, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
+      "atk": 193, "def": 116, "hp": 5520, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
       "keys": "WwdERGgPpqOoN", "pal": ["f0ead8", "b8b0a0", "5a5048", "1a1020", "7affa0", "f2bd41", "b8862a", "6b35a8", "3b1f66", "24123d", "7affa0", "2fbf6a", "5a3a24"],
       "rows": [
         ".oOo.....G..G..G.......",
@@ -8085,7 +8088,7 @@ function finishUse(a) {
       const e = exclById(a.exclId);
       const se = def.interaction.statEffects;
       if (e && se) {
-        const m = st.statGainMult * staffEffect('trainMult') * 0.1 * 100 / (100 + powerOf(e) * 0.5); // 강해질수록 성장 둔화 · 트레이너 보너스
+        const m = st.statGainMult * staffEffect('trainMult') * (CONFIG_DATA.trainRate ?? 0.1) * 100 / (100 + powerOf(e) * 0.5); // 강해질수록 성장 둔화 · 트레이너 보너스 (config.js → trainRate)
         e.atk += se.atk * m; e.def += se.def * m; e.hp += se.hp * m * 1.5;
         // 유흥·고급 시설은 운을 올려줌
         const luckUp = def.tags.some(t => t === 'entertainment' || t === 'luxury') ? 3 * m : 0.3 * m;
@@ -8729,6 +8732,8 @@ EXPEDITIONS_DATA.forEach(r => r.stages.forEach(s => { STAGE_MAP[s.id] = s; STAGE
 const STAGE_KIND = EXP_CFG.stageKinds;
 const exclCls = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).cls : e.cls) || 'warrior';
 const exclWeapon = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).weapon : (CLASS_MAP[e.cls] || {}).weapon) || 'sword';
+// 단계의 적 세기 (전투력 공식과 같은 가중치로 몬스터 합산)
+const stageThreat = st => st.enemies.reduce((s, id) => { const m = MON_MAP[id]; return s + m.atk * POWER_W.atk + m.def * POWER_W.def + m.hp * POWER_W.hp; }, 0);
 const classCombat = cls => EXP_CFG.classCombat[cls] || EXP_CFG.classCombat.warrior;
 
 /* ── 열림 조건 ── */
@@ -8838,8 +8843,11 @@ function applyBattle(st, reg, party, sim) {
       r.regionFirst = !state.cleared[reg.id];
       state.cleared[reg.id] = (state.cleared[reg.id] || 0) + 1;
     }
-    const g = kind.growth;
-    party.forEach(e => { e.atk += g.atk; e.def += g.def; e.hp += g.hp; e.luck = (e.luck || 0) + g.luck; });
+    // 성장: 나보다 센 적일수록 온전히(최대 ×1), 다시 깨면 repeatGrowthMult 배
+    const g = kind.growth, per = stageThreat(st) / party.length, rep = first ? 1 : (EXP_CFG.repeatGrowthMult ?? 0.5);
+    const fs = party.map(e => clamp((per / Math.max(1, powerOf(e))) ** 2, EXP_CFG.minGrowthMult ?? 0.05, 1) * rep);
+    party.forEach((e, i) => { const f = fs[i]; e.atk += g.atk * f; e.def += g.def * f; e.hp += g.hp * f; e.luck = (e.luck || 0) + g.luck * f; });
+    r.growthF = fs.reduce((s, f) => s + f, 0) / fs.length;
     if (r.regionFirst) {
       reg.unlocksFac.forEach(id => FAC_MAP[id] && r.unlocks.push(FAC_MAP[id].icon + FAC_MAP[id].name));
       reg.unlocksDec.forEach(id => DEC_MAP[id] && r.unlocks.push(DEC_MAP[id].icon + DEC_MAP[id].name));
@@ -9076,7 +9084,7 @@ function showBattleResult() {
     <div style="font-size:22px;font-weight:bold;color:${res.win ? '#2f8243' : '#b8323f'}">${res.win ? (res.lucky ? '🍀 대승리!' : '🏆 승리!') : res.timeout ? '⌛ 시간 초과...' : '💀 패배...'}</div>
     <div style="font-size:11px;margin:2px 0 6px">${reg.name} · ${st.name} • ${sim.time.toFixed(1)}초</div>
     ${res.win ? `<div style="font-size:13px"><b>+${fmt(res.gold)}G</b> · <b>★+${res.fame}</b>${res.first ? ' <span style="color:#6b35a8">(첫 클리어)</span>' : ''}${res.lucky ? ' <span style="color:#2f8243">(행운 +20%)</span>' : ''}</div>
-      <div style="font-size:11px;margin-top:4px">💪 토벌대 성장: ⚔️+${g.atk} 🛡️+${g.def} ❤️+${g.hp} 🍀+${g.luck}</div>` : `<div style="font-size:12px">★+${res.fame} • 훈련으로 더 강해져서 다시 도전해요</div>`}
+      <div style="font-size:11px;margin-top:4px">💪 토벌대 성장: ⚔️+${(g.atk * res.growthF).toFixed(1)} 🛡️+${(g.def * res.growthF).toFixed(1)} ❤️+${(g.hp * res.growthF).toFixed(1)} 🍀+${(g.luck * res.growthF).toFixed(1)}${res.growthF < 0.95 ? `<br><span style="color:#8a6a40">(${res.first ? '적이 약해서' : '다시 깬 단계라서'} 성장 ×${res.growthF.toFixed(2)})</span>` : ''}</div>` : `<div style="font-size:12px">★+${res.fame} • 훈련으로 더 강해져서 다시 도전해요</div>`}
     ${res.injured.length ? `<div style="font-size:11px;color:#b8323f;margin-top:4px">🩹 부상: ${res.injured.join(', ')} (${res.win ? 1 : 2}일 요양)</div>` : ''}
     ${res.unlocks.length ? `<div style="font-size:11px;color:#6b35a8;margin-top:4px">🔓 해금: ${res.unlocks.join(', ')}</div>` : ''}
     <button class="px-btn px-btn-gold" style="margin-top:10px;padding:4px 22px" onclick="DG.battleClose()">확인</button></div>`;

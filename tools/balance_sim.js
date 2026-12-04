@@ -137,7 +137,7 @@ const BalanceSim = (() => {
     agents.length = 0;
     boot(false); hideTitle(); setSpeed(1);
     Object.keys(heroLog).forEach(k => delete heroLog[k]); Object.keys(questLog).forEach(k => delete questLog[k]);
-    const rows = [], DT = 0.1, rankAt = {}, classAt = {}, unlockAt = {};
+    const rows = [], DT = 0.1, rankAt = {}, classAt = {}, unlockAt = {}, stageAt = {};
     let next = 0, thinkT = 0, steps = 0;
     const list = unlockables();
     while (realMinutes() < maxMin) {
@@ -147,6 +147,7 @@ const BalanceSim = (() => {
         const r = RANK_ORDER[state.tierIdx]; if (rankAt[r] == null) rankAt[r] = Math.round(realMinutes());
         EXCL_CLASSES.forEach(c => { if (classAt[c.id] == null && isUnlocked(c)) classAt[c.id] = Math.round(realMinutes()); });
         list.forEach(x => { if (unlockAt[x.id] == null && isUnlocked(x)) unlockAt[x.id] = Math.round(realMinutes()); });
+        Object.keys(STAGE_MAP).forEach(id => { if (stageAt[id] == null && state.cleared[id]) stageAt[id] = Math.round(realMinutes()); });
       }
       if (opts.stopAtClear && state.runCleared) break;
       if (next < checkpoints.length && realMinutes() >= checkpoints[next]) {
@@ -156,6 +157,7 @@ const BalanceSim = (() => {
           골드: Math.round(state.gold), 누적수입: Math.round(state.totalGold), 등급: RANK_ORDER[state.tierIdx], 점수: guildScore(), 명성: Math.round(state.fame), 매력: layoutStats.totalCharm,
           만족손님: happyTotal(), 다녀간손님: leftTotal(), 평균만족: Math.round(avgSat() || 0), 지은시설: state.placements.filter(p => p.kind === 'facility' && !isTransit(p)).length,
           층: state.open.filter(Boolean).length, 토벌: clearedCount(), 토벌단계: Object.values(STAGE_MAP).filter(s => state.cleared[s.id]).length,
+          토벌대: (() => { const p = state.exclusives.map(powerOf).sort((a, b) => b - a).slice(0, 3); return p.length ? Math.round(p.reduce((s, v) => s + v, 0) / p.length) : 0; })(), 용병: state.exclusives.length,
           의뢰: Object.keys(state.questClaimed || {}).length, 레시피: (state.recipes || []).length, 길드스탯: layoutStats.guild ? `휴${Math.round(layoutStats.guild.rest)}/쇼${Math.round(layoutStats.guild.shop)}/전${Math.round(layoutStats.guild.combat)}` : ''
         });
         next++;
@@ -164,7 +166,7 @@ const BalanceSim = (() => {
     }
     setSpeed(0); window.BALANCE_SIM = false;
     if (metaBackup) { Object.keys(meta).forEach(k => delete meta[k]); Object.assign(meta, metaBackup); }
-    return { rows, rankAt, heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), quests: Object.assign({}, questLog), unlockAt, staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
+    return { rows, rankAt, stageAt, heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), quests: Object.assign({}, questLog), unlockAt, staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
   }
   return { run };
 })();

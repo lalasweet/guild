@@ -10,6 +10,8 @@ EXPEDITIONS_DATA.forEach(r => r.stages.forEach(s => { STAGE_MAP[s.id] = s; STAGE
 const STAGE_KIND = EXP_CFG.stageKinds;
 const exclCls = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).cls : e.cls) || 'warrior';
 const exclWeapon = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).weapon : (CLASS_MAP[e.cls] || {}).weapon) || 'sword';
+// 단계의 적 세기 (전투력 공식과 같은 가중치로 몬스터 합산)
+const stageThreat = st => st.enemies.reduce((s, id) => { const m = MON_MAP[id]; return s + m.atk * POWER_W.atk + m.def * POWER_W.def + m.hp * POWER_W.hp; }, 0);
 const classCombat = cls => EXP_CFG.classCombat[cls] || EXP_CFG.classCombat.warrior;
 
 /* ── 열림 조건 ── */
@@ -119,8 +121,11 @@ function applyBattle(st, reg, party, sim) {
       r.regionFirst = !state.cleared[reg.id];
       state.cleared[reg.id] = (state.cleared[reg.id] || 0) + 1;
     }
-    const g = kind.growth;
-    party.forEach(e => { e.atk += g.atk; e.def += g.def; e.hp += g.hp; e.luck = (e.luck || 0) + g.luck; });
+    // 성장: 나보다 센 적일수록 온전히(최대 ×1), 다시 깨면 repeatGrowthMult 배
+    const g = kind.growth, per = stageThreat(st) / party.length, rep = first ? 1 : (EXP_CFG.repeatGrowthMult ?? 0.5);
+    const fs = party.map(e => clamp((per / Math.max(1, powerOf(e))) ** 2, EXP_CFG.minGrowthMult ?? 0.05, 1) * rep);
+    party.forEach((e, i) => { const f = fs[i]; e.atk += g.atk * f; e.def += g.def * f; e.hp += g.hp * f; e.luck = (e.luck || 0) + g.luck * f; });
+    r.growthF = fs.reduce((s, f) => s + f, 0) / fs.length;
     if (r.regionFirst) {
       reg.unlocksFac.forEach(id => FAC_MAP[id] && r.unlocks.push(FAC_MAP[id].icon + FAC_MAP[id].name));
       reg.unlocksDec.forEach(id => DEC_MAP[id] && r.unlocks.push(DEC_MAP[id].icon + DEC_MAP[id].name));
@@ -357,7 +362,7 @@ function showBattleResult() {
     <div style="font-size:22px;font-weight:bold;color:${res.win ? '#2f8243' : '#b8323f'}">${res.win ? (res.lucky ? '🍀 대승리!' : '🏆 승리!') : res.timeout ? '⌛ 시간 초과...' : '💀 패배...'}</div>
     <div style="font-size:11px;margin:2px 0 6px">${reg.name} · ${st.name} • ${sim.time.toFixed(1)}초</div>
     ${res.win ? `<div style="font-size:13px"><b>+${fmt(res.gold)}G</b> · <b>★+${res.fame}</b>${res.first ? ' <span style="color:#6b35a8">(첫 클리어)</span>' : ''}${res.lucky ? ' <span style="color:#2f8243">(행운 +20%)</span>' : ''}</div>
-      <div style="font-size:11px;margin-top:4px">💪 토벌대 성장: ⚔️+${g.atk} 🛡️+${g.def} ❤️+${g.hp} 🍀+${g.luck}</div>` : `<div style="font-size:12px">★+${res.fame} • 훈련으로 더 강해져서 다시 도전해요</div>`}
+      <div style="font-size:11px;margin-top:4px">💪 토벌대 성장: ⚔️+${(g.atk * res.growthF).toFixed(1)} 🛡️+${(g.def * res.growthF).toFixed(1)} ❤️+${(g.hp * res.growthF).toFixed(1)} 🍀+${(g.luck * res.growthF).toFixed(1)}${res.growthF < 0.95 ? `<br><span style="color:#8a6a40">(${res.first ? '적이 약해서' : '다시 깬 단계라서'} 성장 ×${res.growthF.toFixed(2)})</span>` : ''}</div>` : `<div style="font-size:12px">★+${res.fame} • 훈련으로 더 강해져서 다시 도전해요</div>`}
     ${res.injured.length ? `<div style="font-size:11px;color:#b8323f;margin-top:4px">🩹 부상: ${res.injured.join(', ')} (${res.win ? 1 : 2}일 요양)</div>` : ''}
     ${res.unlocks.length ? `<div style="font-size:11px;color:#6b35a8;margin-top:4px">🔓 해금: ${res.unlocks.join(', ')}</div>` : ''}
     <button class="px-btn px-btn-gold" style="margin-top:10px;padding:4px 22px" onclick="DG.battleClose()">확인</button></div>`;
