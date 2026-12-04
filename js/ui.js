@@ -492,7 +492,8 @@ function renderSubjugation() {
     ${reg.stages.map((st, i) => {
       const ok = stageAvailable(st), cnt = state.cleared[st.id] || 0, k = STAGE_KIND[st.kind];
       const icon = MON_MAP[st.kind === 'mob' ? st.enemies[0] : st.enemies.find(x => MON_MAP[x].size === st.kind)].icon;
-      const [x, y] = MAP_NODES[i];
+      // 지도 그림이 있으면 그 그림의 빈터 자리(지역 mapNodes), 없으면 코드 지도 기본 자리
+      const [x, y] = (battleArtImg('maps', reg.id) && reg.mapNodes && reg.mapNodes[i]) || MAP_NODES[i];
       return `<button class="subj-node kind-${st.kind} ${cnt ? 'is-done' : ok ? 'is-open' : 'is-locked'} ${selExp === st.id ? 'is-sel' : ''}" style="left:${x * 100}%;top:${y * 100}%" ${ok ? `onclick="DG.selectExp('${st.id}')"` : ''}>
         <span class="subj-node-ic">${ok ? icon : '🔒'}</span><span class="subj-node-lb">${k.label}${cnt ? ' ✅' : ''}<b>${st.name}</b></span></button>`;
     }).join('')}

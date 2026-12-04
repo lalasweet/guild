@@ -7,7 +7,7 @@
 
 1. 시트마다 아래 프롬프트를 통째로 복사해서 뽑으세요. **시설 시트 01(`sheet_01`) 그림을 참고 이미지로 함께 첨부**하면 지금 게임 그림과 톤이 맞아요.
 2. 뽑은 그림을 이 폴더(`art_src/`)에 `battle_B01.png`처럼 시트 번호 이름으로 저장하세요. jpg·webp도 괜찮아요.
-3. Claude에게 "battle_B01 넣었어"라고 말하면 **자르기 → 마젠타 배경 지우기 → 도트 크기로 줄이기 → `assets\battle\…` 저장 → `tools\embed_battle_art.ps1` 실행 → 게임에서 확인**까지 해줘요.
+3. `powershell -ExecutionPolicy Bypass -File tools\cut_battle_art.ps1` → `tools\embed_battle_art.ps1` 순서로 실행하면 자동으로 잘라 넣어요 (시트 이름: battle_b01·b02 · battle_map01·map02 · battle_mon01~03·battle_mong04 · battle_skill01~03 · award_01). 또는 Claude에게 "battle_B01 넣었어"라고 말하면 **자르기 → 마젠타 배경 지우기 → 도트 크기로 줄이기 → `assets\battle\…` 저장 → `tools\embed_battle_art.ps1` 실행 → 게임에서 확인**까지 해줘요.
 
 직접 넣을 때는 PNG를 아래 이름으로 저장하고 `powershell -ExecutionPolicy Bypass -File tools\embed_battle_art.ps1`을 실행하면 돼요.
 

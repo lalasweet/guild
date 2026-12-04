@@ -2,7 +2,7 @@
   "name": "dungeon-guild-story",
   "version": "1.0.0",
   "private": true,
-  "description": "미궁 길드 스토리 — 지하 길드 경영 시뮬레이션",
+  "description": "픽셀 길드 — 지하 길드 경영 시뮬레이션",
   "scripts": {
     "css": "tailwindcss -c tailwind.config.js -i css/tailwind.src.css -o css/tailwind.css --minify",
     "build": "npm run css && powershell -ExecutionPolicy Bypass -File tools/build.ps1",

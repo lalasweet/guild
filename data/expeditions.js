@@ -21,7 +21,7 @@ GAME_DATA.expeditions = {
   },
   "expeditions": [
     {
-      "id": "exp_1",
+      "id": "exp_1", "mapNodes": [[0.49, 0.84], [0.17, 0.54], [0.78, 0.45]],
       "name": "슬라임 동굴",
       "floorLabel": "얕은 동굴",
       "reqTier": "F",
@@ -36,7 +36,7 @@ GAME_DATA.expeditions = {
       ]
     },
     {
-      "id": "exp_2",
+      "id": "exp_2", "mapNodes": [[0.49, 0.85], [0.17, 0.55], [0.78, 0.45]],
       "name": "고블린 소굴",
       "floorLabel": "버섯 습지",
       "reqTier": "F",
@@ -51,7 +51,7 @@ GAME_DATA.expeditions = {
       ]
     },
     {
-      "id": "exp_3",
+      "id": "exp_3", "mapNodes": [[0.50, 0.85], [0.16, 0.51], [0.82, 0.36]],
       "name": "수정 미궁",
       "floorLabel": "수정 동굴",
       "reqTier": "D",
@@ -66,7 +66,7 @@ GAME_DATA.expeditions = {
       ]
     },
     {
-      "id": "exp_4",
+      "id": "exp_4", "mapNodes": [[0.50, 0.84], [0.15, 0.51], [0.80, 0.60]],
       "name": "지하 검투장",
       "floorLabel": "암반 심층",
       "reqTier": "B",
@@ -81,7 +81,7 @@ GAME_DATA.expeditions = {
       ]
     },
     {
-      "id": "exp_5",
+      "id": "exp_5", "mapNodes": [[0.50, 0.92], [0.24, 0.50], [0.86, 0.32]],
       "name": "잊혀진 서고",
       "floorLabel": "고대 마력층",
       "reqTier": "A",

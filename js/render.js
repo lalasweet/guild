@@ -156,8 +156,7 @@ function rebuildStatic() {
   const sx = (rx0 + rx1) / 2;
   if (sgn) c.drawImage(sgn, Math.round(sx - sgn.naturalWidth / 2), Math.round(ry - 26 - sgn.naturalHeight / 2));
   else outlinedBox(c, sx - 46, ry - 34, 92, 15, PAL.oakDk, PAL.oakLt);
-  c.font = `bold 9px ${FONT}`; c.textAlign = 'center'; c.textBaseline = 'middle';
-  c.fillStyle = PAL.goldHi; c.fillText(state.guildName.slice(0, 12), sx, ry - 26);
+  // 간판 글씨·층 라벨·구역 이름은 drawWorldLabels() 가 화면 해상도로 따로 그림 (여기서 그리면 확대할 때 글자가 깨짐)
   // 층 경계 들보
   for (let f = 0; f < FLOORS; f++) {
     const o = state.open[f]; if (!o) continue;
@@ -170,16 +169,33 @@ function rebuildStatic() {
   for (let f = 0; f < FLOORS; f++) {
     const z = zoneOfFloor(f), y = floorTop(f) + TILE_H / 2;
     outlinedBox(c, 10, y - 9, 42, 18, state.open[f] ? '#2c1a18' : '#1a1218', z.palette.badge);
-    c.font = `bold 10px ${FONT}`;
-    c.fillStyle = state.open[f] ? z.palette.badge : '#6b5a6e';
-    c.fillText(floorLabel(f), 31, y + 1);
-    if (!nav.reachFloors.has(f) && state.open[f] && f !== GROUND) { c.fillStyle = PAL.rubyHi; c.fillText('!', 56, y); }
   }
   CONFIG_DATA.zones.forEach(z => {
     const y0 = floorTop(z.floors[0]), y1 = floorTop(z.floors[z.floors.length - 1] + 1);
     const x = cellX(COLS) + 8;
     rect(c, x, y0 + 4, 3, y1 - y0 - 8, z.palette.badge);
-    c.font = `bold 9px ${FONT}`; c.textAlign = 'left'; c.fillStyle = z.palette.badge;
+  });
+}
+// 지붕 간판 글씨 · 좌측 층 라벨 · 우측 구역 이름 — 메인 캔버스(화면 해상도)에 그려서 확대해도 또렷하게
+function drawWorldLabels(c) {
+  c.textBaseline = 'middle';
+  const topF = highestOpen(), o0 = state.open[topF];
+  if (o0) {
+    const sx = (cellX(o0.l) - 8 + cellX(o0.r + 1) + 8) / 2, ry = floorTop(topF);
+    c.font = `bold 9px ${FONT}`; c.textAlign = 'center';
+    c.fillStyle = PAL.goldHi; c.fillText(state.guildName.slice(0, 12), sx, ry - 26);
+  }
+  c.textAlign = 'center'; c.font = `bold 10px ${FONT}`;
+  for (let f = 0; f < FLOORS; f++) {
+    const z = zoneOfFloor(f), y = floorTop(f) + TILE_H / 2;
+    c.fillStyle = state.open[f] ? z.palette.badge : '#6b5a6e';
+    c.fillText(floorLabel(f), 31, y + 1);
+    if (!nav.reachFloors.has(f) && state.open[f] && f !== GROUND) { c.fillStyle = PAL.rubyHi; c.fillText('!', 56, y); }
+  }
+  c.font = `bold 9px ${FONT}`; c.textAlign = 'left';
+  CONFIG_DATA.zones.forEach(z => {
+    const y0 = floorTop(z.floors[0]), y1 = floorTop(z.floors[z.floors.length - 1] + 1), x = cellX(COLS) + 8;
+    c.fillStyle = z.palette.badge;
     const words = z.name.split(' ');
     words.forEach((wd, i) => c.fillText(wd, x + 8, (y0 + y1) / 2 - (words.length - 1) * 6 + i * 12));
   });
@@ -412,6 +428,7 @@ function render() {
   ctx.imageSmoothingEnabled = false;
   drawSky(ctx);
   ctx.drawImage(staticCanvas, 0, 0);
+  drawWorldLabels(ctx);
   // 이용 중인 에이전트 (전경 뒤)
   agents.forEach(a => { if (a.state === 'use') drawAgent(ctx, a); });
   // 전경 레이어 + 시설 애니메이션 + 배지
