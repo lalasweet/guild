@@ -24,6 +24,74 @@ function upgradeLockReason(p) {
   return '';
 }
 
+/* ── 1-2. ⚒️ 장비 공방 · 🏠 영웅 숙소 — 소속 용병·영웅의 추가 능력치 (전투·전투력에 더해짐) ── */
+const GEAR = MANAGE.gear || { slots: [], maxByRank: {}, tiers: [], names: {}, growth: 1.5 };
+const HROOM = MANAGE.heroRooms || { costs: [], statPct: 0, likedIncomePct: 0, lv5SatBonus: 0, names: [] };
+const gearLv = (e, slot) => (e && e.gear && e.gear[slot]) || 0;
+const gearMax = () => GEAR.maxByRank[RANK_ORDER[state.tierIdx]] || 0;
+const hasSmithy = () => !!GEAR.smithyId && state.placements.some(p => p.defId === GEAR.smithyId);
+// 다음 단계 비용 (대장간이 있으면 할인)
+const gearCost = (e, slot) => {
+  const s = GEAR.slots.find(x => x.id === slot);
+  return Math.round(s.base * Math.pow(GEAR.growth, gearLv(e, slot)) * (hasSmithy() ? 1 - GEAR.smithyDiscount : 1) / 10) * 10;
+};
+const gearCls = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).cls : e.cls) || 'warrior';
+function gearName(e, slot) {
+  const lv = gearLv(e, slot), s = GEAR.slots.find(x => x.id === slot);
+  const base = ((GEAR.names[gearCls(e)] || {})[slot]) || s.name;
+  return lv ? `${GEAR.tiers[lv] ? GEAR.tiers[lv] + ' ' : ''}${base} +${lv}` : `기본 ${base}`;
+}
+const roomLv = heroId => (state.heroRooms && state.heroRooms[heroId]) || 0;
+// 장비 + 영웅 숙소로 붙는 능력치 (기본 능력치는 그대로 두고 따로 계산)
+function bonusStats(e) {
+  const b = { atk: 0, def: 0, hp: 0, luck: 0 };
+  if (!e || !e.id) return b;   // 고용 전 용병 후보는 장비 없음
+  GEAR.slots.forEach(s => { const lv = gearLv(e, s.id); Object.entries(s.per).forEach(([k, v]) => { b[k] += v * lv; }); });
+  if (e.heroId) { const pct = roomLv(e.heroId) * HROOM.statPct; ['atk', 'def', 'hp', 'luck'].forEach(k => { b[k] += (e[k] || 0) * pct; }); }
+  return b;
+}
+// 전투·전투력에 쓰는 실제 능력치
+function effStats(e) {
+  const b = bonusStats(e);
+  return { atk: e.atk + b.atk, def: e.def + b.def, hp: e.hp + b.hp, luck: (e.luck || 0) + b.luck };
+}
+function upgradeGear(exclId, slot) {
+  const e = exclById(exclId); if (!e) return false;
+  if (state.tierIdx < tierIdxOf(GEAR.unlockRank)) { SoundFX.error(); showToast(`🔒 협회 ${GEAR.unlockRank}등급부터 장비를 강화할 수 있어요`); return false; }
+  if (gearLv(e, slot) >= gearMax()) { SoundFX.error(); showToast('🔒 등급이 오르면 더 강화할 수 있어요'); return false; }
+  const cost = gearCost(e, slot);
+  if (state.gold < cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return false; }
+  state.gold -= cost;
+  e.gear = e.gear || {}; e.gear[slot] = gearLv(e, slot) + 1;
+  SoundFX.fanfare();
+  showToast(`⚒️ ${e.name}의 ${gearName(e, slot)} 완성!`);
+  saveGame();
+  return true;
+}
+// 영웅 숙소: 좋아하는 태그별 수입 보너스 · Lv.5 만족 보너스 (합류한 영웅 기준)
+function heroRoomTagBonus() {
+  const inc = {}, sat = {};
+  HEROES_DATA.forEach(h => {
+    const lv = roomLv(h.id); if (!lv || !(state.heroes[h.id] && state.heroes[h.id].joined)) return;
+    h.likes.forEach(t => { inc[t] = (inc[t] || 0) + lv * HROOM.likedIncomePct; if (lv >= 5) sat[t] = (sat[t] || 0) + HROOM.lv5SatBonus; });
+  });
+  return { inc, sat };
+}
+const heroRoomIncomeMult = tags => { const { inc } = heroRoomTagBonus(); return 1 + tags.reduce((s, t) => s + (inc[t] || 0), 0); };
+function upgradeHeroRoom(heroId) {
+  const h = HERO_MAP[heroId], lv = roomLv(heroId), cost = HROOM.costs[lv];
+  if (!h || !(state.heroes[heroId] && state.heroes[heroId].joined)) { showToast('합류한 영웅만 숙소를 꾸밀 수 있어요'); return false; }
+  if (cost == null) return false;
+  if (state.gold < cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return false; }
+  state.gold -= cost;
+  state.heroRooms = state.heroRooms || {}; state.heroRooms[heroId] = lv + 1;
+  SoundFX.fanfare();
+  showEventBanner('🏠 영웅 숙소 단장!', `${h.icon} ${h.name} — ${HROOM.names[lv + 1] || 'Lv.' + (lv + 1)}`, `능력치 +${Math.round((lv + 1) * HROOM.statPct * 100)}% · ${h.likes.map(t => (typeof tagName === 'function' ? tagName(t) : t)).join('·')} 시설 수입 +${Math.round((lv + 1) * HROOM.likedIncomePct * 100)}%${lv + 1 >= 5 ? ` · 만족 +${HROOM.lv5SatBonus}` : ''}`);
+  recomputeLayout({ silent: true });
+  saveGame();
+  return true;
+}
+
 /* ── 2. 직원 ── */
 const staffLv = id => (state.staff && state.staff[id]) || 0;
 // 효과 합산: satStart 는 더하기, 나머지는 곱하기
@@ -174,7 +242,7 @@ function renderManage() {
     ${fLocked ? `<div class="text-[10px] font-bold text-[#b8323f]">🔒 ${FEST.rank}등급부터</div>`
       : `<button class="px-btn px-btn-purple w-full py-1 text-[11px]" ${festivalActive() || wait || state.gold < festivalCost() ? 'disabled' : ''} onclick="DG.startFestival()">🎉 축제 열기 (${fmt(festivalCost())}G)</button>`}</div>`;
   openModal('👔 길드 경영', `<div class="px-card p-2 text-[11px]">직원은 매일 급여를 받는 대신 길드를 도와줘요. 현재 하루 급여 합계 <b>${fmt(staffWages())}G</b> • 보유 ${fmt(state.gold)}G
-      <div class="text-[10px] text-[#5c3626]">💡 시설 정보 창에서 B등급부터 Lv.4, A등급부터 Lv.5 강화도 할 수 있어요</div></div>
+      <div class="text-[10px] text-[#5c3626]">💡 시설 정보 창에서 B등급부터 Lv.4, A등급부터 Lv.5 강화 · [🛡️ 용병단]에서 ⚒️ 장비 강화(${GEAR.unlockRank}등급부터) · [🌟 영웅]에서 합류한 영웅의 🏠 숙소 꾸미기</div></div>
     ${festCard}
     <div class="font-bold text-[11px] pt-1">👥 직원</div><div class="grid sm:grid-cols-2 gap-1.5">${staffCards}</div>`, { refresh: renderManage });
 }

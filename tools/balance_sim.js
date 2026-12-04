@@ -95,8 +95,18 @@ const BalanceSim = (() => {
       if (nx && state.tierIdx >= tierIdxOf(s.rank) && state.gold > nx.cost * 1.5 + 2000) { hireStaff(id); return true; }
     }
     if (state.tierIdx >= tierIdxOf(FEST.rank) && !festivalActive() && !festivalReadyIn() && state.gold > festivalCost() * 2) { startFestival(); return true; }
+    // 🏠 영웅 숙소 · ⚒️ 장비: 가장 싼 것부터 (여유 돈이 있을 때)
+    if (typeof upgradeHeroRoom === 'function') {
+      const rooms = HEROES_DATA.filter(h => state.heroes[h.id] && state.heroes[h.id].joined && HROOM.costs[roomLv(h.id)] != null).sort((a, b) => HROOM.costs[roomLv(a.id)] - HROOM.costs[roomLv(b.id)]);
+      if (rooms.length && state.gold > HROOM.costs[roomLv(rooms[0].id)] * 1.5 + 2000) { upgradeHeroRoom(rooms[0].id); spent.room += HROOM.costs[roomLv(rooms[0].id) - 1]; return true; }
+      const gear = [];
+      state.exclusives.forEach(e => GEAR.slots.forEach(s => { if (gearLv(e, s.id) < gearMax()) gear.push([e, s.id, gearCost(e, s.id)]); }));
+      gear.sort((a, b) => a[2] - b[2]);
+      if (gear.length && state.gold > gear[0][2] * 1.5 + 2000) { const c = gear[0][2]; if (upgradeGear(gear[0][0].id, gear[0][1])) spent.gear += c; return true; }
+    }
     return false;
   }
+  const spent = { gear: 0, room: 0 };
   // 영웅: 고용 제안이 뜨면 돈이 있을 때 제안 · 첫 방문/합류 시간 기록
   const heroLog = {};
   function heroes() {
@@ -136,7 +146,7 @@ const BalanceSim = (() => {
     state = newState(); state.gmType = opts.gmType || GAME_DATA.guildmasters.types[0].id; state.tutorial = -1; state.muted = true; state.run = opts.run || 1;
     agents.length = 0;
     boot(false); hideTitle(); setSpeed(1);
-    Object.keys(heroLog).forEach(k => delete heroLog[k]); Object.keys(questLog).forEach(k => delete questLog[k]);
+    Object.keys(heroLog).forEach(k => delete heroLog[k]); Object.keys(questLog).forEach(k => delete questLog[k]); spent.gear = 0; spent.room = 0;
     const rows = [], DT = 0.1, rankAt = {}, classAt = {}, unlockAt = {}, stageAt = {};
     let next = 0, thinkT = 0, steps = 0;
     const list = unlockables();
@@ -167,7 +177,7 @@ const BalanceSim = (() => {
     }
     setSpeed(0); window.BALANCE_SIM = false;
     if (metaBackup) { Object.keys(meta).forEach(k => delete meta[k]); Object.assign(meta, metaBackup); }
-    return { rows, rankAt, stageAt, heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), quests: Object.assign({}, questLog), unlockAt, staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
+    return { rows, rankAt, stageAt, spent: Object.assign({}, spent), heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), quests: Object.assign({}, questLog), unlockAt, staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
   }
   return { run };
 })();

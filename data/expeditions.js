@@ -1,9 +1,9 @@
 GAME_DATA.expeditions = {
   "schemaVersion": 2,
   "note": "⚔️ 토벌 — 지역 5곳 × 3단계(잡몹 → 중간 보스 → 보스). 단계는 앞 단계를 깨야 열리고, 지역은 앞 지역 보스를 잡고 reqTier 등급이 되면 열림. unlocks* 는 보스 첫 토벌 때 풀림. 다시 깨면 보상 repeatRewardMult 배. 승리 성장(stageKinds.growth)은 대원 전투력이 적 세기(몬스터 합÷인원)보다 높을수록 (적 세기÷전투력)² 배로 줄고(최소 minGrowthMult), 다시 깬 단계면 repeatGrowthMult 배. enemies = data/monsters.js 의 id",
-  "restSec": 20,
+  "restSec": 30,
   "maxBattleSec": 90,
-  "repeatRewardMult": { "gold": 0.4, "fame": 0.3 },
+  "repeatRewardMult": { "gold": 0.2, "fame": 0.3 },
   "luckyBonus": 0.2,
   "repeatGrowthMult": 0.1,
   "minGrowthMult": 0.05,

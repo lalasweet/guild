@@ -286,8 +286,9 @@ function renderExclusive() {
           <div class="text-[10px] text-[#5c3626]">${c.icon} ${c.name} • 전투력 <b>${powerOf(e)}</b></div>
           <div class="text-[10px] leading-snug">${c.desc || ''}</div></div></div>
         ${statBlock(e, 0, true)}
+        ${gearBlock(e)}
         <div class="flex gap-1.5">${a ? `<button class="px-btn flex-1 py-1 text-[11px]" onclick="DG.focusAgent(${a.id})">📍 위치 보기</button>` : ''}
-          ${e.heroId || e.away ? '' : `<button class="px-btn px-btn-red flex-1 py-1 text-[11px]" onclick="DG.dismiss(${e.id})">해고</button>`}</div>`;
+          ${e.heroId || e.away ? '' : `<button class="px-btn px-btn-red flex-1 py-1 text-[11px]" onclick="DG.dismiss(${e.id})" title="해고하면 장비도 함께 사라져요">해고</button>`}</div>`;
     }
   } else if (mercTab === 'visit') {
     if (!vis.some(a => 'a:' + a.id === mercSel)) mercSel = vis.length ? 'a:' + vis[0].id : null;
@@ -334,14 +335,36 @@ const tagName = t => TAG_NAME[t] || t;
 const needLabel = k => `${NEED_ICON[k] || ''}${(GAME_DATA.guests.needNames || {})[k] || k}`;
 const portraitCanvas = () => '<canvas id="agent-portrait" width="46" height="46" class="rounded border-2 border-[#241724] bg-[#2f2338] shrink-0" style="image-rendering:pixelated;width:72px;height:72px"></canvas>';
 function drawAgentPortrait(a) { drawPortrait($('agent-portrait'), Object.assign({}, agentLook(a), { ui: true, badge: false })); }
+// ⚒️ 장비 칸 (용병단 → 소속 용병 상세)
+function gearBlock(e) {
+  const locked = state.tierIdx < tierIdxOf(GEAR.unlockRank), max = gearMax();
+  const perText = s => Object.entries(s.per).map(([k, v]) => `${{ atk: '공격', def: '방어', hp: '체력', luck: '운' }[k]}+${v}`).join(' ');
+  const rows = GEAR.slots.map(s => {
+    const lv = gearLv(e, s.id), cost = gearCost(e, s.id), atMax = lv >= max;
+    const btn = locked ? '' : lv >= 10 ? '<span class="text-[10px] font-bold">⭐ 최고</span>'
+      : atMax ? `<span class="text-[10px] text-[#b8323f] font-bold">🔒 ${RANK_ORDER.find(r => (GEAR.maxByRank[r] || 0) > lv) || 'S'}등급</span>`
+      : `<button class="px-btn px-btn-gold px-1.5 py-0.5 text-[10px] shrink-0" ${state.gold < cost ? 'disabled' : ''} onclick="DG.gearUp(${e.id},'${s.id}')">⚒️ +${lv + 1} ${fmt(cost)}G</button>`;
+    return `<div class="flex items-center gap-1.5 text-[10px]"><span class="text-base">${s.icon}</span><span class="flex-1 min-w-0"><b>${gearName(e, s.id)}</b><span class="block text-[#5c3626]">단계마다 ${perText(s)}</span></span>${btn}</div>`;
+  }).join('');
+  return `<div class="px-card p-2 space-y-1"><div class="flex justify-between text-[11px] font-bold"><span>⚒️ 장비</span><span class="text-[10px] font-normal">${locked ? `🔒 협회 ${GEAR.unlockRank}등급부터` : `최대 +${max} (등급이 오르면 늘어요)${hasSmithy() ? ' · 🔨대장간 할인' : ''}`}</span></div>${rows}</div>`;
+}
+// 🏠 영웅 숙소 칸 (영웅 창 → 합류한 영웅)
+function heroRoomBlock(h) {
+  const lv = roomLv(h.id), cost = HROOM.costs[lv];
+  const eff = lv ? `능력치 +${Math.round(lv * HROOM.statPct * 100)}% · ${h.likes.map(tagName).join('·')} 시설 수입 +${Math.round(lv * HROOM.likedIncomePct * 100)}%${lv >= 5 ? ` · 만족 +${HROOM.lv5SatBonus}` : ''}` : '아직 꾸미지 않았어요';
+  return `<div class="px-card p-1.5 flex items-center gap-1.5 text-[10px]"><span class="text-base">🏠</span><span class="flex-1 min-w-0"><b>${HROOM.names[lv] || 'Lv.' + lv} (Lv.${lv}/${HROOM.costs.length})</b><span class="block text-[#2f8243]">${eff}</span></span>
+    ${cost == null ? '<span class="font-bold">⭐ 최고</span>' : `<button class="px-btn px-btn-gold px-1.5 py-0.5 text-[10px] shrink-0" ${state.gold < cost ? 'disabled' : ''} onclick="DG.heroRoom('${h.id}')">🏠 Lv.${lv + 1} ${fmt(cost)}G</button>`}</div>`;
+}
 // 스탯창 (접기/펼치기) — 막대는 전투력 기여도(스탯 × 가중치)
 function statBlock(e, agentId, alwaysOpen) {
   const open = alwaysOpen || agentStatsOpen;
-  const rows = [['⚔️ 공격', e.atk, POWER_W.atk, '#d9534f'], ['🛡️ 방어', e.def, POWER_W.def, '#3f7fd0'], ['❤️ 체력', e.hp, POWER_W.hp, '#52b867'], ['🍀 운', e.luck || 0, POWER_W.luck, '#e0a83a']];
+  // 실제 능력치 = 기본 + 장비·영웅 숙소 보너스 (보너스는 초록 글씨로 따로 표시)
+  const s = effStats(e), b = bonusStats(e);
+  const rows = [['⚔️ 공격', s.atk, POWER_W.atk, '#d9534f', b.atk], ['🛡️ 방어', s.def, POWER_W.def, '#3f7fd0', b.def], ['❤️ 체력', s.hp, POWER_W.hp, '#52b867', b.hp], ['🍀 운', s.luck || 0, POWER_W.luck, '#e0a83a', b.luck]];
   const btn = alwaysOpen ? '' : `<button class="px-btn w-full py-1 text-[11px]" onclick="DG.toggleAgentStats(${agentId})">📊 스탯 ${open ? '접기 ▲' : '보기 ▼'} • 전투력 <b>${powerOf(e)}</b></button>`;
   if (!open) return btn;
   const maxV = Math.max(1, ...rows.map(r => r[1] * r[2]));
-  return btn + `<div class="px-card p-2 space-y-1">${rows.map(([n, v, w, c]) => `<div class="text-[10px] flex justify-between"><span>${n} <b>${v.toFixed(1)}</b></span><span>×${w} = ${(v * w).toFixed(1)}</span></div>${bar(v * w, maxV, c)}`).join('')}
+  return btn + `<div class="px-card p-2 space-y-1">${rows.map(([n, v, w, c, bo]) => `<div class="text-[10px] flex justify-between"><span>${n} <b>${v.toFixed(1)}</b>${bo > 0.05 ? ` <span style="color:#2f8243">(+${bo.toFixed(1)})</span>` : ''}</span><span>×${w} = ${(v * w).toFixed(1)}</span></div>${bar(v * w, maxV, c)}`).join('')}
     <div class="text-[10px] text-[#5c3626]">전투력 = ${powerFormula()} = <b>${powerOf(e)}</b></div></div>`;
 }
 // 이번 방문: ✅ 채운 욕구 · ⏳ 남은 욕구 · ❌ 못 채운 욕구
@@ -668,7 +691,8 @@ function renderHeroes() {
       <div class="text-[10px]">${h.desc}${hs.met ? '' : ' <span class="text-[#8a5539]">(아직 만나지 못함)</span>'}</div></div></div>
       <div class="text-[10px]">방문 조건: ${h.req.rank ? `${rs.rankOk ? '✅' : '❌'} 🎖️협회 ${h.req.rank}등급 • ` : ''}${rs.fameOk ? '✅' : '❌'} ★명성 ${fmt(state.fame)}/${fmt(h.req.fame)} • ${facTxt}</div>
       <div class="text-[10px]">만족도 ${Math.round(hs.sat)}/100 ${hs.sat >= 100 && !hs.joined ? '(최대 — 다음 방문 때 바로 제안 가능)' : ''}</div>${bar(hs.sat, 100, '#f087b5')}
-      <div class="text-[10px]">능력치: ${statLine({ atk: h.stats.atk, def: h.stats.def, hp: h.stats.hp, luck: h.stats.luck })} • 고용비 ${fmt(heroHireCost(h))}G</div>
+      <div class="text-[10px]">능력치: ${hs.joined && state.exclusives.find(x => x.heroId === h.id) ? `<b>합류 후</b> 전투력 ${powerOf(state.exclusives.find(x => x.heroId === h.id))} (장비·숙소 포함)` : `${statLine({ atk: h.stats.atk, def: h.stats.def, hp: h.stats.hp, luck: h.stats.luck })} • 고용비 ${fmt(heroHireCost(h))}G`}</div>
+      ${hs.joined ? heroRoomBlock(h) : ''}
       ${action}</div>`;
   }).join('');
   openModal('🌟 영웅 용병', `<div class="px-card p-2 text-[11px]">영웅 용병은 <b>원하는 시설 조건</b>을 갖추면 가끔 길드를 찾아옵니다 (🎟️초대장으로 바로 부를 수도 있어요). 좋아하는 시설을 이용하며 만족도가 오르고, <b>만족도 100</b>이 되면 머무는 동안 고용을 제안할 수 있어요. 협상이 결렬돼도 만족도는 유지됩니다.
@@ -1002,8 +1026,33 @@ function renderTutorial() {
   const btn = $('tut-action-btn');
   btn.textContent = t.btn || '진행 중...';
   btn.disabled = !t.btn;
-  if (t.pulse && $(t.pulse)) $(t.pulse).classList.add('tutorial-pulse');
+  if (t.pulse && $(t.pulse)) {
+    $(t.pulse).classList.add('tutorial-pulse');
+    // 모바일: 가리키는 버튼이 닫힌 ☰ 메뉴 안에 있으면 메뉴 버튼을 깜빡임
+    if ($('mob-menu').contains($(t.pulse)) && $('mob-menu').classList.contains('hidden')) $('mob-menu-btn').classList.add('tutorial-pulse');
+  }
 }
+/* 📱 모바일 ☰ 메뉴 — 폭 640px 이하에서는 하단 도크 버튼들을 왼쪽 위 메뉴로 옮김 (버튼 id·배지는 그대로) */
+const isMobileLayout = () => window.matchMedia('(max-width: 640px)').matches;
+function toggleMobMenu(open) {
+  const m = $('mob-menu'), btn = $('mob-menu-btn');
+  const show = typeof open === 'boolean' ? open : m.classList.contains('hidden');
+  m.classList.toggle('hidden', !show);
+  btn.textContent = show ? '✕ 닫기' : '☰ 메뉴';
+  btn.setAttribute('aria-expanded', show ? 'true' : 'false');
+  if (show) SoundFX.click();
+  if (typeof renderTutorial === 'function' && state.tutorial >= 0) renderTutorial();   // 깜빡임 대상 다시 계산
+}
+function placeDock() {
+  const row = $('dock-row'), target = isMobileLayout() ? $('mob-menu') : document.querySelector('footer');
+  if (row && target && row.parentElement !== target) target.appendChild(row);
+  if (!isMobileLayout()) toggleMobMenu(false);
+}
+// 메뉴에서 버튼을 고르면 닫기 · 게임 화면을 누르면 닫기
+$('mob-menu').addEventListener('click', e => { if (e.target.closest('button')) toggleMobMenu(false); });
+$('gameCanvas').addEventListener('pointerdown', () => { if (!$('mob-menu').classList.contains('hidden')) toggleMobMenu(false); });
+window.addEventListener('resize', placeDock);
+placeDock();
 function tutorialEvent(ev) {
   if (state.tutorial < 0) return;
   const t = TUT[state.tutorial];
@@ -1142,6 +1191,8 @@ const DG = {
   catalogTab(k) { catalogKind = k; SoundFX.click(); renderCatalog(); },
   guide(id) { openGuide(id); },
   restartTutorial() { state.tutorial = 0; closeModal(); renderTutorial(); saveGame(); },
+  gearUp(exclId, slot) { if (upgradeGear(exclId, slot)) { const b = $('modal-body'), st = b.scrollTop; renderExclusive(); b.scrollTop = st; } },
+  heroRoom(heroId) { if (upgradeHeroRoom(heroId)) { const b = $('modal-body'), st = b.scrollTop; renderHeroes(); b.scrollTop = st; } },
   mercTab(k) { mercTab = k; mercSel = null; SoundFX.click(); renderExclusive(); },
   mercSelect(key) { mercSel = key; SoundFX.click(); const b = $('modal-body'), st = b.scrollTop; renderExclusive(); b.scrollTop = st; },
   hireStaff(id) { hireStaff(id); renderManage(); },
@@ -1243,5 +1294,5 @@ const DG = {
 Object.assign(window, {
   DG, closeModal, openModal, openGuildMasterProfile, openDockModal, focusFirstUnreachable, focusCameraZone, setZoom, setSpeed,
   toggleMute, toggleBgm, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide,
-  confirmUnlock, openGuildStats
+  confirmUnlock, openGuildStats, toggleMobMenu
 });

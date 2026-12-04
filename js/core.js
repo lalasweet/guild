@@ -53,7 +53,7 @@ function newState() {
     open: Array.from({ length: FLOORS }, (_, f) => ((G.initialOpenFloors || [GROUND]).includes(f) ? { l: G.initialColLeft, r: G.initialColRight } : null)),
     placements: [{ uid: 1, kind: 'facility', defId: 'guild_reception', floor: GROUND, col: G.initialColLeft, level: 1, totalEarned: 0 }],
     guestHappy: {}, guestSatSum: {}, guestLeft: {}, seenGuests: null,
-    run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null,
+    run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null, heroRooms: {},
     mercHappy: {}, mercLeft: {}, seenClasses: null,
     recipes: [], questClaimed: {}, questDoneAt: {},
     questActive: [], questPopup: [], questNextAt: 0,   // 레온이 가져온(맡은) 의뢰 · 아직 안 본 팝업 · 다음 의뢰 날짜
@@ -220,7 +220,10 @@ const placementByUid = uid => state.placements.find(p => p.uid === uid);
 const exclById = id => state.exclusives.find(e => e.id === id);
 // 전투력 = 공격력×1.1 + 방어력×1 + 체력×1.1 + 운×1 (가중치는 data/config.js 의 powerWeights)
 const POWER_W = Object.assign({ atk: 1.1, def: 1, hp: 1.1, luck: 1 }, CONFIG_DATA.powerWeights || {});
-const powerOf = e => Math.round(e.atk * POWER_W.atk + e.def * POWER_W.def + e.hp * POWER_W.hp + (e.luck || 0) * POWER_W.luck);
+// 수입 배율 (data/config.js 의 economy)
+const ECON = Object.assign({ facilityIncomeMult: 1, tipMult: 1 }, CONFIG_DATA.economy || {});
+// 장비·영웅 숙소 보너스까지 더한 실제 능력치로 계산 (js/manage.js 의 effStats)
+const powerOf = e => { const s = typeof effStats === 'function' ? effStats(e) : e; return Math.round(s.atk * POWER_W.atk + s.def * POWER_W.def + s.hp * POWER_W.hp + (s.luck || 0) * POWER_W.luck); };
 const powerFormula = () => `공격×${POWER_W.atk} + 방어×${POWER_W.def} + 체력×${POWER_W.hp} + 운×${POWER_W.luck}`;
 // 길드장 유형 보너스 (선택 전이면 보너스 없음)
 const GM_NEUTRAL = { incomeMult: 1, hireCostMult: 1, partyPowerMult: 1, mercSpawnMult: 1, expRewardMult: 1, heroHireBonus: 0 };
@@ -442,6 +445,7 @@ function recomputeLayout(opts = {}) {
   buildOccupancy();
   buildNav();
   const per = new Map();
+  const roomSat = typeof heroRoomTagBonus === 'function' ? heroRoomTagBonus().sat : null;
   state.placements.forEach(p => {
     const zone = zoneOfFloor(p.floor);
     const st = { incomeMult: 1, charmAdd: 0, satisfactionAdd: 0, statGainMult: 1, zoneMatch: false, combos: [], reachable: nav.reachFloors.has(p.floor), auras: 0, charm: 0 };
@@ -454,6 +458,8 @@ function recomputeLayout(opts = {}) {
       }
       // 구역 태그 보너스 (지상 상권 상점/사교 등)
       if (def.tags.some(t => zone.bonusTags.includes(t))) { st.incomeMult *= 1.05; st.satisfactionAdd += 2; }
+      // 🏠 영웅 숙소 Lv.5: 그 영웅이 좋아하는 시설의 만족 보너스
+      if (roomSat) def.tags.forEach(t => { st.satisfactionAdd += roomSat[t] || 0; });
     }
     per.set(p.uid, st);
   });

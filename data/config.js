@@ -15,6 +15,8 @@ GAME_DATA.config = {
     "initialColRight": 13
   },
   "powerWeights": { "atk": 1.1, "def": 1, "hp": 1.1, "luck": 1 },
+  "economyNote": "수입 배율: facilityIncomeMult = 시설 이용 수입 · tipMult = 사교 시설 대화 팁 (1 = 원래대로)",
+  "economy": { "facilityIncomeMult": 1, "tipMult": 0.8 },
   "trainRate": 0.06,
   "evaluation": {
     "everyDays": 90,

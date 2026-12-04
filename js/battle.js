@@ -40,8 +40,9 @@ function migrateCleared() {
 function battleUnits(party, enemyIds) {
   const mult = gmBonus().partyPowerMult * staffEffect('powerMult');
   const P = party.map((e, i) => {
-    const cls = exclCls(e), cc = classCombat(cls), hp = e.hp * mult;
-    return { side: 0, slot: i, ref: e, name: e.name, cls, cc, weapon: exclWeapon(e), atk: e.atk * mult, def: e.def * mult, hp, maxHp: hp, luck: e.luck || 0, interval: cc.interval, aggro: cc.aggro || 1 };
+    const s = effStats(e);   // ⚒️ 장비 · 🏠 영웅 숙소 보너스 포함
+    const cls = exclCls(e), cc = classCombat(cls), hp = s.hp * mult;
+    return { side: 0, slot: i, ref: e, name: e.name, cls, cc, weapon: exclWeapon(e), atk: s.atk * mult, def: s.def * mult, hp, maxHp: hp, luck: s.luck, interval: cc.interval, aggro: cc.aggro || 1 };
   });
   const E = enemyIds.map((id, i) => { const m = MON_MAP[id]; return { side: 1, slot: i, mon: m, name: m.name, atk: m.atk, def: m.def, hp: m.hp, maxHp: m.hp, luck: 0, interval: m.spd, skill: m.skill || null, n: 0 }; });
   return P.concat(E).map((u, k) => Object.assign(u, { k }));

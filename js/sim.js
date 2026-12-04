@@ -135,7 +135,7 @@ function finishUse(a) {
     if (a.role === 'guest' || a.role === 'hero' || a.role === 'merc') {
       const spend = a.role === 'hero' ? 1.6 : a.role === 'merc' ? MERC_VISIT.spendMult : GUEST_MAP[a.typeId].spendMult;
       // 만족도가 높을수록 지갑을 더 엶 (만족도 0 → ×0.85 · 100 → ×1.2)
-      let earned = Math.round(lv.income * st.incomeMult * gmBonus().incomeMult * spend * seasonMultFor(def) * staffEffect('incomeMult') * rand(0.9, 1.1) * (0.85 + clamp(a.sat, 0, 100) * 0.0035));
+      let earned = Math.round(lv.income * st.incomeMult * gmBonus().incomeMult * spend * seasonMultFor(def) * staffEffect('incomeMult') * ECON.facilityIncomeMult * heroRoomIncomeMult(def.tags) * rand(0.9, 1.1) * (0.85 + clamp(a.sat, 0, 100) * 0.0035));
       // 지하 카지노 잭팟 / 감정소 희귀 감정 / 길드 은행 이자 기믹
       let isJackpot = false, floatLabel = null, floatColor = PAL.goldHi;
       const it = def.interaction;
@@ -789,7 +789,7 @@ function updateSocial(dt) {
     showBubble(speaker, pick(pool), 2.6);
     if (!guestsIn.length) return;
     const baseTip = { royal_lounge: 48, casino: 35, arena: 32, bard_stage: 26, restaurant: 22, grand_hall: 30 }[room.defId] || 18;
-    const tip = Math.round((baseTip + room.level * 12) * (sz.id === 'summer' ? 1.15 : 1.0) * gmBonus().incomeMult);
+    const tip = Math.round((baseTip + room.level * 12) * (sz.id === 'summer' ? 1.15 : 1.0) * gmBonus().incomeMult * ECON.tipMult);
     state.gold += tip; state.halfYearGold += tip; state.totalGold += tip;
     room.totalEarned = (room.totalEarned || 0) + tip;
     const tag = { royal_lounge: '👑VIP팁', arena: '⚔️관중', billiards: '🎱내기', casino: '🎲베팅', bard_stage: '🎵앵콜' }[room.defId] || '🍻팁';

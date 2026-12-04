@@ -3,8 +3,8 @@ GAME_DATA.manage = {
   "unlockRank": "D",
   "highLevelsNote": "시설 Lv.4·5: 각 시설의 Lv.3 수치에 배율을 곱해 자동 생성. rank = 강화에 필요한 협회 등급",
   "highLevels": [
-    { "level": 4, "rank": "B", "costX": 6, "incomeX": 1.4, "charmX": 1.35, "upkeepX": 1.6 },
-    { "level": 5, "rank": "A", "costX": 16, "incomeX": 1.9, "charmX": 1.8, "upkeepX": 2.3 }
+    { "level": 4, "rank": "B", "costX": 6, "incomeX": 1.25, "charmX": 1.35, "upkeepX": 1.6 },
+    { "level": 5, "rank": "A", "costX": 16, "incomeX": 1.5, "charmX": 1.8, "upkeepX": 2.3 }
   ],
   "staffNote": "effect: satStart(손님 시작 만족도 +값) · incomeMult(수입 ×값) · spawnMult(손님 도착 ×값, 최대 손님 +(값-1)×20) · upkeepMult(유지비 ×값) · trainMult(용병 단련 ×값) · powerMult(토벌 전투력 ×값). cost = 고용/승급 비용, wage = 하루 급여",
   "staff": [
@@ -48,5 +48,34 @@ GAME_DATA.manage = {
     "ngGold": 3000,
     "minRun": { "legend": 2, "cursed_knight": 2, "hero_bark": 2, "hero_freya": 2, "hero_theodor": 2 },
     "trueEndGuest": "legend"
+  },
+  "gearNote": "⚒️ 장비 공방: 소속 용병·영웅마다 무기·방어구·장신구 3칸, +1 ~ +10. per = 한 단계마다 오르는 능력치, 비용 = base × growth^(현재 단계). maxByRank = 등급별 최대 단계. smithyId 시설(대장간)이 있으면 비용 smithyDiscount 만큼 할인. tiers = 단계별 이름 앞말, names = 직업별 장비 이름",
+  "gear": {
+    "unlockRank": "D",
+    "growth": 1.55,
+    "maxByRank": { "F": 0, "E": 0, "D": 2, "C": 4, "B": 6, "A": 8, "S": 10 },
+    "smithyId": "blacksmith",
+    "smithyDiscount": 0.15,
+    "slots": [
+      { "id": "weapon", "name": "무기", "icon": "🗡️", "base": 2000, "per": { "atk": 4 } },
+      { "id": "armor", "name": "방어구", "icon": "🛡️", "base": 1800, "per": { "def": 3, "hp": 12 } },
+      { "id": "charm", "name": "장신구", "icon": "💍", "base": 1500, "per": { "luck": 1.5, "hp": 6 } }
+    ],
+    "tiers": ["", "철", "철", "강철", "강철", "미스릴", "미스릴", "오리하르콘", "오리하르콘", "전설의", "전설의"],
+    "names": {
+      "warrior": { "weapon": "장검", "armor": "판금 갑옷", "charm": "용맹의 휘장" },
+      "ranger": { "weapon": "장궁", "armor": "가죽 갑옷", "charm": "매의 깃털" },
+      "mage": { "weapon": "마법 지팡이", "armor": "마도 로브", "charm": "마력 반지" },
+      "cleric": { "weapon": "철퇴", "armor": "성직자 법의", "charm": "성스러운 묵주" },
+      "fighter": { "weapon": "건틀릿", "armor": "수련복", "charm": "기공 팔찌" }
+    }
+  },
+  "heroRoomsNote": "🏠 영웅 숙소: 합류한 영웅마다 방을 Lv.1~5로 꾸밈. costs = 단계별 비용. statPct = 단계마다 영웅 능력치 +%, likedIncomePct = 단계마다 그 영웅이 좋아하는 시설(태그) 수입 +% (여러 영웅이면 합산), lv5SatBonus = Lv.5면 좋아하는 시설의 만족 보너스 +값",
+  "heroRooms": {
+    "costs": [30000, 80000, 180000, 400000, 900000],
+    "statPct": 0.06,
+    "likedIncomePct": 0.03,
+    "lv5SatBonus": 5,
+    "names": ["빈 방", "아늑한 방", "꾸민 방", "영웅의 거처", "명예의 전당", "전설의 성소"]
   }
 };
