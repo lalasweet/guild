@@ -152,6 +152,11 @@ function upgrade(uid) {
 }
 
 function setBanner(text) {
+  // 📱 터치: 손가락으로 끌어 위치를 고르고 ✅ 버튼으로 확정 · 화면 가장자리 화살표로 맵 이동
+  if (text && placingMode() && touchUI()) text = text.replace('빈 칸을 누르세요', '손가락으로 끌어 옮기고 ✅').replace('새 위치를 클릭', '끌어 옮기고 ✅');
+  const ok = $('banner-ok'); if (ok) { ok.classList.toggle('hidden', !(text && placingMode() && touchUI())); ok.textContent = mode && mode.type === 'move' ? '✅ 옮기기' : '✅ 설치'; }
+  const pa = $('pan-arrows'); if (pa) pa.classList.toggle('hidden', !(text && placingMode()));
+  document.body.classList.toggle('placing', !!(text && placingMode()));
   const fb = $('banner-flip');   // 계단 배치 중에만 ↔️ 좌우 반전 버튼 (모바일엔 R 키가 없으니까)
   if (fb) fb.classList.toggle('hidden', !(text && mode && mode.type === 'place' && mode.kind === 'facility' && isStairsDef(mode.defId)));
   if (!text) { $('placement-banner').classList.add('hidden'); return; }
@@ -160,6 +165,7 @@ function setBanner(text) {
 }
 function enterPlaceMode(kind, defId) {
   mode = { type: 'place', kind, defId, flip: false };
+  if (touchUI()) { const c = screenToWorld(viewW / 2, viewH / 2); hover = cellAt(c.x, c.y); }   // 터치는 화면 가운데에 미리보기
   placeBanner();
 }
 function placeBanner() {
@@ -257,15 +263,19 @@ function drawInteractionOverlay(c) {
    ========================================================================= */
 const pointers = new Map();
 const placingMode = () => !!(mode && (mode.type === 'place' || mode.type === 'move'));
+// 터치 화면인지 (휴대폰·태블릿) — 한 번이라도 손가락으로 누르면 터치로 봄
+let lastTouch = false;
+const touchUI = () => lastTouch || window.matchMedia('(pointer: coarse)').matches;
 let drag = null, pinch = null;
 canvas.addEventListener('pointerdown', e => {
   canvas.setPointerCapture(e.pointerId);
   pointers.set(e.pointerId, { x: e.offsetX, y: e.offsetY });
+  if (e.pointerType === 'touch' && !lastTouch) { lastTouch = true; if (mode && placingMode()) setBanner($('placement-banner-text').textContent); }
   if (pointers.size === 2) {
     const [a, b] = [...pointers.values()];
     pinch = { d: Math.hypot(a.x - b.x, a.y - b.y), zoom: cam.zoom };
     drag = null;
-  } else drag = { sx: e.offsetX, sy: e.offsetY, cx: cam.x, cy: cam.y, z0: cam.zoom, zoom: e.ctrlKey || e.metaKey, moved: false };
+  } else drag = { sx: e.offsetX, sy: e.offsetY, cx: cam.x, cy: cam.y, z0: cam.zoom, zoom: e.ctrlKey || e.metaKey, moved: false, touch: e.pointerType !== 'mouse' };
 });
 canvas.addEventListener('pointermove', e => {
   const pt = pointers.get(e.pointerId);
@@ -290,6 +300,12 @@ canvas.addEventListener('pointermove', e => {
 const endPointer = e => {
   pointers.delete(e.pointerId);
   if (pinch) { if (pointers.size < 2) pinch = null; drag = null; return; }
+  // 터치로 배치 중: 손을 떼도 바로 짓지 않음 — 미리보기만 그 칸에 두고 ✅ 버튼으로 확정
+  if (drag && drag.touch && placingMode() && e.type === 'pointerup') {
+    const w = screenToWorld(e.offsetX, e.offsetY), c = cellAt(w.x, w.y);
+    if (c) hover = c;
+    drag = null; return;
+  }
   if (drag && (!drag.moved || placingMode() && !drag.zoom) && e.type === 'pointerup') {
     const w = screenToWorld(e.offsetX, e.offsetY);
     hover = cellAt(w.x, w.y);
@@ -299,7 +315,31 @@ const endPointer = e => {
 };
 canvas.addEventListener('pointerup', endPointer);
 canvas.addEventListener('pointercancel', endPointer);
-canvas.addEventListener('pointerleave', () => { if (!drag) hover = null; });
+canvas.addEventListener('pointerleave', () => { if (!drag && !(placingMode() && touchUI())) hover = null; });
+// ✅ 설치/옮기기 확정 (터치용 버튼)
+function confirmPlacement() {
+  if (!placingMode()) return;
+  if (!hover) { showToast('👆 먼저 손가락으로 놓을 곳을 골라 주세요'); return; }
+  onWorldClick(cellX(hover.col) + TILE_W / 2, floorTop(hover.floor) + TILE_H / 2);
+}
+// ◀▲▶▼ 화면 가장자리 화살표: 누르고 있는 동안 맵 이동 (배치 중에는 손가락이 시설을 옮기니까)
+let panHold = null;
+function panStart(dx, dy, ev) {
+  if (ev) { ev.preventDefault(); try { ev.currentTarget.setPointerCapture(ev.pointerId); } catch (e) { /* 무시 */ } }
+  panStop();
+  let t0 = performance.now(), held = 0;
+  const step = now => {
+    if (!panHold) return;
+    const dt = Math.min(0.05, (now - t0) / 1000); t0 = now; held += dt;
+    const sp = (held < 0.35 ? 260 : 520) / cam.zoom;   // 꾹 누르면 빨라짐
+    cam.x += dx * sp * dt; cam.y += dy * sp * dt; clampCam();
+    panHold.raf = requestAnimationFrame(step);
+  };
+  cam.x += dx * 24 / cam.zoom; cam.y += dy * 24 / cam.zoom; clampCam();   // 짧게 눌러도 조금은 움직임
+  panHold = { raf: requestAnimationFrame(step) };
+}
+function panStop() { if (panHold) { cancelAnimationFrame(panHold.raf); panHold = null; } }
+['pointerup', 'pointercancel'].forEach(ev => document.addEventListener(ev, panStop));
 canvas.addEventListener('wheel', e => {
   e.preventDefault();
   zoomAt(e.offsetX, e.offsetY, clamp(cam.zoom * (e.deltaY < 0 ? 1.12 : 1 / 1.12), 0.6, 3));
@@ -398,7 +438,7 @@ function onWorldClick(wx, wy) {
     if (!cell) return;
     // 계단과 시설이 겹친 칸은 시설 우선 (겹친 계단은 시설 정보 창의 🪜 버튼에서 옮길 수 있음)
     const p = occ[cell.floor][cell.col] || occS[cell.floor][cell.col];
-    if (p) { mode = { type: 'move', uid: p.uid }; const it = itemOf(p.kind, p.defId); setBanner(`🔄 ${it.icon} ${it.name} — 새 위치를 클릭 (${it.moveCost}G)`); SoundFX.click(); }
+    if (p) { mode = { type: 'move', uid: p.uid }; hover = { col: p.col + Math.floor((widthOf(p) - 1) / 2), floor: p.floor }; const it = itemOf(p.kind, p.defId); setBanner(`🔄 ${it.icon} ${it.name} — 새 위치를 클릭 (${it.moveCost}G)`); SoundFX.click(); }
     return;
   }
   if (mode && mode.type === 'move') {

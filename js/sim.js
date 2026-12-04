@@ -854,7 +854,10 @@ function addFloatingText(x, y, text, color) {
 /* 메인 업데이트 */
 let speed = 1, spawnTimer = 2, mercTimer = MERC_VISIT.firstSpawnSec;
 function update(rdt) {
-  const dt = rdt * speed;
+  // 팝업(창·메뉴·새 의뢰)이 떠 있으면 게임 시간 멈춤 — 토벌 재정비 시간만 계속 흐름
+  const paused = typeof popupPaused === 'function' && popupPaused();
+  const dt = paused ? 0 : rdt * speed;
+  if (paused && speed > 0 && state.expRest > 0) state.expRest = Math.max(0, state.expRest - rdt * speed);
   state.playSec = (state.playSec || 0) + rdt;   // 실제 플레이 시간 (엔딩 화면 표시용)
   animTime += dt;
   particles.forEach(p => { p.x += p.vx * rdt; p.y += p.vy * rdt; p.vy += 140 * rdt; p.life -= rdt; });

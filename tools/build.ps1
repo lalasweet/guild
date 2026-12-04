@@ -35,12 +35,19 @@ foreach ($src in Get-List 'SCRIPT_FILES') { $js += "// ===== $src =====`n" + (Re
 $gameJs = "(() => {`n'use strict';`n" + ($js -join "`n") + "`n})();"
 if ($gameJs.Contains('</script') -or $dataJs.Contains('</script')) { throw '코드나 데이터에 </script 문자열이 있어 합칠 수 없습니다' }
 
+# 0) 버전 찍기: version.txt + index.html 의 game-ver → 휴대폰·홈 화면 앱이 예전 파일을 쓰지 않고 새로 받음
+$ver = Get-Date -Format 'yyyyMMddHHmmss'
+[IO.File]::WriteAllText((Join-Path $root 'version.txt'), $ver, $enc)
+$idx = Read-Src 'index.html'
+$idx2 = [regex]::Replace($idx, '(<meta name="game-ver" content=")[^"]*(")', '${1}' + $ver + '${2}')
+if ($idx2 -ne $idx) { [IO.File]::WriteAllText((Join-Path $root 'index.html'), $idx2, $enc) }
+
 $html = Read-Src 'index.html'
-$a = $html.IndexOf('<!-- GAME_SCRIPTS_START'); $endTag = '<!-- GAME_SCRIPTS_END -->'; $b = $html.IndexOf($endTag) + $endTag.Length
+$a =$html.IndexOf('<!-- GAME_SCRIPTS_START'); $endTag = '<!-- GAME_SCRIPTS_END -->'; $b = $html.IndexOf($endTag) + $endTag.Length
 $html = $html.Substring(0, $a) + "<script>`n$dataJs`n</script>`n  <script>`n$gameJs`n</script>" + $html.Substring($b)
 
 # 3) 로컬 CSS 인라인 (외부 CDN 링크는 그대로 둠)
-$html = [regex]::Replace($html, '<link rel="stylesheet" href="(css/[^"]+)"\s*/>', { param($m) "<style>`n" + (Read-Src $m.Groups[1].Value) + '</style>' })
+$html = [regex]::Replace($html, '<link rel="stylesheet" href="(css/[^"]+)"[^>]*/>', { param($m) "<style>`n" + (Read-Src $m.Groups[1].Value) + '</style>' })
 
 $out = Join-Path $root 'dist\dungeon_guild_story.html'
 New-Item -ItemType Directory -Force (Split-Path $out) | Out-Null

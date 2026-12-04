@@ -18,7 +18,7 @@
   function loadScript(src) {
     return new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = src;
+      s.src = src + (window.GAME_VER ? '?v=' + window.GAME_VER : '');   // 버전이 바뀌면 휴대폰도 새 파일을 받음
       s.async = false;
       s.onload = resolve;
       s.onerror = () => reject(new Error(`${src} 파일을 찾을 수 없습니다`));

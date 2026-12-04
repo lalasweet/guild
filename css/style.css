@@ -329,3 +329,36 @@ pre.json-view {
 }
 .mob-only { display: none; }
 @media (max-width: 640px) { .mob-only { display: block; } #mob-menu.hidden { display: none; } }
+
+/* 📲 홈 화면 앱(전체 화면)에서 가로로 볼 때 노치에 안 가리게 */
+header { padding-left: max(8px, env(safe-area-inset-left, 0px)) !important; padding-right: max(8px, env(safe-area-inset-right, 0px)) !important; }
+
+/* ◀▲▶▼ 배치 중 맵 이동 화살표 */
+#pan-arrows { position: absolute; inset: 0; pointer-events: none; z-index: 25; }
+#pan-arrows.hidden { display: none; }
+.pan-btn {
+  position: absolute; pointer-events: auto; width: 52px; height: 52px; border-radius: 10px;
+  background: rgba(36, 23, 36, 0.72); border: 3px solid #f2bd41; color: #ffe699; font-size: 22px; line-height: 1;
+  display: flex; align-items: center; justify-content: center; touch-action: none; user-select: none; -webkit-user-select: none;
+  box-shadow: 0 3px 0 #241724;
+}
+.pan-btn:active { background: rgba(242, 189, 65, 0.85); color: #241724; transform: translateY(2px); box-shadow: none; }
+.pan-up { top: 58px; left: 50%; transform: translateX(-50%); }
+.pan-up:active { transform: translate(-50%, 2px); }
+.pan-down { bottom: calc(env(safe-area-inset-bottom, 0px) + 12px); left: 50%; transform: translateX(-50%); }
+.pan-down:active { transform: translate(-50%, 2px); }
+.pan-left { left: calc(env(safe-area-inset-left, 0px) + 10px); top: 50%; transform: translateY(-50%); }
+.pan-left:active { transform: translate(0, calc(-50% + 2px)); }
+.pan-right { right: calc(env(safe-area-inset-right, 0px) + 10px); top: 50%; transform: translateY(-50%); }
+.pan-right:active { transform: translate(0, calc(-50% + 2px)); }
+
+/* 📱 배치 중 (모바일): 안내 막대를 메뉴 버튼 아래로 · 의뢰판은 잠깐 숨김 · ▲ 화살표는 막대 아래 */
+@media (max-width: 640px) {
+  body.placing #quest-tracker { display: none !important; }
+  #placement-banner { top: 64px !important; left: calc(env(safe-area-inset-left, 0px) + 8px) !important; right: calc(env(safe-area-inset-right, 0px) + 8px) !important; transform: none !important; max-width: none !important; flex-wrap: wrap; justify-content: center; }
+  #placement-banner-text { white-space: normal; width: 100%; text-align: center; font-size: 11px; }
+  .pan-up { top: 150px; }
+}
+
+/* 배치 중에는 알림 글이 ▼ 화살표를 가리지 않게 위로 */
+body.placing #toast-box { bottom: calc(env(safe-area-inset-bottom, 0px) + 76px) !important; }

@@ -1,0 +1,16 @@
+{
+  "name": "픽셀 길드",
+  "short_name": "픽셀 길드",
+  "description": "도트 길드 경영 게임",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#16101d",
+  "theme_color": "#38211b",
+  "icons": [
+    { "src": "assets/icon/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "assets/icon/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "assets/icon/icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" }
+  ]
+}

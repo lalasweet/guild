@@ -1058,6 +1058,15 @@ function renderTutorial() {
 }
 /* 📱 모바일 ☰ 메뉴 — 폭 640px 이하에서는 하단 도크 버튼들을 왼쪽 위 메뉴로 옮김 (버튼 id·배지는 그대로) */
 const isMobileLayout = () => window.matchMedia('(max-width: 640px)').matches;
+// ⏸ 팝업이 떠 있는 동안 게임 진행 멈춤: 모든 창(메뉴·도감·해금·영웅 제안 등) · 모바일 ☰ 메뉴 · 소리 조절 창 · 새 의뢰 알림
+function popupPaused() {
+  if (window.BALANCE_SIM || (typeof inTitle !== 'undefined' && inTitle)) return false;
+  if (!$('modal-overlay').classList.contains('hidden')) return true;
+  if (isMobileLayout() && !$('mob-menu').classList.contains('hidden')) return true;
+  if ($('sound-pop')) return true;
+  if (state.tutorial < 0 && state.questPopup && state.questPopup.length && !$('tutorial-box').classList.contains('hidden')) return true;
+  return false;
+}
 function toggleMobMenu(open) {
   const m = $('mob-menu'), btn = $('mob-menu-btn');
   const show = typeof open === 'boolean' ? open : m.classList.contains('hidden');
@@ -1317,6 +1326,6 @@ const DG = {
 };
 Object.assign(window, {
   DG, closeModal, openModal, openGuildMasterProfile, openDockModal, focusFirstUnreachable, focusCameraZone, setZoom, setSpeed,
-  toggleMute, toggleBgm, openSoundPanel, soundVol, soundVolDone, soundToggle, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide,
+  toggleMute, toggleBgm, openSoundPanel, confirmPlacement, panStart, panStop, soundVol, soundVolDone, soundToggle, openResetConfirmModal, cancelInteractionMode, skipTutorial, onTutorialActionClick, openBuildCatalog, toggleMoveSelectMode, openDex, openGuide,
   confirmUnlock, openGuildStats, toggleMobMenu
 });

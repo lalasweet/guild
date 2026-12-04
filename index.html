@@ -4,9 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>픽셀 길드</title>
-  <link rel="stylesheet" href="css/tailwind.css" />
+  <meta name="game-ver" content="20261204210243" />
+  <!-- 📲 홈 화면에 추가하면 앱처럼 (주소창 없이 전체 화면) -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#38211b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black" />
+  <meta name="apple-mobile-web-app-title" content="픽셀 길드" />
+  <link rel="apple-touch-icon" href="assets/icon/icon-180.png" />
+  <link rel="icon" type="image/png" href="assets/icon/icon-192.png" />
+  <link rel="stylesheet" href="css/tailwind.css" data-ver />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri@2.40.3/dist/galmuri.css" />
-  <link rel="stylesheet" href="css/style.css" />
+  <link rel="stylesheet" href="css/style.css" data-ver />
 </head>
 <body>
 
@@ -104,7 +114,15 @@
     <div id="placement-banner" class="hidden absolute top-2.5 left-1/2 -translate-x-1/2 z-20 px-frame border-[#8cd8ff] px-3 py-1.5 flex items-center gap-2 text-xs shadow-2xl anim-pop max-w-[95%]">
       <span id="placement-banner-text" class="text-[#ffe699] font-bold truncate">🏗️ 배치 모드</span>
       <button id="banner-flip" onclick="flipStairs();placeBanner()" class="hidden px-btn px-btn-blue px-2 py-0.5 text-[10px] shrink-0">↔️ 좌우 반전</button>
+      <button id="banner-ok" onclick="confirmPlacement()" class="hidden px-btn px-btn-green px-2.5 py-1 text-[12px] shrink-0">✅ 설치</button>
       <button onclick="cancelInteractionMode()" class="px-btn px-btn-red px-2 py-0.5 text-[10px] shrink-0">취소</button>
+    </div>
+    <!-- ◀▲▶▼ 배치 중 맵 이동 화살표 (손가락은 시설을 옮기고, 화면 이동은 이 버튼으로) -->
+    <div id="pan-arrows" class="hidden">
+      <button class="pan-btn pan-up" onpointerdown="panStart(0,-1,event)" aria-label="위로 이동">▲</button>
+      <button class="pan-btn pan-down" onpointerdown="panStart(0,1,event)" aria-label="아래로 이동">▼</button>
+      <button class="pan-btn pan-left" onpointerdown="panStart(-1,0,event)" aria-label="왼쪽으로 이동">◀</button>
+      <button class="pan-btn pan-right" onpointerdown="panStart(1,0,event)" aria-label="오른쪽으로 이동">▶</button>
     </div>
 
     <!-- 📱 모바일 메뉴: 누르면 왼쪽 위에 메뉴가 세로로 펼쳐짐 (하단 도크 버튼들이 이 안으로 옮겨짐 — js/ui.js placeDock) -->
@@ -213,7 +231,36 @@
   </div>
 
   <!-- GAME_SCRIPTS_START (???뚯씪???붾툝?대┃?섎㈃ ?ㅽ뻾?⑸땲????tools/build.ps1 ?????뚯씪濡??⑹튌 ????援ш컙??援먯껜) -->
-  <script src="js/loader.js"></script>
+  <script>
+  // 🔄 새 버전 바로 반영: version.txt 를 캐시 없이 읽어 모든 파일 주소에 ?v=버전 을 붙임
+  //    (휴대폰이 예전 파일을 붙잡고 있는 문제 해결 · tools/build.ps1 이 버전을 새로 찍음)
+  (function () {
+    var meta = document.querySelector('meta[name="game-ver"]'), cur = meta ? meta.content : '';
+    var qv = new URLSearchParams(location.search).get('v');
+    function fetchVer() { return fetch('version.txt', { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : ''; }).then(function (t) { return t.trim(); }).catch(function () { return ''; }); }
+    function go(v) {
+      // 화면(index.html) 자체가 예전 것이면 새 주소로 한 번 다시 열기
+      if (v && cur && cur !== 'dev' && v !== cur && qv !== v) { location.replace(location.pathname + '?v=' + v + location.hash); return; }
+      window.GAME_VER = v || '';
+      if (v) document.querySelectorAll('link[data-ver]').forEach(function (l) { l.href = l.getAttribute('href').split('?')[0] + '?v=' + v; });
+      var s = document.createElement('script'); s.src = 'js/loader.js' + (v ? '?v=' + v : ''); document.body.appendChild(s);
+    }
+    if (location.protocol === 'file:') { go(''); return; }
+    fetchVer().then(go);
+    // 홈 화면 앱은 꺼지지 않고 다시 열리므로, 돌아올 때마다 새 버전 확인 → 업데이트 버튼
+    document.addEventListener('visibilitychange', function () {
+      if (document.hidden || !window.GAME_VER) return;
+      fetchVer().then(function (v) {
+        if (!v || v === window.GAME_VER || document.getElementById('ver-btn')) return;
+        var b = document.createElement('button');
+        b.id = 'ver-btn'; b.className = 'px-btn px-btn-gold'; b.textContent = '🔄 새 버전이 있어요 — 눌러서 업데이트';
+        b.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 70px);z-index:9999;padding:8px 14px;font-size:13px';
+        b.onclick = function () { try { if (typeof saveGame === 'function') saveGame(); } catch (e) {} location.replace(location.pathname + '?v=' + v + location.hash); };
+        document.body.appendChild(b);
+      });
+    });
+  })();
+  </script>
   <!-- GAME_SCRIPTS_END -->
 </body>
 </html>
