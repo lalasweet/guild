@@ -5,8 +5,8 @@
 (function () {
   'use strict';
 
-  const DATA_FILES = ['config', 'facilities', 'combos', 'decorations', 'expeditions', 'guests', 'heroes', 'classes', 'rivals', 'chats', 'guildmasters', 'manage', 'quests', 'art', 'charbase', 'monsters', 'battleart'];
-  const SCRIPT_FILES = ['js/data.js', 'js/pixel.js', 'js/core.js', 'js/bake.js', 'js/sprites.js', 'js/sim.js', 'js/battle.js', 'js/manage.js', 'js/quests.js', 'js/render.js', 'js/build.js', 'js/ui.js', 'js/title.js', 'js/main.js'];
+  const DATA_FILES = ['config', 'facilities', 'combos', 'decorations', 'expeditions', 'guests', 'heroes', 'classes', 'rivals', 'chats', 'guildmasters', 'manage', 'quests', 'art', 'charbase', 'monsters', 'battleart', 'music'];
+  const SCRIPT_FILES = ['js/data.js', 'js/pixel.js', 'js/core.js', 'js/bake.js', 'js/sprites.js', 'js/audio.js', 'js/sim.js', 'js/battle.js', 'js/manage.js', 'js/quests.js', 'js/render.js', 'js/build.js', 'js/ui.js', 'js/title.js', 'js/main.js'];
 
   window.GAME_DATA = {};
   let firstError = null;

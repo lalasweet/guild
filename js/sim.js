@@ -1,40 +1,4 @@
-// sim.js — 효과음·손님/전속/영웅 AI·토벌·하루 경과·메인 업데이트
-
-
-/* =========================================================================
-   8. 사운드 (WebAudio 칩튠 효과음)
-   ========================================================================= */
-const SoundFX = (() => {
-  let ac = null, lastCoin = 0, gesture = false;
-  function ensure() {
-    if (!gesture) return null;
-    if (!ac) { try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { ac = null; } }
-    if (ac && ac.state === 'suspended') ac.resume();
-    return ac;
-  }
-  function tone(freq, dur, type = 'square', vol = 0.05, delay = 0) {
-    if (state.muted) return;
-    const a = ensure(); if (!a) return;
-    const t = a.currentTime + delay;
-    const o = a.createOscillator(), g = a.createGain();
-    o.type = type; o.frequency.setValueAtTime(freq, t);
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-    o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + 0.02);
-  }
-  return {
-    unlock() { gesture = true; return ensure(); },
-    coin() { const n = performance.now(); if (n - lastCoin < 140) return; lastCoin = n; tone(988, 0.05, 'square', 0.03); tone(1319, 0.08, 'square', 0.025, 0.045); },
-    fanfare() { [523, 659, 784, 1047].forEach((f, i) => tone(f, 0.16, 'square', 0.045, i * 0.09)); },
-    click() { tone(660, 0.04, 'triangle', 0.04); },
-    build() { tone(220, 0.08, 'square', 0.05); tone(330, 0.09, 'square', 0.045, 0.07); tone(440, 0.1, 'triangle', 0.04, 0.14); },
-    dig() { tone(110, 0.12, 'sawtooth', 0.05); tone(82, 0.14, 'sawtooth', 0.05, 0.1); },
-    error() { tone(160, 0.15, 'square', 0.045); },
-    march() { [392, 392, 523].forEach((f, i) => tone(f, 0.12, 'square', 0.04, i * 0.12)); },
-    slash() { tone(880, 0.04, 'sawtooth', 0.025); tone(440, 0.06, 'square', 0.02, 0.03); },
-    hurt() { tone(140, 0.08, 'square', 0.035); tone(100, 0.08, 'sawtooth', 0.025, 0.04); },
-    heal() { tone(784, 0.07, 'triangle', 0.03); tone(1175, 0.1, 'triangle', 0.025, 0.06); }
-  };
-})();
+// sim.js — 손님/전속/영웅 AI·토벌·하루 경과·메인 업데이트 (효과음·배경음은 audio.js)
 
 /* =========================================================================
    9. 에이전트(손님·전속 모험가·영웅) 시뮬레이션

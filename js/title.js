@@ -2,7 +2,7 @@
 
 
 const SETTINGS_KEY = 'dungeon_guild_story_settings';
-const gameSettings = Object.assign({ muted: false, tutorial: true, speed: 1 }, (() => {
+const gameSettings = Object.assign({ muted: false, bgmMuted: false, sfxVol: 0.8, bgmVol: 0.5, tutorial: true, speed: 1 }, (() => {
   try { return JSON.parse(localStorage.getItem(SETTINGS_KEY)) || {}; } catch (e) { return {}; }
 })());
 function saveSettings() { try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(gameSettings)); } catch (e) { /* 저장 불가 환경 */ } }
@@ -61,7 +61,10 @@ function renderTitlePanel(kind, opts = {}) {
     el.innerHTML = `
       <div class="px-parch title-box">
         <div class="title-h">⚙️ 설정</div>
-        <div class="title-row"><span>효과음</span><button class="px-btn ${gameSettings.muted ? '' : 'px-btn-gold'}" onclick="TitleUI.toggle('muted')">${gameSettings.muted ? '🔇 끔' : '🔊 켬'}</button></div>
+        ${[['bgmMuted', 'bgmVol', '배경음', '🎵'], ['muted', 'sfxVol', '효과음', '🔊']].map(([mk, vk, label, ic]) => `
+        <div class="title-row"><span>${label}</span><span class="title-vol">
+          <input type="range" min="0" max="100" step="5" value="${Math.round(gameSettings[vk] * 100)}" ${gameSettings[mk] ? 'disabled' : ''} oninput="TitleUI.vol('${vk}', this.value)" onchange="TitleUI.volDone('${vk}')">
+          <button class="px-btn ${gameSettings[mk] ? '' : 'px-btn-gold'}" onclick="TitleUI.toggle('${mk}')">${gameSettings[mk] ? '🔇 끔' : ic + ' 켬'}</button></span></div>`).join('')}
         <div class="title-row"><span>시작 배속</span><span>${speedUnlocked() ? [1, 2, 4].map(v => `<button class="px-btn ${sp === v ? 'px-btn-gold' : ''}" onclick="TitleUI.speed(${v})">${v}▶</button>`).join(' ') : '<span style="font-size:11px">🔒 1회차 클리어 후 해금</span>'}</span></div>
         <div class="title-row"><span>새 게임 튜토리얼</span><button class="px-btn ${gameSettings.tutorial ? 'px-btn-gold' : ''}" onclick="TitleUI.toggle('tutorial')">${gameSettings.tutorial ? '표시' : '생략'}</button></div>
         <div class="title-row"><span>저장 데이터</span><button class="px-btn px-btn-red" ${hasSave() ? '' : 'disabled'} onclick="TitleUI.wipeAsk()">🗑️ 삭제</button></div>
@@ -111,10 +114,15 @@ const TitleUI = {
   settings() { SoundFX.click(); renderTitlePanel('settings'); },
   back() { SoundFX.click(); renderTitlePanel('main'); },
   toggle(k) {
+    SoundFX.unlock();
     gameSettings[k] = !gameSettings[k];
-    if (k === 'muted') { state.muted = gameSettings.muted; $('btn-mute').textContent = state.muted ? '🔇' : '🔊'; }
+    if (k === 'muted') state.muted = gameSettings.muted;
+    Audio8.applyVolumes(); syncSoundButtons();
     saveSettings(); SoundFX.click(); renderTitlePanel('settings');
   },
+  // 음량 막대: 움직이는 동안 바로 반영, 놓으면 저장 (효과음은 놓을 때 한 번 들려줌)
+  vol(k, v) { SoundFX.unlock(); gameSettings[k] = v / 100; Audio8.applyVolumes(); },
+  volDone(k) { saveSettings(); if (k === 'sfxVol') SoundFX.coin(); },
   speed(v) { gameSettings.speed = v; saveSettings(); SoundFX.click(); renderTitlePanel('settings'); },
   wipeAsk() { SoundFX.click(); renderTitlePanel('wipe'); },
   wipe() {

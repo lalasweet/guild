@@ -49,6 +49,7 @@ data/                 ★ 밸런스·콘텐츠는 전부 여기 ('GAME_DATA.이�
   chats.js            선술집·사교 시설 대사
   art.js              시설·배경·지붕 도트 그림 (base64)
   battleart.js        토벌 배경·지도·몬스터·기술 이펙트·시상식 그림 (base64, tools\embed_battle_art.ps1 가 생성 — 비어 있으면 코드 도트)
+  music.js            배경음 악보 (타이틀·길드 2곡·전투·보스·시상식) — 화음·주선율·북 패턴, js/audio.js 가 칩튠으로 연주
   charbase.js         캐릭터 16×16 글자 도트 36종 + 무기 (손님별 전용 도트 포함) + 도트별 성별(sex — 이름 뒤 (남)/(여)) + 용병 직업별 전용 도트 10종(merc_직업_m/f, 16×18, 무기 포함 ownWeapon)
 js/
   loader.js           데이터를 읽고 아래 스크립트를 순서대로 실행 (파일 추가 시 목록 수정)

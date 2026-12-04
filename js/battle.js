@@ -353,7 +353,7 @@ function impactEvent(e, silent) {
   if (!silent && s.side === 1 && e.type === 'aoe') B.fx.push({ type: 'shock', x: 92, y: 148, t0: B.T, dur: 0.45 });
   if (!silent && performance.now() - battleSfxT > 70) {
     battleSfxT = performance.now();
-    if (e.type === 'heal') SoundFX.heal(); else if (s.side === 1) SoundFX.hurt(); else SoundFX.slash();
+    if (e.type === 'heal') SoundFX.heal(); else if (s.side === 1) SoundFX.hurt(); else if (e.hits.some(h => h.crit)) SoundFX.crit(); else SoundFX.slash();
   }
 }
 function battleStep(dt) {
@@ -384,7 +384,7 @@ function showBattleResult() {
     ${res.unlocks.length ? `<div style="font-size:11px;color:#6b35a8;margin-top:4px">🔓 해금: ${res.unlocks.join(', ')}</div>` : ''}
     <button class="px-btn px-btn-gold" style="margin-top:10px;padding:4px 22px" onclick="DG.battleClose()">확인</button></div>`;
   box.style.display = 'flex';
-  if (res.win) SoundFX.fanfare(); else SoundFX.error();
+  if (res.win) SoundFX.victory(); else SoundFX.defeat();
 }
 
 /* 그리기 */

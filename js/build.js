@@ -143,7 +143,7 @@ function upgrade(uid) {
   state.gold -= next.upgradeCost;
   p.level++;
   recomputeLayout();
-  SoundFX.fanfare();
+  SoundFX.levelup();
   spawnParticles(cellX(p.col) + def.width * TILE_W / 2, floorTop(p.floor) + 25, 22, [PAL.goldHi, PAL.cream]);
   showToast(`⬆️ ${def.name} Lv.${p.level} 강화 완료!`);
   openPlacementInfo(uid);
@@ -323,7 +323,14 @@ function setSpeed(s) {
   [0, 1, 2, 4].forEach(v => $('spd-' + v).classList.toggle('px-btn-gold', v === s));
   SoundFX.click();
 }
-function toggleMute() { state.muted = !state.muted; $('btn-mute').textContent = state.muted ? '🔇' : '🔊'; saveGame(); }
+// 🔊 효과음 · 🎵 배경음 켜기/끄기 (설정에 저장, 저장 기록과 무관)
+function syncSoundButtons() {
+  $('btn-mute').textContent = state.muted ? '🔇' : '🔊';
+  $('btn-bgm').textContent = gameSettings.bgmMuted ? '🎵✕' : '🎵';
+  $('btn-bgm').classList.toggle('px-btn-gold', !gameSettings.bgmMuted);
+}
+function toggleMute() { state.muted = gameSettings.muted = !state.muted; saveSettings(); Audio8.applyVolumes(); syncSoundButtons(); SoundFX.click(); saveGame(); }
+function toggleBgm() { SoundFX.unlock(); gameSettings.bgmMuted = !gameSettings.bgmMuted; saveSettings(); Audio8.applyVolumes(); syncSoundButtons(); SoundFX.click(); }
 function focusCameraZone(z) {
   const rc = state.placements.find(p => p.defId === 'guild_reception');
   const midX = colToPxX(rc ? rc.col : 8, 2);
