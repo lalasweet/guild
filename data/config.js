@@ -113,9 +113,9 @@ GAME_DATA.config = {
     }
   ],
   "excavation": {
-    "horizontalBaseCost": 220,
-    "horizontalFloorStep": 70,
-    "floorDigCosts": [4160, 3040, 2160, 1440, 0, 0, 510, 830, 1280, 1840, 2560, 3520]
+    "horizontalBaseCost": 370,
+    "horizontalFloorStep": 120,
+    "floorDigCosts": [7070, 5170, 3670, 2450, 0, 0, 870, 1410, 2180, 3130, 4350, 5980]
   },
   "ranks": [
     { "tier": "F", "minScore": 0, "prize": 250 },
