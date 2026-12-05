@@ -231,8 +231,32 @@ const gmBonus = () => (state.gmType && GM_MAP[state.gmType] ? Object.assign({}, 
 const hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
 // 보스까지 토벌한 지역 수 (state.cleared 에는 단계 id 도 함께 들어 있음)
 const clearedCount = () => EXPEDITIONS_DATA.filter(r => state.cleared[r.id]).length;
+/* 길드 점수 설정 (data/config.js 의 guildScore) */
+const GS_CFG = () => Object.assign({ fameMult: 2, incomeRate: 0.01, comboByRank: { F: 40 }, trioMult: 1.5, bossByRegion: [] }, CONFIG_DATA.guildScore || {});
+const RANK_IDX = t => Math.max(0, CONFIG_DATA.ranks.findIndex(r => r.tier === t));
+// 콤보 점수: 재료 시설 중 가장 늦은 해금 등급 기준 (콤보에 score 가 있으면 그 값)
+function comboScore(c) {
+  if (c.score != null) return c.score;
+  const C = GS_CFG();
+  let best = 0;
+  (c.rule.requires || []).forEach(q => { const f = q.kind === 'id' && FAC_MAP[q.value]; if (f && f.unlock) best = Math.max(best, RANK_IDX(f.unlock.rank)); });
+  const base = C.comboByRank[CONFIG_DATA.ranks[best].tier] || 40;
+  return Math.round(base * ((c.rule.requires || []).length >= 3 ? C.trioMult : 1));
+}
+const bossScoreOf = i => GS_CFG().bossByRegion[i] || 120;
+function guildScoreParts() {
+  const C = GS_CFG();
+  return {
+    fame: Math.floor(state.fame * C.fameMult),
+    charm: layoutStats.totalCharm,
+    income: Math.floor((state.totalGold || 0) * C.incomeRate),
+    combo: layoutStats.active.reduce((s, a) => s + comboScore(a.combo), 0),
+    boss: EXPEDITIONS_DATA.reduce((s, r, i) => s + (state.cleared[r.id] ? bossScoreOf(i) : 0), 0)
+  };
+}
 function guildScore() {
-  return Math.floor(state.fame * 2 + layoutStats.totalCharm + layoutStats.active.length * 40 + clearedCount() * 120);
+  const p = guildScoreParts();
+  return Math.floor(p.fame + p.charm + p.income + p.combo + p.boss);
 }
 function rankingList() {
   const list = state.rivals.map(r => ({ name: r.name, score: Math.floor(r.score), me: false }));

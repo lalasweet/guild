@@ -127,5 +127,13 @@ GAME_DATA.config = {
     { "tier": "B", "minScore": 95000, "prize": 2700 },
     { "tier": "A", "minScore": 140000, "prize": 4200 },
     { "tier": "S", "minScore": 185000, "prize": 7000 }
-  ]
+  ],
+  "guildScoreNote": "길드 점수 = 명성×fameMult + 총 매력도 + 누적 수입×incomeRate + 발동 콤보 점수 합 + 보스 토벌 점수 합. 콤보 점수 = 재료 시설 중 가장 늦게 해금되는 등급의 comboByRank (3개짜리 콤보는 ×trioMult, 콤보에 \"score\" 를 적으면 그 값). 보스 점수 = 지역 순서대로 bossByRegion",
+  "guildScore": {
+    "fameMult": 2,
+    "incomeRate": 0.01,
+    "comboByRank": { "F": 40, "E": 150, "D": 500, "C": 1200, "B": 2500, "A": 4000, "S": 6000 },
+    "trioMult": 1.5,
+    "bossByRegion": [150, 2000, 6000, 15000, 30000]
+  }
 };

@@ -606,7 +606,7 @@ function comboDexHtml() {
         <div class="flex justify-between gap-1"><b>${cb.name}</b><span class="text-[10px] shrink-0">${act ? '🔗발동' : '💤미발동'}</span></div>
         <div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}</div>
         <div class="text-[10px]">${cb.description}</div>
-        <div class="text-[10px] text-[#2f8243]">수익 ×${b.incomeMult} • 매력 +${b.charmAdd} • 만족 +${b.satisfactionAdd}${b.statGainMult > 1 ? ` • 단련 ×${b.statGainMult}` : ''}</div></div>`;
+        <div class="text-[10px] text-[#2f8243]">수익 ×${b.incomeMult} • 매력 +${b.charmAdd} • 만족 +${b.satisfactionAdd}${b.statGainMult > 1 ? ` • 단련 ×${b.statGainMult}` : ''} • 🎖️ 길드 점수 +${fmt(comboScore(cb))}</div></div>`;
     }).join('')}</div>`;
 }
 
@@ -747,12 +747,13 @@ function renderRanking() {
 /* 🎖️ 길드 등급 기준 창 — 등급별 필요 점수 · 혜택, 지금 점수 내역 (HUD 등급 배지 · 랭킹 창에서 열림) */
 function openRankGuide() {
   SoundFX.click();
-  const sc = guildScore(), C = EVAL_CFG();
+  const sc = guildScore(), C = EVAL_CFG(), G = GS_CFG(), P = guildScoreParts();
   const parts = [
-    ['★', '명성 ×2', `${fmt(Math.floor(state.fame))} × 2`, Math.floor(state.fame * 2), '의뢰 · 토벌 · 평가 · 손님 만족으로 올라요'],
-    ['✨', '총 매력도', '', layoutStats.totalCharm, '시설 · 장식 · 선호 구역 · 강화'],
-    ['🔗', '발동 콤보 ×40', `${layoutStats.active.length} × 40`, layoutStats.active.length * 40, '시설을 알맞게 붙여 지으면 발동'],
-    ['⚔️', '보스 토벌 지역 ×120', `${clearedCount()} × 120`, clearedCount() * 120, '지역 보스를 처음 쓰러뜨리면 +120']
+    ['★', `명성 ×${G.fameMult}`, `${fmt(Math.floor(state.fame))} × ${G.fameMult}`, P.fame, '의뢰 · 토벌 · 평가 · 손님 만족으로 올라요'],
+    ['✨', '총 매력도', '', P.charm, '시설 · 장식 · 선호 구역 · 강화'],
+    ['💰', `누적 수입 ${Math.round(G.incomeRate * 100)}%`, `${fmt(Math.floor(state.totalGold || 0))}G`, P.income, '시설 수입 · 팁 · 보상으로 번 돈'],
+    ['🔗', '발동 콤보', `${layoutStats.active.length}개`, P.combo, `늦게 해금되는 시설 콤보일수록 높아요 (${fmt(G.comboByRank.F)} ~ ${fmt(G.comboByRank.S)}점, 3개짜리 ×${G.trioMult})`],
+    ['⚔️', '보스 토벌', `${clearedCount()}곳`, P.boss, `지역 보스 첫 토벌: ${G.bossByRegion.map(fmt).join(' · ')}점`]
   ];
   const maxP = Math.max(1, ...parts.map(p => p[3]));
   const rows = CONFIG_DATA.ranks.map((r, i) => {

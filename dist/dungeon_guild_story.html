@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>픽셀 길드</title>
-  <meta name="game-ver" content="20261204210243" />
+  <meta name="game-ver" content="20261205123133" />
   <!-- 📲 홈 화면에 추가하면 앱처럼 (주소창 없이 전체 화면) -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#38211b" />
@@ -727,7 +727,15 @@ window.GAME_DATA = {"config":{
     { "tier": "B", "minScore": 95000, "prize": 2700 },
     { "tier": "A", "minScore": 140000, "prize": 4200 },
     { "tier": "S", "minScore": 185000, "prize": 7000 }
-  ]
+  ],
+  "guildScoreNote": "길드 점수 = 명성×fameMult + 총 매력도 + 누적 수입×incomeRate + 발동 콤보 점수 합 + 보스 토벌 점수 합. 콤보 점수 = 재료 시설 중 가장 늦게 해금되는 등급의 comboByRank (3개짜리 콤보는 ×trioMult, 콤보에 \"score\" 를 적으면 그 값). 보스 점수 = 지역 순서대로 bossByRegion",
+  "guildScore": {
+    "fameMult": 2,
+    "incomeRate": 0.01,
+    "comboByRank": { "F": 40, "E": 150, "D": 500, "C": 1200, "B": 2500, "A": 4000, "S": 6000 },
+    "trioMult": 1.5,
+    "bossByRegion": [150, 2000, 6000, 15000, 30000]
+  }
 },"facilities":{
   "schemaVersion": 1,
   "facilities": [
@@ -6520,8 +6528,32 @@ const gmBonus = () => (state.gmType && GM_MAP[state.gmType] ? Object.assign({}, 
 const hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
 // 보스까지 토벌한 지역 수 (state.cleared 에는 단계 id 도 함께 들어 있음)
 const clearedCount = () => EXPEDITIONS_DATA.filter(r => state.cleared[r.id]).length;
+/* 길드 점수 설정 (data/config.js 의 guildScore) */
+const GS_CFG = () => Object.assign({ fameMult: 2, incomeRate: 0.01, comboByRank: { F: 40 }, trioMult: 1.5, bossByRegion: [] }, CONFIG_DATA.guildScore || {});
+const RANK_IDX = t => Math.max(0, CONFIG_DATA.ranks.findIndex(r => r.tier === t));
+// 콤보 점수: 재료 시설 중 가장 늦은 해금 등급 기준 (콤보에 score 가 있으면 그 값)
+function comboScore(c) {
+  if (c.score != null) return c.score;
+  const C = GS_CFG();
+  let best = 0;
+  (c.rule.requires || []).forEach(q => { const f = q.kind === 'id' && FAC_MAP[q.value]; if (f && f.unlock) best = Math.max(best, RANK_IDX(f.unlock.rank)); });
+  const base = C.comboByRank[CONFIG_DATA.ranks[best].tier] || 40;
+  return Math.round(base * ((c.rule.requires || []).length >= 3 ? C.trioMult : 1));
+}
+const bossScoreOf = i => GS_CFG().bossByRegion[i] || 120;
+function guildScoreParts() {
+  const C = GS_CFG();
+  return {
+    fame: Math.floor(state.fame * C.fameMult),
+    charm: layoutStats.totalCharm,
+    income: Math.floor((state.totalGold || 0) * C.incomeRate),
+    combo: layoutStats.active.reduce((s, a) => s + comboScore(a.combo), 0),
+    boss: EXPEDITIONS_DATA.reduce((s, r, i) => s + (state.cleared[r.id] ? bossScoreOf(i) : 0), 0)
+  };
+}
 function guildScore() {
-  return Math.floor(state.fame * 2 + layoutStats.totalCharm + layoutStats.active.length * 40 + clearedCount() * 120);
+  const p = guildScoreParts();
+  return Math.floor(p.fame + p.charm + p.income + p.combo + p.boss);
 }
 function rankingList() {
   const list = state.rivals.map(r => ({ name: r.name, score: Math.floor(r.score), me: false }));
@@ -12214,7 +12246,7 @@ function comboDexHtml() {
         <div class="flex justify-between gap-1"><b>${cb.name}</b><span class="text-[10px] shrink-0">${act ? '🔗발동' : '💤미발동'}</span></div>
         <div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}</div>
         <div class="text-[10px]">${cb.description}</div>
-        <div class="text-[10px] text-[#2f8243]">수익 ×${b.incomeMult} • 매력 +${b.charmAdd} • 만족 +${b.satisfactionAdd}${b.statGainMult > 1 ? ` • 단련 ×${b.statGainMult}` : ''}</div></div>`;
+        <div class="text-[10px] text-[#2f8243]">수익 ×${b.incomeMult} • 매력 +${b.charmAdd} • 만족 +${b.satisfactionAdd}${b.statGainMult > 1 ? ` • 단련 ×${b.statGainMult}` : ''} • 🎖️ 길드 점수 +${fmt(comboScore(cb))}</div></div>`;
     }).join('')}</div>`;
 }
 
@@ -12355,12 +12387,13 @@ function renderRanking() {
 /* 🎖️ 길드 등급 기준 창 — 등급별 필요 점수 · 혜택, 지금 점수 내역 (HUD 등급 배지 · 랭킹 창에서 열림) */
 function openRankGuide() {
   SoundFX.click();
-  const sc = guildScore(), C = EVAL_CFG();
+  const sc = guildScore(), C = EVAL_CFG(), G = GS_CFG(), P = guildScoreParts();
   const parts = [
-    ['★', '명성 ×2', `${fmt(Math.floor(state.fame))} × 2`, Math.floor(state.fame * 2), '의뢰 · 토벌 · 평가 · 손님 만족으로 올라요'],
-    ['✨', '총 매력도', '', layoutStats.totalCharm, '시설 · 장식 · 선호 구역 · 강화'],
-    ['🔗', '발동 콤보 ×40', `${layoutStats.active.length} × 40`, layoutStats.active.length * 40, '시설을 알맞게 붙여 지으면 발동'],
-    ['⚔️', '보스 토벌 지역 ×120', `${clearedCount()} × 120`, clearedCount() * 120, '지역 보스를 처음 쓰러뜨리면 +120']
+    ['★', `명성 ×${G.fameMult}`, `${fmt(Math.floor(state.fame))} × ${G.fameMult}`, P.fame, '의뢰 · 토벌 · 평가 · 손님 만족으로 올라요'],
+    ['✨', '총 매력도', '', P.charm, '시설 · 장식 · 선호 구역 · 강화'],
+    ['💰', `누적 수입 ${Math.round(G.incomeRate * 100)}%`, `${fmt(Math.floor(state.totalGold || 0))}G`, P.income, '시설 수입 · 팁 · 보상으로 번 돈'],
+    ['🔗', '발동 콤보', `${layoutStats.active.length}개`, P.combo, `늦게 해금되는 시설 콤보일수록 높아요 (${fmt(G.comboByRank.F)} ~ ${fmt(G.comboByRank.S)}점, 3개짜리 ×${G.trioMult})`],
+    ['⚔️', '보스 토벌', `${clearedCount()}곳`, P.boss, `지역 보스 첫 토벌: ${G.bossByRegion.map(fmt).join(' · ')}점`]
   ];
   const maxP = Math.max(1, ...parts.map(p => p[3]));
   const rows = CONFIG_DATA.ranks.map((r, i) => {
