@@ -6,11 +6,12 @@
 #   assets\battle\backgrounds\지역id.png  전투 배경 (320×180 권장)
 #   assets\battle\maps\지역id.png         토벌 지도 (320×200 권장, 아래 입구 → 위 보스)
 #   assets\battle\fx\몬스터id.png         그 몬스터 기술 이펙트 — 정사각형 프레임을 가로로 이어 붙인 띠 (예: 48×48 × 6장 = 288×48)
-#   assets\battle\cutins\이름.png         분기 평가 시상식 컷인 (eval_bg · award_rest · award_shop · award_combat · award_grand)
+#   assets\battle\fx\sk_영웅.png          영웅 고유 스킬 이펙트 (같은 48×48 × 6 띠) · assets\battle\skillicons\sk_영웅.png 스킬 아이콘 32×32
+#   assets\battle\cutins\이름.png        분기 평가 시상식 컷인 (eval_bg · award_rest · award_shop · award_combat · award_grand)
 # 프롬프트: assets\art_src\PROMPTS_BATTLE.md
 param([string]$Out = 'data\battleart.js')
 $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
-$kinds = 'monsters', 'backgrounds', 'maps', 'fx', 'cutins'
+$kinds = 'monsters', 'backgrounds', 'maps', 'fx', 'cutins', 'skillicons'
 $parts = @()
 $count = 0
 foreach ($k in $kinds) {

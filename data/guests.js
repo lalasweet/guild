@@ -8,7 +8,9 @@ GAME_DATA.guests = {
     { "id": "wanderer_m", "name": "방랑자 (남)", "sprite": "adv_wanderer_m", "hat": "hood", "pack": false, "long": false },
     { "id": "wanderer_f", "name": "방랑자 (여)", "sprite": "adv_wanderer_f", "hat": "hood", "pack": false, "long": true }
   ],
-  "peddler": { "name": "떠돌이 상인 모로", "sprite": "npc_peddler", "color": "#6b35a8", "hi": "#c28aff", "hair": "#e8e0d0", "hat": "feather", "pack": true, "firstDay": 8, "minGapDays": 6, "chancePerDay": 0.25, "staySec": 150, "offerCount": 3, "recipeCount": 2, "recipePriceBase": 400 },
+  "peddler": { "name": "떠돌이 상인 모로", "sprite": "npc_peddler", "color": "#6b35a8", "hi": "#c28aff", "hair": "#e8e0d0", "hat": "feather", "pack": true, "firstDay": 16, "minGapDays": 12, "chancePerDay": 0.13, "staySec": 150, "offerCount": 3, "recipeCount": 2, "recipePriceBase": 400, "recipeRankAhead": 0, "recipeRankPrice": 0.6 },
+  "lodgingNote": "🛎️ 숙박: 손님이 lodging 태그 + 잠자리(sleep) 시설(모험가 여관·고급 여관·천상의 휴양궁)을 쓰면 체크인 → days 일 더 머물며 extraNeeds 개 욕구를 더 채우고(돈을 더 씀), 체크인 때 만족도 +satIn · 체크아웃 때 숙박비(그 시설 수입 × roomMult)와 만족도 +satOut",
+  "lodging": { "days": 1, "extraNeeds": 2, "satIn": 10, "satOut": 12, "roomMult": 2, "chance": 0.7 },
   "clothColors": ["#5fbf6f", "#c94a46", "#3f7fd0", "#d9a12c", "#8a5539", "#7a45c2", "#2c8a8a", "#b8508a", "#5c6470", "#d8c4a0", "#e07a3a", "#4a5a9a"],
   "needIcons": {
     "drink": "🍺", "shop": "🛍️", "sleep": "💤", "quest": "📜", "bath": "♨️", "train": "⚔️",
@@ -88,7 +90,9 @@ GAME_DATA.guests = {
       "color": "#2c8a8a", "hi": "#8fe0d0", "hair": "#7a4a2e",
       "spendMult": 1.0, "hat": "hood", "pack": true,
       "weight": 3, "looks": ["adventurer_m", "adventurer_f", "wanderer_m", "wanderer_f"], "bases": ["hood", "bandana"],
-      "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#8a5539"],
+      "lodgingNote": "🛎️ 숙박: 손님이 lodging 태그 + 잠자리(sleep) 시설(모험가 여관·고급 여관·천상의 휴양궁)을 쓰면 체크인 → days 일 더 머물며 extraNeeds 개 욕구를 더 채우고(돈을 더 씀), 체크인 때 만족도 +satIn · 체크아웃 때 숙박비(그 시설 수입 × roomMult)와 만족도 +satOut",
+  "lodging": { "days": 1, "extraNeeds": 2, "satIn": 10, "satOut": 12, "roomMult": 2, "chance": 0.7 },
+  "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#8a5539"],
       "heroIntro": ["hero_finn"],
       "unlock": { "type": "satisfaction", "guestId": "warrior", "happy": 56 },
       "needs": { "train": 3, "quest": 2, "shop": 2, "drink": 2 }
@@ -279,7 +283,9 @@ GAME_DATA.guests = {
       "spendMult": 1.5, "hat": "hood", "pack": false,
       "weight": 1.5, "looks": ["wanderer_m", "wanderer_f"], "bases": ["elf"],
       "hairColors": ["#e8e0d0", "#f2bd41", "#5fbf6f", "#c97b3a"],
-      "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#d8c4a0"],
+      "lodgingNote": "🛎️ 숙박: 손님이 lodging 태그 + 잠자리(sleep) 시설(모험가 여관·고급 여관·천상의 휴양궁)을 쓰면 체크인 → days 일 더 머물며 extraNeeds 개 욕구를 더 채우고(돈을 더 씀), 체크인 때 만족도 +satIn · 체크아웃 때 숙박비(그 시설 수입 × roomMult)와 만족도 +satOut",
+  "lodging": { "days": 1, "extraNeeds": 2, "satIn": 10, "satOut": 12, "roomMult": 2, "chance": 0.7 },
+  "clothColors": ["#5fbf6f", "#2c8a8a", "#46503a", "#d8c4a0"],
       "heroIntro": ["hero_selene", "hero_finn"],
       "unlock": { "type": "satisfaction", "happy": 1050 },
       "needs": { "bath": 2, "shop": 2, "train": 2, "sleep": 1, "tag:nature": 1 }
@@ -313,7 +319,9 @@ GAME_DATA.guests = {
       "spendMult": 1.8, "hat": "none", "pack": false,
       "weight": 1, "looks": ["wanderer_f"], "bases": ["fairy"],
       "hairColors": ["#f2bd41", "#e8e0d0", "#b8508a", "#5fbf6f"],
-      "clothColors": ["#5fbf6f", "#b8508a", "#9ed4ff", "#d8c4a0"],
+      "lodgingNote": "🛎️ 숙박: 손님이 lodging 태그 + 잠자리(sleep) 시설(모험가 여관·고급 여관·천상의 휴양궁)을 쓰면 체크인 → days 일 더 머물며 extraNeeds 개 욕구를 더 채우고(돈을 더 씀), 체크인 때 만족도 +satIn · 체크아웃 때 숙박비(그 시설 수입 × roomMult)와 만족도 +satOut",
+  "lodging": { "days": 1, "extraNeeds": 2, "satIn": 10, "satOut": 12, "roomMult": 2, "chance": 0.7 },
+  "clothColors": ["#5fbf6f", "#b8508a", "#9ed4ff", "#d8c4a0"],
       "unlock": { "type": "satisfaction", "guestId": "elf", "happy": 18 },
       "needs": { "tag:nature": 2, "tag:mana": 2, "bath": 2 }
     },

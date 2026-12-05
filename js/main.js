@@ -9,6 +9,7 @@ function boot(tryLoad) {
   agents.length = 0;
   recomputeLayout({ silent: true });
   state.exclusives.forEach(e => { if (!e.away) spawnExclAgent(e); });
+  const kept = loaded ? restoreAgents(state.savedAgents) : 0;   // 💾 저장할 때 머물던 손님·용병·상인
   mercTimer = MERC_VISIT.firstSpawnSec;
   resizeCanvas();
   cam.zoom = viewW < 640 ? 1.0 : 1.5;
@@ -21,7 +22,7 @@ function boot(tryLoad) {
   if (loaded) state.muted = gameSettings.muted;
   syncSoundButtons();
   updateHUD(); updateDockBadges(); renderTutorial();
-  if (loaded) pushNews(`💾 ${state.guildName}의 저장 기록을 불러왔습니다. 어서 오세요, ${state.gmName || '길드장'}님!`);
+  if (loaded) pushNews(`💾 ${state.guildName}의 저장 기록을 불러왔습니다. 어서 오세요, ${state.gmName || '길드장'}님!${kept ? ` (머물던 손님 ${kept}명이 그대로 있어요)` : ''}`);
 }
 // 테스트·디버그용 핸들 (콘솔에서 __dgs.state 확인 가능)
 window.__dgs = { get state() { return state; }, cam, agents, get layout() { return layoutStats; }, get nav() { return nav; }, cellX, floorTop };

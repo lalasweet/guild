@@ -9,6 +9,14 @@ const TILE_W = G.tileW, TILE_H = G.tileH, COLS = G.cols, FLOORS = G.floors;
 const WORLD_W = G.leftMargin + COLS * TILE_W + G.rightMargin;
 const WORLD_H = G.skyH + FLOORS * TILE_H + G.bottomMargin;
 const FAC_MAP = {}; FACILITIES_DATA.facilities.forEach(f => { FAC_MAP[f.id] = f; });
+// 하루 비용 배율 (data/config.js time.dayCostMult): 시설 유지비 · 직원 급여를 불러올 때 한 번 곱해 둠
+(() => {
+  const k = (CONFIG_DATA.time || {}).dayCostMult ?? 1;
+  if (k === 1) return;
+  const sc = v => (v > 0 ? Math.max(1, Math.round(v * k)) : v);
+  FACILITIES_DATA.facilities.forEach(f => f.levels.forEach(l => { l.upkeep = sc(l.upkeep); }));
+  ((GAME_DATA.manage || {}).staff || []).forEach(s => s.levels.forEach(l => { l.wage = sc(l.wage); }));
+})();
 const DEC_MAP = {}; DECORATIONS_DATA.decorations.forEach(d => { DEC_MAP[d.id] = d; });
 const COMBO_MAP = {}; COMBO_DATA.combos.forEach(c => { COMBO_MAP[c.id] = c; });
 const EXP_MAP = {}; EXPEDITIONS_DATA.forEach(e => { EXP_MAP[e.id] = e; });
@@ -56,6 +64,7 @@ function newState() {
     run: 1, runCleared: false, trueEnd: false, playSec: 0, staff: {}, festival: null, heroRooms: {}, comboHints: {}, comboHintAt: -99,
     mercHappy: {}, mercLeft: {}, seenClasses: null,
     recipes: [], questClaimed: {}, questDoneAt: {},
+    awardWins: {}, rights: { v: 0, h: 0 }, savedAgents: null,   // 🏆 부문별 1위 횟수 · 🏗️ 증축 권리 단계 · 저장된 손님
     questActive: [], questPopup: [], questNextAt: 0,   // 레온이 가져온(맡은) 의뢰 · 아직 안 본 팝업 · 다음 의뢰 날짜
     nextUid: 2,
     tierIdx: 0,
@@ -65,7 +74,7 @@ function newState() {
     exclusives: [],
     nextExclId: 1,
     heroes: {},
-    rivals: RIVALS_DATA.map(r => ({ name: r.name, score: r.s0 })),
+    rivals: RIVALS_DATA.map(r => ({ name: r.name, score: 0, tier: r.tier })),
     halfYearGold: 0, totalGold: 0, guestsServed: 0,
     tutorial: 0,
     satV2: true,
@@ -76,7 +85,10 @@ function newState() {
 let state = newState();
 
 function saveGame() {
-  try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { /* 저장 불가 환경 */ }
+  try {
+    if (typeof serializeAgents === 'function') state.savedAgents = serializeAgents();   // 💾 머무는 손님도 함께 (sim.js)
+    localStorage.setItem(SAVE_KEY, JSON.stringify(state));
+  } catch (e) { /* 저장 불가 환경 */ }
 }
 function loadGame() {
   try {
@@ -113,6 +125,14 @@ function loadGame() {
     state.placements = state.placements.filter(p => (p.kind === 'facility' ? FAC_MAP[p.defId] : DEC_MAP[p.defId]));
     state.placements.forEach(p => { if (p.kind === 'facility') p.level = clamp(p.level | 0, 1, FAC_MAP[p.defId].levels.length); });
     if (!state.open[GROUND]) state.open[GROUND] = { l: G.initialColLeft, r: G.initialColRight };
+    // 증축 권리 도입 전 세이브: 이미 넓힌 만큼의 권리는 가진 것으로
+    if (!s.rights) {
+      const extraF = state.open.filter(Boolean).length - (G.initialOpenFloors || [GROUND]).length;
+      const maxW = Math.max(...state.open.filter(Boolean).map(o => o.r - o.l + 1));
+      const hStep = ((CONFIG_DATA.rights || {}).hStep) || 2;
+      state.rights = { v: Math.max(0, extraF), h: Math.max(0, Math.ceil((maxW - (G.initialColRight - G.initialColLeft + 1)) / hStep)) };
+    }
+    if (!state.awardWins || typeof state.awardWins !== 'object') state.awardWins = {};
     // 구버전 세이브 보정: 운 능력치 · 영웅 상태 필드
     state.exclusives.forEach(e => {
       e.away = false;
@@ -177,11 +197,14 @@ function isUnlocked(item) {
   if (u.type === 'mercSat') return mercHappyOf(u.cls) >= (u.happy || 1);
   if (u.type === 'merchant') return !!(state.bought && state.bought[item.id]);
   if (u.type === 'quest') return !!(state.questClaimed && state.questClaimed[u.questId]);
+  if (u.type === 'award') return !!(state.awardWins && state.awardWins[u.stat]);
   return true;
 }
 function lockReason(item) {
   if ((state.run || 1) < minRunOf(item.id)) return `🔁 ${minRunOf(item.id)}회차부터 등장`;
   const u = item.unlock || {};
+  if (u.type === 'award') { const s = GUILD_STATS.find(x => x[0] === u.stat) || ['', '🏆', u.stat]; return `🏆 분기 시상식 ${s[1]}${s[2]} 부문 1위 시 해금`; }
+  if (u.type === 'merchant' && u.rank && state.tierIdx < tierIdxOf(u.rank)) return `🧳 떠돌이 상인이 협회 ${u.rank}등급 이상 길드에게 판매`;
   if (u.type === 'rank') return `협회 ${u.rank}등급 달성 시 해금`;
   if (u.type === 'expedition') return `토벌 「${EXP_MAP[u.expeditionId] ? EXP_MAP[u.expeditionId].name : u.expeditionId}」 보스 토벌 시 해금`;
   if (u.type === 'guest') {
@@ -235,11 +258,15 @@ const clearedCount = () => EXPEDITIONS_DATA.filter(r => state.cleared[r.id]).len
 const GS_CFG = () => Object.assign({ fameMult: 2, incomeRate: 0.01, comboByRank: { F: 40 }, trioMult: 1.5, bossByRegion: [] }, CONFIG_DATA.guildScore || {});
 const RANK_IDX = t => Math.max(0, CONFIG_DATA.ranks.findIndex(r => r.tier === t));
 // 콤보 점수: 재료 시설 중 가장 늦은 해금 등급 기준 (콤보에 score 가 있으면 그 값)
-function comboScore(c) {
-  if (c.score != null) return c.score;
-  const C = GS_CFG();
+// 콤보 등급 = 재료 시설 중 가장 늦게 해금되는 등급 (0=F) — 점수 · 떠돌이 상인 레시피 판매 등급에 씀
+function comboRankIdx(c) {
   let best = 0;
   (c.rule.requires || []).forEach(q => { const f = q.kind === 'id' && FAC_MAP[q.value]; if (f && f.unlock) best = Math.max(best, RANK_IDX(f.unlock.rank)); });
+  return best;
+}
+function comboScore(c) {
+  if (c.score != null) return c.score;
+  const C = GS_CFG(), best = comboRankIdx(c);
   const base = C.comboByRank[CONFIG_DATA.ranks[best].tier] || 40;
   return Math.round(base * ((c.rule.requires || []).length >= 3 ? C.trioMult : 1));
 }
@@ -258,22 +285,31 @@ function guildScore() {
   const p = guildScoreParts();
   return Math.floor(p.fame + p.charm + p.income + p.combo + p.boss);
 }
+// 라이벌 이름 앞에 수준 표시 (🌱초보 · ⚖️중수 · 👑고수)
+const rivalLabel = r => { const t = ((GAME_DATA.rivals.tiers || {})[r.tier] || '').split(' ')[0]; return t ? t + ' ' + r.name : r.name; };
 function rankingList() {
-  const list = state.rivals.map(r => ({ name: r.name, score: Math.floor(r.score), me: false }));
+  const list = state.rivals.map(r => ({ name: rivalLabel(r), score: Math.floor(r.score), me: false }));
   list.push({ name: state.guildName, score: guildScore(), me: true });
   list.sort((a, b) => b.score - a.score);
   return list;
 }
 const myPosition = () => rankingList().findIndex(r => r.me) + 1;
-/* 라이벌 길드 점수 (data/rivals.js): s0 + a × 일수^curve, 매일 ±jitter 흔들림
+/* 라이벌 길드 (data/rivals.js): 값 = 기준선(a × 일수^b) × 배율, 배율은 start → end 로 tau 일에 걸쳐 바뀜
+   점수(협회 순위)와 부문 스탯(시상식)을 매일 갱신, ±jitter 흔들림
    fresh = true 면 흔들림 없이 공식값 (세이브 불러올 때 · 데이터에 없는 이름이면 목록을 새로 맞춤) */
+const rivalRef = (k, day) => { const f = (GAME_DATA.rivals.ref || {})[k] || { a: 1, b: 1 }; return f.a * Math.pow(Math.max(1, day), f.b); };
+const rivalMult = (d, day) => (d.end ?? 1) + ((d.start ?? 1) - (d.end ?? 1)) * Math.exp(-Math.max(0, day) / (d.tau || 300));
 function refreshRivals(day, fresh) {
-  const R = GAME_DATA.rivals, curve = R.curve || 1.25, jit = R.jitter ?? 0.03;
+  const R = GAME_DATA.rivals, jit = R.jitter ?? 0.03;
   const names = RIVALS_DATA.map(r => r.name).join('|');
-  if (!Array.isArray(state.rivals) || state.rivals.map(r => r.name).join('|') !== names) state.rivals = RIVALS_DATA.map(r => ({ name: r.name, score: r.s0 }));
+  if (!Array.isArray(state.rivals) || state.rivals.map(r => r.name).join('|') !== names) state.rivals = RIVALS_DATA.map(r => ({ name: r.name, score: 0 }));
+  const shake = () => (fresh ? 1 : 1 + (Math.random() * 2 - 1) * jit);
   state.rivals.forEach((r, i) => {
-    const d = RIVALS_DATA[i], base = d.s0 + d.a * Math.pow(Math.max(0, day), curve);
-    r.score = Math.round(base * (fresh ? 1 : 1 + (Math.random() * 2 - 1) * jit));
+    const d = RIVALS_DATA[i], m = rivalMult(d, day);
+    r.tier = d.tier;
+    r.score = Math.round(rivalRef('score', day) * m * shake());
+    r.stats = {};
+    GUILD_STATS.forEach(([k]) => { r.stats[k] = Math.round(rivalRef(k, day) * m * ((d.bias || {})[k] ?? 1) * shake()); });
   });
 }
 const exclCapacity = () => 2 + state.tierIdx;
@@ -389,13 +425,13 @@ function findPath(fromFloor, fromX, toFloor, toX) {
 /* =========================================================================
    7. 레이아웃 분석: 구역 보너스 · 장식 오라 · 콤보 · 매력도
    ========================================================================= */
-let layoutStats = { perPlacement: new Map(), active: [], totalCharm: 0, unreachable: [], guild: { rest: 0, shop: 0, combat: 0 } };
-/* 길드 스탯 (휴식 · 쇼핑 · 전투) — 지은 시설의 guildStats 합계. 강화할수록 +levelBonus(기본 25%)씩
+let layoutStats = { perPlacement: new Map(), active: [], totalCharm: 0, unreachable: [], guild: { rest: 0, shop: 0, combat: 0, fun: 0 } };
+/* 길드 스탯 (휴식 · 쇼핑 · 전투 · 유희) — 지은 시설의 guildStats 합계. 강화할수록 +levelBonus(기본 25%)씩
    평가·의뢰(퀘스트) 조건에 쓰임 (data/quests.js 의 guildStats 설정) */
-const GUILD_STATS = [['rest', '🛏️', '휴식'], ['shop', '🛍️', '쇼핑'], ['combat', '⚔️', '전투']];
+const GUILD_STATS = [['rest', '🛏️', '휴식'], ['shop', '🛍️', '쇼핑'], ['combat', '⚔️', '전투'], ['fun', '🎭', '유희']];
 function calcGuildStats() {
   const lb = ((GAME_DATA.quests || {}).guildStats || {}).levelBonus ?? 0.25;
-  const g = { rest: 0, shop: 0, combat: 0 };
+  const g = { rest: 0, shop: 0, combat: 0, fun: 0 };
   state.placements.forEach(p => {
     if (p.kind !== 'facility') return;
     const gs = FAC_MAP[p.defId].guildStats; if (!gs) return;

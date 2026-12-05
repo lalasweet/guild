@@ -6,8 +6,8 @@ $root = (Resolve-Path (Join-Path $PSScriptRoot '..')).Path
 Add-Type -Path (Join-Path $PSScriptRoot 'ArtCut.cs') -ReferencedAssemblies System.Drawing
 $src = Join-Path $root 'assets\art_src'
 $out = Join-Path $root 'assets\battle'
-'monsters', 'backgrounds', 'maps', 'fx', 'cutins' | ForEach-Object { New-Item -ItemType Directory -Force (Join-Path $out $_) | Out-Null }
-function Find-Sheet($name) { foreach ($ext in 'png', 'jpg', 'jpeg', 'webp') { $f = Join-Path $src "$name.$ext"; if (Test-Path $f) { return $f } }; return $null }
+'monsters', 'backgrounds', 'maps', 'fx', 'cutins', 'skillicons' | ForEach-Object { New-Item -ItemType Directory -Force (Join-Path $out $_) | Out-Null }
+function Find-Sheet($name) { foreach ($ext in 'png', 'jpg', 'jpeg', 'jfif', 'webp') { $f = Join-Path $src "$name.$ext"; if (Test-Path $f) { return $f } }; return $null }
 function Save-Art($px, $kind, $id) { $px.Save((Join-Path $out "$kind\$id.png")); "  $kind\$id.png  $($px.W)x$($px.H)" }
 
 # ── 배경·지도: 마젠타 구분선으로 칸 찾기 → 검은 테두리 벗기기 → 비율 맞춰 축소
@@ -92,6 +92,17 @@ Cut-Sprites 'battle_mong04' 3 1 @(@{ kind = 'monsters'; id = 'flying_tome'; h = 
 Cut-Fx 'battle_skill01' 0 0 0 0 4 @('slime_knight', 'king_slime', 'goblin_shaman', 'goblin_chief') 60
 Cut-Fx 'battle_skill02' 0 0 0 0 4 @('crystal_scorpion', 'crystal_golem', 'orc_brawler', 'minotaur') 60
 Cut-Fx 'battle_skill03' 22 37 -22 -44 2 @('ghost_librarian', 'lich_lord') 42
+"🌟 영웅 고유 스킬 이펙트 · 아이콘"
+Cut-Fx 'hero_skill01' 0 0 0 0 4 @('sk_artus', 'sk_garm', 'sk_brann', 'sk_selene') 90
+Cut-Fx 'hero_skill02' 0 0 0 0 4 @('sk_finn', 'sk_orka', 'sk_lyra', 'sk_ignis') 85
+Cut-Fx 'hero_skill03' 0 0 0 0 4 @('sk_freya', 'sk_amelia', 'sk_theodor', 'sk_mika') 60
+Cut-Fx 'hero_skill04' 0 0 0 0 3 @('sk_bark', 'sk_ling', 'sk_dorgan') 60
+"🗡️ 용병·영웅 일반 공격 · 치유 · 투사체"
+Cut-Fx 'unit_attack01' 0 0 0 0 4 @('atk_sword', 'atk_axe', 'atk_arrow', 'atk_magic') 80
+Cut-Fx 'unit_attack02' 0 0 0 0 4 @('atk_mace', 'atk_fist', 'atk_fist_fin', 'heal_cleric') 70
+Cut-Fx 'unit_attack03' 0 0 0 0 2 @('proj_arrow', 'proj_orb') 80
+$ic = @('sk_artus', 'sk_garm', 'sk_brann', 'sk_selene', 'sk_finn', 'sk_orka', 'sk_lyra', 'sk_ignis', 'sk_freya', 'sk_amelia', 'sk_theodor', 'sk_mika', 'sk_bark', 'sk_ling', 'sk_dorgan') | ForEach-Object { @{ kind = 'skillicons'; id = $_; box = 32 } }
+Cut-Sprites 'hero_icon01' 4 4 $ic
 "🏆 시상식 트로피"
 Cut-Sprites 'award_01' 2 2 @(@{ kind = 'cutins'; id = 'award_rest'; box = 64 }, @{ kind = 'cutins'; id = 'award_shop'; box = 64 }, @{ kind = 'cutins'; id = 'award_combat'; box = 64 }, @{ kind = 'cutins'; id = 'award_grand'; box = 64 })
 "✅ 끝 — 이제 tools\embed_battle_art.ps1 을 실행하세요"

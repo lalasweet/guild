@@ -1,7 +1,7 @@
 GAME_DATA.combos = {
   "schemaVersion": 1,
   "hintNote": "💡 콤보 힌트: 시설·장식을 지을 때 chance 확률로, 마지막 힌트 뒤 cooldownDays 일이 지났으면 그 시설이 들어가는 미발견 콤보 하나를 손님이 귀띔",
-  "hint": { "chance": 0.75, "cooldownDays": 0.5 },
+  "hint": { "chance": 0.75, "cooldownDays": 1 },
   "combos": [
     {
       "id": "warm_rooms_above_bath",
@@ -697,6 +697,37 @@ GAME_DATA.combos = {
       },
       "bonuses": { "incomeMult": 1.4, "charmAdd": 60, "satisfactionAdd": 30, "statGainMult": 1.1 },
       "discoveryReward": { "gold": 700, "fame": 60 }
-    }
-  ]
+    },
+    {
+      "id": "cards_and_ale",
+      "name": "카드와 맥주",
+      "description": "선술집 옆 카드 살롱 — 한 잔 걸치고 한 판, 한 판 지고 또 한 잔!",
+      "rule": { "type": "adjacent_horizontal", "requires": [{ "kind": "id", "value": "card_salon" }, { "kind": "id", "value": "tavern" }], "orderMatters": false, "requiredZone": null },
+      "bonuses": { "incomeMult": 1.12, "charmAdd": 10, "satisfactionAdd": 8, "statGainMult": 1 },
+      "discoveryReward": { "gold": 300, "fame": 15 }
+    },
+    {
+      "id": "repair_forge_line",
+      "name": "수리·단조 라인",
+      "description": "부러진 검은 대장간에서 다시 벼리고, 수리소에서 손잡이까지 새로! 장비가 새것처럼.",
+      "rule": { "type": "adjacent_horizontal", "requires": [{ "kind": "id", "value": "repair_shop" }, { "kind": "id", "value": "blacksmith" }], "orderMatters": false, "requiredZone": null },
+      "bonuses": { "incomeMult": 1.15, "charmAdd": 10, "satisfactionAdd": 6, "statGainMult": 1.2 },
+      "discoveryReward": { "gold": 500, "fame": 20 }
+    },
+    {
+      "id": "festival_street",
+      "name": "축제의 거리",
+      "description": "곡예단 천막과 바드 공연장이 한 층에 — 길드가 매일 축제 분위기!",
+      "rule": { "type": "same_floor", "requires": [{ "kind": "id", "value": "circus_tent" }, { "kind": "id", "value": "bard_stage" }], "orderMatters": false, "requiredZone": null },
+      "bonuses": { "incomeMult": 1.18, "charmAdd": 18, "satisfactionAdd": 12, "statGainMult": 1 },
+      "discoveryReward": { "gold": 1200, "fame": 35 }
+    },
+    {
+      "id": "stargazer_spa",
+      "name": "별빛 노천탕",
+      "description": "휴양궁 지붕 위 관측탑 — 온천에 몸을 담그고 별똥별을 세는 최고의 밤.",
+      "rule": { "type": "vertical_stack", "requires": [{ "kind": "id", "value": "star_observatory" }, { "kind": "id", "value": "celestial_spa" }], "orderMatters": false, "requiredZone": null },
+      "bonuses": { "incomeMult": 1.2, "charmAdd": 25, "satisfactionAdd": 18, "statGainMult": 1 },
+      "discoveryReward": { "gold": 3000, "fame": 60 }
+    }  ]
 };

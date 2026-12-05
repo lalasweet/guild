@@ -14,7 +14,36 @@ function horizontalDigCost(floor) { const ex = CONFIG_DATA.excavation; return ex
 // 공사 종류 이름: 지상 2F~ = 증축, 1F = 부지 매입, 지하 = 굴착
 const digVerb = floor => (isAboveGround(floor) ? '증축' : floor === GROUND ? '부지 매입' : '굴착');
 const digIcon = floor => (isAboveGround(floor) ? '🏗️' : floor === GROUND ? '🏡' : '⛏️');
+/* 🏗️ 증축 권리 (data/config.js rights) — v: 새 층(위·아래) 몇 개까지 · h: 층 너비를 몇 단계까지 넓힐 수 있는지 */
+const RIGHTS = Object.assign({ vertical: [], horizontal: [], hStep: 2 }, CONFIG_DATA.rights || {});
+const BASE_W = () => G.initialColRight - G.initialColLeft + 1;
+const rightsOf = () => (state.rights = state.rights || { v: 0, h: 0 });
+const extraFloors = () => state.open.filter(Boolean).length - (G.initialOpenFloors || [GROUND]).length;
+const maxWidthNow = () => BASE_W() + rightsOf().h * RIGHTS.hStep;
+const rightCost = k => (k === 'v' ? RIGHTS.vertical : RIGHTS.horizontal)[rightsOf()[k]];
+const rightName = k => (k === 'v' ? '🏗️ 상하 증축 권리' : '↔️ 좌우 확장 권리');
+function buyRight(k) {
+  const c = rightCost(k);
+  if (c == null) { showToast('더 살 수 있는 권리가 없어요'); return false; }
+  if (state.gold < c) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return false; }
+  state.gold -= c; rightsOf()[k]++;
+  SoundFX.fanfare();
+  pushNews(`📜 협회에서 ${rightName(k)} ${rightsOf()[k]}단계를 샀습니다 (-${fmt(c)}G). ${k === 'v' ? `이제 새 층을 ${rightsOf().v}개까지 열 수 있어요.` : `이제 층 너비를 ${maxWidthNow()}칸까지 넓힐 수 있어요.`}`);
+  saveGame();
+  return true;
+}
+// 이 공사에 권리가 더 필요한지: 'v' · 'h' · null
+function rightNeeded(di) {
+  if (di.type === 'up' || di.type === 'down') return extraFloors() >= rightsOf().v ? 'v' : null;
+  const o = state.open[di.floor];
+  return Math.max(o.r, di.r) - Math.min(o.l, di.l) + 1 > maxWidthNow() ? 'h' : null;
+}
 function digInfo(floor, col) {
+  const di = digInfoRaw(floor, col);
+  if (di) di.needRight = rightNeeded(di);
+  return di;
+}
+function digInfoRaw(floor, col) {
   const o = state.open[floor];
   // 지상층은 바로 아래층이 받치고 있는 칸까지만 넓히거나 올릴 수 있음
   const below = isAboveGround(floor) ? state.open[floor + 1] : null;
@@ -36,6 +65,7 @@ function digInfo(floor, col) {
   return null;
 }
 function doDig(di) {
+  if (rightNeeded(di)) { SoundFX.error(); showToast(`${rightName(rightNeeded(di))}를 먼저 사야 해요`); return; }
   if (state.gold < di.cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return; }
   state.gold -= di.cost;
   state.tutDug = true;   // 튜토리얼 '넓히기' 단계
@@ -64,11 +94,22 @@ function openDigConfirm(di) {
       <div class="text-[11px] text-[#5c3626]">${z.desc}</div>
       <div class="text-[11px]">${di.type === 'down' || di.type === 'up' ? `새 층을 개방합니다 (${di.r - di.l + 1}칸).` : `${di.r - di.l + 1}칸을 넓힙니다.`}</div>
       ${isAboveGround(di.floor) ? '<div class="text-[10px] text-[#8a5539]">🏗️ 지상층은 바로 아래층이 받치는 칸까지만 넓힐 수 있어요</div>' : ''}
-      <div class="font-bold text-sm">비용: ${fmt(di.cost)}G <span class="text-[10px] font-normal">(보유 ${fmt(state.gold)}G)</span></div>
+      <div class="font-bold text-sm">공사비: ${fmt(di.cost)}G <span class="text-[10px] font-normal">(보유 ${fmt(state.gold)}G)</span></div>
     </div>
-    <div class="flex gap-2"><button class="px-btn px-btn-gold flex-1 py-1.5" ${state.gold < di.cost ? 'disabled' : ''} onclick="DG.confirmDig()">${digIcon(di.floor)} ${digVerb(di.floor)}하기</button>
+    ${rightsHtml(di)}
+    <div class="flex gap-2"><button class="px-btn px-btn-gold flex-1 py-1.5" ${state.gold < di.cost || di.needRight ? 'disabled' : ''} onclick="DG.confirmDig()">${digIcon(di.floor)} ${digVerb(di.floor)}하기</button>
     <button class="px-btn flex-1 py-1.5" onclick="closeModal()">취소</button></div>`);
   pendingDig = di;
+}
+// 권리 안내 · 구매 버튼 (공사 확인 창)
+function rightsHtml(di) {
+  const r = rightsOf(), k = di.needRight || (di.type === 'side' ? 'h' : 'v'), c = rightCost(k);
+  const now = k === 'v' ? `새 층 ${extraFloors()}/${r.v}개 사용` : `층 너비 최대 ${maxWidthNow()}칸 (처음 ${BASE_W()}칸)`;
+  if (!di.needRight) return `<div class="text-[10px] text-[#5c3626] px-1">📜 ${rightName(k)} ${r[k]}단계 • ${now}</div>`;
+  return `<div class="px-card p-2 space-y-1 ring-2 ring-[#e0a83a]"><div class="text-[11px] font-bold">📜 ${rightName(k)}가 필요해요</div>
+    <div class="text-[10px]">${k === 'v' ? '새 층을 열려면 협회의 증축 허가(권리)를 먼저 사야 해요.' : `이 층은 지금 권리로는 ${maxWidthNow()}칸까지만 넓힐 수 있어요.`} 지금 ${r[k]}단계 • ${now}</div>
+    ${c == null ? '<div class="text-[10px] font-bold">더 이상 살 수 있는 권리가 없어요</div>'
+      : `<button class="px-btn px-btn-purple w-full py-1 text-[11px]" ${state.gold < c ? 'disabled' : ''} onclick="DG.buyRight('${k}')">📜 ${r[k] + 1}단계 권리 사기 — ${fmt(c)}G</button>`}</div>`;
 }
 let pendingDig = null;
 

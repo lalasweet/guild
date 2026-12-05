@@ -44,8 +44,15 @@ const BalanceSim = (() => {
     const opts = [];
     for (let f = 0; f < FLOORS; f++) for (let c = 0; c < COLS; c++) { const di = digInfo(f, c); if (di) opts.push(di); }
     opts.sort((a, b) => a.cost - b.cost);
+    // 🏗️ 증축 권리가 필요하면 (권리값 + 공사비)를 함께 따져서 권리부터 삼
+    const total = d => d.cost + (d.needRight && typeof rightCost === 'function' ? (rightCost(d.needRight) ?? Infinity) : 0);
+    opts.sort((a, b) => total(a) - total(b));
     const di = opts[0];
-    if (di && state.gold >= di.cost + 300) { doDig(di); return true; }
+    if (di && state.gold >= total(di) + 300) {
+      if (di.needRight) { if (!buyRight(di.needRight)) return false; spent.rights += 1; }
+      const d2 = digInfo(di.floor, di.l);
+      if (d2 && !d2.needRight) { doDig(d2); return true; }
+    }
     return false;
   }
   const builtCount = id => state.placements.filter(p => p.defId === id).length;
@@ -106,7 +113,7 @@ const BalanceSim = (() => {
     }
     return false;
   }
-  const spent = { gear: 0, room: 0 };
+  const spent = { gear: 0, room: 0, rights: 0 };
   // 영웅: 고용 제안이 뜨면 돈이 있을 때 제안 · 첫 방문/합류 시간 기록
   const heroLog = {};
   function heroes() {
@@ -137,7 +144,7 @@ const BalanceSim = (() => {
 
   // ── 실행 ──
   async function run(opts = {}) {
-    const maxMin = opts.minutes || 180, checkpoints = opts.checkpoints || [5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180].filter(m => m <= maxMin);
+    const maxMin = opts.minutes || 180, checkpoints = opts.checkpoints || [5, 10, 15, 20, 30, 45, 60, 90, 120, 150, 180, 210, 240, 300, 360, 420, 480].filter(m => m <= maxMin);
     window.saveGame = () => {};
     window.BALANCE_SIM = true;   // 해금 팝업(게임 일시정지) 끄기
     // 회차 기록(meta)도 실제 저장소에 쓰지 않음 — 끝나면 원래 값으로 되돌림
@@ -146,7 +153,11 @@ const BalanceSim = (() => {
     state = newState(); state.gmType = opts.gmType || GAME_DATA.guildmasters.types[0].id; state.tutorial = -1; state.muted = true; state.run = opts.run || 1;
     agents.length = 0;
     boot(false); hideTitle(); setSpeed(1);
-    Object.keys(heroLog).forEach(k => delete heroLog[k]); Object.keys(questLog).forEach(k => delete questLog[k]); spent.gear = 0; spent.room = 0;
+    Object.keys(heroLog).forEach(k => delete heroLog[k]); Object.keys(questLog).forEach(k => delete questLog[k]); spent.gear = 0; spent.room = 0; spent.rights = 0;
+    // 🏆 시상식 결과 기록 (분 · 부문 · 순위)
+    const evals = [], qe = window.quarterEvaluation;
+    window.quarterEvaluation = d => { const r = qe(d); evals.push({ 분: Math.round(realMinutes()), 일: d, 부문: r.awards[0] ? r.awards[0].k : r.kind, 순위: r.awards[0] ? r.awards[0].place : null, 협회순위: r.kind === 'total' ? r.pos : null, 해금: r.awards[0] && r.awards[0].unlock ? r.awards[0].unlock.join(',') : '' }); return r; };
+    let lodgeIn = 0; const ci = window.checkIn; if (ci) window.checkIn = (a, p) => { lodgeIn++; return ci(a, p); };
     const rows = [], DT = 0.1, rankAt = {}, classAt = {}, unlockAt = {}, stageAt = {};
     let next = 0, thinkT = 0, steps = 0;
     const list = unlockables();
@@ -168,7 +179,8 @@ const BalanceSim = (() => {
           만족손님: happyTotal(), 다녀간손님: leftTotal(), 평균만족: Math.round(avgSat() || 0), 지은시설: state.placements.filter(p => p.kind === 'facility' && !isTransit(p)).length,
           층: state.open.filter(Boolean).length, 토벌: clearedCount(), 토벌단계: Object.values(STAGE_MAP).filter(s => state.cleared[s.id]).length,
           토벌대: (() => { const p = state.exclusives.map(powerOf).sort((a, b) => b - a).slice(0, 3); return p.length ? Math.round(p.reduce((s, v) => s + v, 0) / p.length) : 0; })(), 용병: state.exclusives.length,
-          의뢰: Object.keys(state.questClaimed || {}).length, 레시피: (state.recipes || []).length, 길드스탯: layoutStats.guild ? `휴${Math.round(layoutStats.guild.rest)}/쇼${Math.round(layoutStats.guild.shop)}/전${Math.round(layoutStats.guild.combat)}` : ''
+          의뢰: Object.keys(state.questClaimed || {}).length, 레시피: (state.recipes || []).length, 길드스탯: layoutStats.guild ? `휴${Math.round(layoutStats.guild.rest)}/쇼${Math.round(layoutStats.guild.shop)}/전${Math.round(layoutStats.guild.combat)}/유${Math.round(layoutStats.guild.fun || 0)}` : '',
+          raw: { day: state.time, score: guildScore(), rest: layoutStats.guild.rest, shop: layoutStats.guild.shop, combat: layoutStats.guild.combat, fun: layoutStats.guild.fun || 0 }
         });
         if (opts.probe) rows[rows.length - 1].probe = opts.probe();   // 추가로 보고 싶은 값 (콘솔에서 함수로 넘김)
         next++;
@@ -176,8 +188,9 @@ const BalanceSim = (() => {
       if (steps % 400 === 0) await new Promise(r => setTimeout(r, 0));
     }
     setSpeed(0); window.BALANCE_SIM = false;
+    window.quarterEvaluation = qe; if (ci) window.checkIn = ci;
     if (metaBackup) { Object.keys(meta).forEach(k => delete meta[k]); Object.assign(meta, metaBackup); }
-    return { rows, rankAt, stageAt, spent: Object.assign({}, spent), heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), quests: Object.assign({}, questLog), unlockAt, staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
+    return { rows, evals, lodgeIn, rights: Object.assign({}, state.rights), rankAt, stageAt, spent: Object.assign({}, spent), heroes: Object.assign({}, heroLog), classAt: Object.assign({}, classAt), quests: Object.assign({}, questLog), unlockAt, staff: Object.assign({}, state.staff), festivals: state.festival ? 1 : 0 };
   }
   return { run };
 })();

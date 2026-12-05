@@ -191,3 +191,126 @@ Bottom-right: the grand prize, a tall ornate golden cup with a gem and laurel wr
 Simple bold shapes, thick dark outlines, flat colors with a limited palette, retro pixel-art game look, no text, no letters, no numbers.
 ```
 - 순서대로 `cutins\award_rest` · `award_shop` · `award_combat` · `award_grand`
+
+---
+
+## 🌟 영웅 고유 스킬 이펙트 (가로 6프레임 띠, 마젠타 배경)
+
+영웅 15명이 각자 스킬 하나씩 가져요. 이펙트는 **맞는 적 위**(공격 스킬) 또는 **아군 위**(회복·버프 스킬)에 떠요. 그림이 없으면 코드 이펙트가 나와요.
+뽑은 시트는 `hero_skill01.png` ~ `hero_skill04.png` 로 저장 → `tools\cut_battle_art.ps1` → `tools\embed_battle_art.ps1`.
+
+### 시트 H01 — 성광의 방패 · 피의 광란 · 불굴의 요새 · 그림자 화살비
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A sprite sheet of four separate visual-effect animations, one per row, four rows. Each row is 6 square frames in a line, left to right, showing the effect start, grow to its biggest moment, then fade out. The whole background, all gaps and the border are solid pure magenta (#FF00FF). Every frame is centered on the same point.
+Row 1: a holy shield blessing, a golden translucent heater shield of light forming with radiant rays and a soft dome, then sparkling away.
+Row 2: a blood frenzy axe strike, a huge crimson X-shaped slash with dark red splatter streaks and a red flash.
+Row 3: an iron fortress stance, a heavy silver stone wall barrier rising from the ground with metal rivets and a steel-blue glow ring.
+Row 4: a rain of shadow arrows, several dark green-black arrows with glowing green trails falling diagonally and stabbing in with small puffs.
+Simple bold shapes, thick dark outlines, flat bright colors, retro pixel-art game effect, no text, no characters.
+```
+
+### 시트 H02 — 순풍 · 사냥꾼의 일격 · 별빛 운석 · 업화 폭발
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A sprite sheet of four separate visual-effect animations, one per row, four rows. Each row is 6 square frames in a line, left to right, showing the effect start, grow to its biggest moment, then fade out. The whole background, all gaps and the border are solid pure magenta (#FF00FF). Every frame is centered on the same point.
+Row 1: a tailwind buff, swirling mint-green wind ribbons spiraling upward with a few green leaves.
+Row 2: a hunter's finishing shot, a single heavy brown arrow piercing in with a wolf-fang shaped white impact flash and claw marks.
+Row 3: a starlight meteor, a violet and white star falling from the top and exploding into a purple starburst with tiny stars.
+Row 4: an inferno explosion, a pillar of orange and yellow fire erupting from the ground into a big flame burst with embers.
+Simple bold shapes, thick dark outlines, flat bright colors, retro pixel-art game effect, no text, no characters.
+```
+
+### 시트 H03 — 절대 영도 · 성녀의 기도 · 부활의 기적 · 꽃잎 축복
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A sprite sheet of four separate visual-effect animations, one per row, four rows. Each row is 6 square frames in a line, left to right, showing the effect start, grow to its biggest moment, then fade out. The whole background, all gaps and the border are solid pure magenta (#FF00FF). Every frame is centered on the same point.
+Row 1: an absolute zero freeze, pale blue ice crystals growing into a jagged ice block with frost snowflakes, then shattering.
+Row 2: a saint's prayer heal, soft cream-yellow light falling from above with white feathers and small green plus signs rising.
+Row 3: a miracle of resurrection, a golden pillar of light descending with angel wings of light opening and a bright halo.
+Row 4: a petal blessing, pink cherry blossom petals swirling in a ring and bursting outward with small hearts of light.
+Simple bold shapes, thick dark outlines, flat bright colors, retro pixel-art game effect, no text, no characters.
+```
+
+### 시트 H04 — 패왕 연권 · 선풍각 · 강철 진각
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A sprite sheet of three separate visual-effect animations, one per row, three rows. Each row is 6 square frames in a line, left to right, showing the effect start, grow to its biggest moment, then fade out. The whole background, all gaps and the border are solid pure magenta (#FF00FF). Every frame is centered on the same point.
+Row 1: a flurry of fist strikes, many yellow fist-shaped impact bursts overlapping rapidly with speed lines and a final big golden star.
+Row 2: a whirlwind kick, a pink and white crescent-shaped spinning kick arc forming a full tornado ring.
+Row 3: an iron stomp, a steel-blue ground shockwave with cracked earth, rocks flying up and small dizzy stars.
+Simple bold shapes, thick dark outlines, flat bright colors, retro pixel-art game effect, no text, no characters.
+```
+
+| 줄 | 파일 이름 (`assets\battle\fx\`) |
+|---|---|
+| H01 1~4 | `sk_artus` · `sk_garm` · `sk_brann` · `sk_selene` |
+| H02 1~4 | `sk_finn` · `sk_orka` · `sk_lyra` · `sk_ignis` |
+| H03 1~4 | `sk_freya` · `sk_amelia` · `sk_theodor` · `sk_mika` |
+| H04 1~3 | `sk_bark` · `sk_ling` · `sk_dorgan` |
+
+## 🌟 영웅 스킬 아이콘 (4×4 격자, 마젠타 배경)
+
+영웅 카드·용병단 상세에 스킬 이름 옆에 나와요 (32×32). 시트는 `hero_icon01.png` 로 저장 (마지막 16번째 칸은 비워 둠).
+
+### 시트 I01 — 영웅 스킬 아이콘 15개
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A 4x4 grid of fifteen separate square skill icons for a fantasy RPG, the last (bottom-right) cell left empty. Each cell is square. The whole background, the gaps between cells and the border are solid pure magenta (#FF00FF). Each icon is a single bold symbol centered in the cell, filling about 80% of it, on a small rounded square badge with a dark outline, readable at very small size.
+Row 1: (1) a golden glowing shield on a blue badge, (2) a bloody red double-bladed axe on a dark red badge, (3) a grey stone castle tower with a shield on a steel badge, (4) three dark arrows with green trails on a dark green badge.
+Row 2: (5) a swirl of green wind with a leaf on a mint badge, (6) a wolf head with a single arrow on a brown badge, (7) a falling purple star meteor on a violet badge, (8) a roaring orange fire burst on a red-orange badge.
+Row 3: (9) a pale blue snowflake ice crystal on an icy badge, (10) a white dove with a halo on a cream badge, (11) golden angel wings around a glowing light pillar on a gold badge, (12) pink cherry blossom petals on a pink badge.
+Row 4: (13) a clenched golden fist with impact lines on a dark badge, (14) a pink spinning tornado kick swirl on a rose badge, (15) a steel blue armored gauntlet slamming the ground with cracks on a navy badge, (16) empty magenta.
+Simple bold shapes, thick dark outlines, flat colors with a limited palette, retro pixel-art game look, no text, no letters, no numbers.
+```
+
+| 칸 | 파일 이름 (`assets\battle\skillicons\`) |
+|---|---|
+| 1~4 | `sk_artus` · `sk_garm` · `sk_brann` · `sk_selene` |
+| 5~8 | `sk_finn` · `sk_orka` · `sk_lyra` · `sk_ignis` |
+| 9~12 | `sk_freya` · `sk_amelia` · `sk_theodor` · `sk_mika` |
+| 13~15 | `sk_bark` · `sk_ling` · `sk_dorgan` |
+---
+
+## 🗡️ 용병·영웅 일반 공격 · 성직자 치유 · 투사체 (가로 6프레임 띠, 마젠타 배경)
+
+토벌대(왼쪽)가 오른쪽 적을 때리는 이펙트예요. **맞는 적 위**에 뜨고, 치유는 **회복받는 아군 위**에 떠요. 투사체는 날아가는 동안 6프레임을 반복해요.
+영웅도 직업·무기에 맞는 일반 공격을 써요 (광전사 가름 = 도끼, 나머지 전사 = 검). 그림이 없으면 지금처럼 코드 이펙트가 나와요.
+뽑은 시트는 `unit_attack01.png` ~ `unit_attack03.png` 로 저장 → `tools\cut_battle_art.ps1` → `tools\embed_battle_art.ps1`.
+
+### 시트 U01 — 검 베기 · 도끼 내려찍기 · 화살 명중 · 마법 폭발
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A sprite sheet of four separate visual-effect animations, one per row, four rows. Each row is 6 square frames in a line, left to right, showing the effect start, grow to its biggest moment, then fade out. The whole background, all gaps and the border are solid pure magenta (#FF00FF). Every frame is centered on the same point. All attacks come from the left side and hit toward the right.
+Row 1: a sword slash, a bright white-blue crescent arc sweeping diagonally from upper left to lower right with a small spark at the end.
+Row 2: a heavy axe chop, a thick orange arc slamming downward with a burst of wood-chip-like debris and a short shockwave line.
+Row 3: an arrow hit, a white impact star with a cross-shaped sparkle and a few small feathers flying off to the right.
+Row 4: a magic missile explosion, a violet orb bursting into a ring of purple and white sparkles.
+Simple bold shapes, thick dark outlines, flat bright colors, retro pixel-art game effect, no text, no characters.
+```
+
+### 시트 U02 — 철퇴 강타 · 주먹 · 격투가 마무리 강타 · 성직자 치유
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A sprite sheet of four separate visual-effect animations, one per row, four rows. Each row is 6 square frames in a line, left to right, showing the effect start, grow to its biggest moment, then fade out. The whole background, all gaps and the border are solid pure magenta (#FF00FF). Every frame is centered on the same point.
+Row 1: a holy mace smash, a golden-yellow impact star with radiating short lines and a faint cross-shaped glint.
+Row 2: a quick punch, a small white impact burst with two curved speed lines from the left.
+Row 3: a finishing power punch, a large golden fist-shaped shockwave bursting into a big star with a red outer ring and flying sparks.
+Row 4: a cleric healing spell, soft green light rising from the ground with small white plus-shaped sparkles floating upward and a gentle glowing ring.
+Simple bold shapes, thick dark outlines, flat bright colors, retro pixel-art game effect, no text, no characters.
+```
+
+### 시트 U03 — 날아가는 화살 · 날아가는 마법구 (오른쪽으로 날아감)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+A sprite sheet of two separate looping projectile animations, one per row, two rows. Each row is 6 square frames in a line, left to right. The whole background, all gaps and the border are solid pure magenta (#FF00FF). Every frame is centered on the same point. Both projectiles fly toward the right.
+Row 1: a flying wooden arrow pointing right with a steel tip and white fletching, with a short white motion streak behind it that flickers between frames.
+Row 2: a flying violet magic orb with a white core and a small swirling purple tail behind it on the left, the tail spinning between frames.
+Simple bold shapes, thick dark outlines, flat bright colors, retro pixel-art game effect, no text, no characters.
+```
+
+| 줄 | 파일 이름 (`assets\battle\fx\`) |
+|---|---|
+| U01 1~4 | `atk_sword` · `atk_axe` · `atk_arrow` · `atk_magic` |
+| U02 1~4 | `atk_mace` · `atk_fist` · `atk_fist_fin` · `heal_cleric` |
+| U03 1~2 | `proj_arrow` · `proj_orb` |

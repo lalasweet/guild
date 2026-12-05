@@ -40,7 +40,7 @@ GAME_DATA.manage = {
     }
   ],
   "festivalNote": "축제: 비용 = baseCost + costPerTier × 등급 순서(F=0). days 동안 손님 도착 ×spawnMult · 최대 손님 +capAdd · 시작 만족도 +satStart, 끝나면 명성 +fameEnd. 끝난 뒤 cooldownDays 일 쉬어야 다시 열 수 있음",
-  "festival": { "rank": "C", "baseCost": 8000, "costPerTier": 6000, "days": 2, "cooldownDays": 7, "spawnMult": 1.6, "capAdd": 8, "satStart": 15, "fameEnd": 60 },
+  "festival": { "rank": "C", "baseCost": 8000, "costPerTier": 6000, "days": 4, "cooldownDays": 14, "spawnMult": 1.6, "capAdd": 8, "satStart": 15, "fameEnd": 60 },
   "runsNote": "회차: clearRank 달성 = 그 회차 클리어. speedFromRun 회차부터 배속 해금 (클리어 후 이어 하기도 해금). minRun = 그 회차부터 등장하는 손님·영웅·시설. trueEnd = 2회차 이상에서 clearRank + trueEndGuest 손님을 1명 만족시키면 진 엔딩",
   "runs": {
     "clearRank": "S",

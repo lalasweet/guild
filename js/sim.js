@@ -113,6 +113,15 @@ function decideNext(a) {
     (a.missNeeds = a.missNeeds || []).push(need);
     if (Math.random() < 0.35 && a.x > 0) showBubble(a, '😞 ' + (NEED_ICON[need] || '') + ' 없나...');
   }
+  // 🛎️ 묵는 손님: 할 일을 다 했으면 객실로 돌아가 체크아웃 시간까지 쉼 (방이 차 있으면 잠깐 돌아다님)
+  if (a.lodging && !a.lodging.out) {
+    const p = placementByUid(a.lodging.uid), st = p && layoutStats.perPlacement.get(p.uid);
+    if (p && st && st.reachable) {
+      if (goTo(a, p, 'lodge')) { a.needIcon = '💤'; return; }
+      if (state.time < a.lodging.until) { wander(a); return; }
+    }
+    checkOut(a, p);
+  }
   leave(a);
 }
 function onArrive(a) {
@@ -122,13 +131,53 @@ function onArrive(a) {
     if (!p) { decideNext(a); return; }
     a.state = 'use';
     a.useTimer = FAC_MAP[p.defId].useDurationSec * (a.role === 'excl' ? 1.3 : 1);
-    a.needIcon = null;
+    // 🛎️ 객실: 체크아웃 시간까지 (최소 몇 초)
+    if (a.curNeed === 'lodge' && a.lodging) a.useTimer = Math.max(3, (a.lodging.until - state.time) * CONFIG_DATA.time.realSecondsPerGameDay);
+    a.needIcon = a.curNeed === 'lodge' ? '💤' : null;
     return;
   }
   a.state = 'idle'; a.idleTimer = rand(1.2, 3.5);
 }
+/* 🛎️ 숙박 (data/guests.js lodging) — 여관에 묵은 손님은 하루 더 머물며 돈을 더 쓰고, 나갈 때 숙박비 · 만족도 */
+const LODGE = Object.assign({ days: 1, extraNeeds: 2, satIn: 10, satOut: 12, roomMult: 2, chance: 0.7 }, GAME_DATA.guests.lodging || {});
+const isLodging = def => !!(def && def.interaction && def.interaction.satisfiesNeed === 'sleep' && def.tags.includes('lodging'));
+let lodgeNewsT = -99;
+function lodgeNews(text) { if (state.time - lodgeNewsT > 0.5) { lodgeNewsT = state.time; pushNews(text); } }
+function checkIn(a, p) {
+  const def = FAC_MAP[p.defId], gt = GUEST_MAP[a.typeId];
+  a.lodging = { uid: p.uid, until: state.time + LODGE.days, name: def.name };
+  a.sat = Math.min(100, a.sat + LODGE.satIn);
+  // 하루 더 머무는 동안 채울 욕구 (그 손님 유형이 좋아하는 것 위주)
+  const keys = gt ? Object.keys(gt.needs) : ['drink', 'shop', 'bath'];
+  for (let i = 0; i < LODGE.extraNeeds; i++) a.needs.push(gt ? keys.sort((x, y) => gt.needs[y] * Math.random() - gt.needs[x] * Math.random())[0] : pick(keys));
+  showBubble(a, '🛎️ 체크인! 하루 묵어 갈게요', 2.6);
+  addFloatingText(a.x, a.y - Math.round(CHAR_H() * 0.6) - 12, `🛎️체크인`, PAL.sapphireHi);
+  lodgeNews(`🛎️ ${agentName(a)} 손님이 ${def.icon}${def.name}에 체크인했어요 — 하루 더 머물며 길드를 즐깁니다.`);
+}
+function checkOut(a, p) {
+  a.lodging.out = true;
+  let fee = 0;
+  if (p) {
+    const def = FAC_MAP[p.defId], st = layoutStats.perPlacement.get(p.uid);
+    fee = Math.round(levelOf(p).income * LODGE.roomMult * (st ? st.incomeMult : 1) * gmBonus().incomeMult * seasonMultFor(def) * staffEffect('incomeMult') * ECON.facilityIncomeMult);
+    state.gold += fee; state.halfYearGold += fee; state.totalGold += fee;
+    p.totalEarned = (p.totalEarned || 0) + fee;
+  }
+  a.sat = Math.min(100, a.sat + LODGE.satOut);
+  showBubble(a, '🧳 체크아웃! 푹 쉬었어요', 2.6);
+  addFloatingText(a.x, a.y - Math.round(CHAR_H() * 0.6), `🧳체크아웃${fee ? ` +${fee}G` : ''}`, PAL.goldHi);
+  if (fee) SoundFX.coin();
+  lodgeNews(`🧳 ${agentName(a)} 손님이 ${a.lodging.name}에서 체크아웃했어요${fee ? ` (숙박비 +${fmt(fee)}G)` : ''}.`);
+  if ((a.role === 'guest' || a.role === 'merc') && a.sat >= 100 && !a.maxed) { a.maxed = true; satMaxReward(a); }
+}
 function finishUse(a) {
   const p = placementByUid(a.targetUid);
+  if (a.curNeed === 'lodge') {   // 객실에서 하룻밤 → 체크아웃
+    checkOut(a, p);
+    a.lastUid = a.targetUid; a.targetUid = null; a.curNeed = null; a.state = 'walk';
+    decideNext(a);
+    return;
+  }
   if (p) {
     const def = FAC_MAP[p.defId], st = layoutStats.perPlacement.get(p.uid), lv = levelOf(p);
     const fx = a.x, fy = a.y - Math.round(CHAR_H() * 0.6);
@@ -169,6 +218,7 @@ function finishUse(a) {
       if (a.role === 'hero') heroGain(a, def, st);
       // 만족도 만점(100)이 되면 한 번: 팁 · 시설 해금 · 새 손님/용병 소개 · (특정 손님·용병) 영웅 소개
       if ((a.role === 'guest' || a.role === 'merc') && a.sat >= 100 && !a.maxed) { a.maxed = true; satMaxReward(a); }
+      if (a.role === 'guest' && !a.lodging && isLodging(def) && Math.random() < LODGE.chance) checkIn(a, p);
     } else if (a.role === 'excl') {
       const e = exclById(a.exclId);
       const se = def.interaction.statEffects;
@@ -256,7 +306,8 @@ function comboHintOnBuild(p) {
   showEventBanner('💡 콤보 힌트', tx.long, `${sp ? `${agentName(sp)}의 귀띔` : '📋 레온의 귀띔'} — 🔗 콤보 도감에 적어 둘게요`);
   pushNews(`💡 ${sp ? agentName(sp) : '레온'}: "${tx.long}"`);
 }
-const recipePrice = cb => Math.round(((PEDDLER.recipePriceBase || 400) + (cb.discoveryReward ? cb.discoveryReward.gold : 0) * 2) * (1 + state.tierIdx * 0.35) / 10) * 10;
+// 레시피 값: 기본값 + 발견 보상×2, 콤보 등급이 높을수록 비쌈 (F ×1 · 한 등급마다 +recipeRankPrice)
+const recipePrice = cb => Math.round(((PEDDLER.recipePriceBase || 400) + (cb.discoveryReward ? cb.discoveryReward.gold : 0) * 2) * (1 + comboRankIdx(cb) * (PEDDLER.recipeRankPrice ?? 0.6)) / 10) * 10;
 // 아직 잠긴 '만족 해금' 항목 중 이 손님 유형과 직접 이어진 것만 (예: 전사 → 견습 기사)
 // (아무 손님이나 소개하면 후반에 해금이 한꺼번에 새어 나가서 막음)
 function referralCands(list, typeId) {
@@ -397,6 +448,34 @@ function updateAgent(a, dt) {
   }
 }
 function showBubble(a, text, t = 2.4) { a.chatText = text; a.chatTimer = t; }
+
+/* 💾 머무는 손님·방문 용병·떠돌이 상인 저장 — 다시 불러오면 그 자리에서 하던 일을 이어 감
+   (걷던 길·말풍선 같은 순간 상태는 빼고, 쓰던 시설 욕구는 다시 채우도록 앞에 넣어 둠) */
+const SAVE_ROLES = ['guest', 'merc', 'peddler'];
+const AGENT_SKIP = new Set(['id', 'steps', 'goal', 'targetUid', 'slot', 'state', 'useTimer', 'idleTimer', 'chatText', 'chatTimer', 'alpha', 'teleT', 'teled', 'vertKind', 'needsReplan', 'needIcon', 'y', 'remove', 'bob', 'curNeed', 'leaving']);
+function serializeAgents() {
+  return agents.filter(a => SAVE_ROLES.includes(a.role) && !a.leaving && !a.remove && a.x > 0).map(a => {
+    const o = {};
+    Object.keys(a).forEach(k => { if (!AGENT_SKIP.has(k) && typeof a[k] !== 'function') o[k] = a[k]; });
+    if (a.targetUid && a.curNeed && a.curNeed !== 'lodge') o.needs = [a.curNeed, ...(a.needs || [])];
+    return o;
+  });
+}
+function restoreAgents(list) {
+  if (!Array.isArray(list)) return 0;
+  let n = 0;
+  list.forEach(o => {
+    if (!o || !SAVE_ROLES.includes(o.role)) return;
+    if (o.role === 'peddler' && (peddlerAgent() || !(o.stayLeft > 0))) return;
+    if (o.role === 'merc' && !o.merc) return;
+    if (o.role === 'guest' && !GUEST_MAP[o.typeId]) return;
+    const fl = state.open[o.floor] && nav.reachFloors.has(o.floor) ? o.floor : GROUND, op = state.open[fl];
+    const x = clamp(o.x || 0, cellX(op.l) + 10, cellX(op.r + 1) - 10);
+    agents.push(makeAgent(Object.assign({}, o, { floor: fl, x, y: floorToPxY(fl), needs: (o.needs || []).slice(), state: 'idle', idleTimer: rand(0.2, 1.5) })));
+    n++;
+  });
+  return n;
+}
 
 function spawnGuest() {
   const sp = season().id;
@@ -672,13 +751,16 @@ let unlockCheckT = 0;
 
 /* 떠돌이 상인 — 가끔 찾아와 'merchant' 해금 시설을 판매 */
 const PEDDLER = GAME_DATA.guests.peddler || { name: '떠돌이 상인', firstDay: 3, minGapDays: 3, chancePerDay: 0.3, staySec: 120, offerCount: 3 };
-const peddlerStock = () => FACILITIES_DATA.facilities.filter(f => f.unlock && f.unlock.type === 'merchant' && !state.bought[f.id]);
+// 길드 등급에 맞는 설계도만 (unlock.rank 이하) · 레시피는 콤보 등급이 지금 등급 + recipeRankAhead 이하인 것만
+const peddlerStock = () => FACILITIES_DATA.facilities.filter(f => f.unlock && f.unlock.type === 'merchant' && !state.bought[f.id] && state.tierIdx >= tierIdxOf(f.unlock.rank || 'F'));
+const peddlerRecipes = () => recipeCands().filter(cb => comboRankIdx(cb) <= state.tierIdx + (PEDDLER.recipeRankAhead ?? 0));
 const peddlerAgent = () => agents.find(a => a.role === 'peddler');
 function spawnPeddler() {
   if (peddlerAgent()) return null;
   const stock = peddlerStock().sort(() => Math.random() - 0.5).slice(0, PEDDLER.offerCount || 3).map(f => f.id);
   // 콤보 레시피도 몇 장 가져옴 (아직 모르는 콤보 중에서)
-  const recipes = recipeCands().sort(() => Math.random() - 0.5).slice(0, PEDDLER.recipeCount ?? 2).map(cb => cb.id);
+  // 높은 등급 레시피를 먼저 (지금 등급에서 새로 열린 것 위주)
+  const recipes = peddlerRecipes().sort((a, b) => comboRankIdx(b) - comboRankIdx(a) || Math.random() - 0.5).slice(0, PEDDLER.recipeCount ?? 2).map(cb => cb.id);
   if (!stock.length && !recipes.length) return null;
   const a = makeAgent({ role: 'peddler', sprite: PEDDLER.sprite, color: PEDDLER.color, hi: PEDDLER.hi, hair: PEDDLER.hair, hat: PEDDLER.hat, pack: PEDDLER.pack, style: 2, stock, recipes, stayLeft: PEDDLER.staySec, needs: [], x: -14 });
   agents.push(a);
@@ -763,9 +845,9 @@ function checkPromotion() {
 const EVAL_CFG = () => Object.assign({ everyDays: 90, prizeMult: 2, rankBonusPerPlace: 60, rivalStatK: 0.75, awards: [{ gold: 1, fame: 15 }, { gold: 0.5, fame: 8 }, { gold: 0.2, fame: 4 }], grandGold: 2, grandFame: 40 }, CONFIG_DATA.evaluation || {});
 const EVAL_ORDER = ['rest', 'shop', 'combat', 'total'];   // 1~4분기에 하는 평가
 function rivalBias(name, k) { let h = 7; for (const ch of name + '/' + k) h = (h * 31 + ch.charCodeAt(0)) | 0; return 0.6 + ((h >>> 0) % 1000) / 1000 * 0.9; }
-const rivalStat = (r, k) => Math.round(Math.pow(Math.max(0, r.score), 0.4) * EVAL_CFG().rivalStatK * rivalBias(r.name, k));
+const rivalStat = (r, k) => (r.stats && r.stats[k] != null ? r.stats[k] : Math.round(Math.pow(Math.max(0, r.score), 0.4) * EVAL_CFG().rivalStatK * rivalBias(r.name, k)));
 function awardStandings(k) {
-  const list = state.rivals.map(r => ({ name: r.name, v: rivalStat(r, k), me: false }));
+  const list = state.rivals.map(r => ({ name: rivalLabel(r), v: rivalStat(r, k), me: false }));
   list.push({ name: state.guildName, v: Math.round((layoutStats.guild || {})[k] || 0), me: true });
   return list.sort((a, b) => b.v - a.v || (a.me ? -1 : b.me ? 1 : 0));   // 동점이면 우리 길드가 앞
 }
@@ -776,7 +858,7 @@ const quarterOfDay = day => Math.min(4, Math.max(1, Math.round((((day - 1) % 360
 function nextEvalInfo(day) {
   const left = evalDaysLeft(day), q = quarterOfDay(day + left), k = EVAL_ORDER[q - 1];
   const st = GUILD_STATS.find(s => s[0] === k);
-  return { left, q, k, label: st ? `${st[1]}${st[2]} 시상식` : '📜 종합 평가', short: st ? `${st[1]} 시상식` : '📜 종합 평가' };
+  return { left, q, k, label: st ? `${st[1]}${st[2]} 시상식` : '🎭유희 시상식 · 📜 종합 평가', short: st ? `${st[1]} 시상식` : '🎭 시상식·📜 종합' };
 }
 function quarterEvaluation(day) {
   const C = EVAL_CFG();
@@ -786,6 +868,18 @@ function quarterEvaluation(day) {
   const earned = state.halfYearGold;   // 저장 호환을 위해 이름은 그대로 — 지난 평가 이후 매출
   state.halfYearGold = 0;
   const res = { year: Math.floor((d - 1) / 360) + 1, quarter, kind, tier: tier.tier, pos, earned, prize: 0, fameGain: 0, awards: [], grand: null, ticket: false, gold: 0, fame: 0 };
+  // 부문 시상식: 1~3분기 휴식·쇼핑·전투, 4분기는 🎭 유희 시상식 + 📜 종합 평가
+  const [k, ic, n] = GUILD_STATS.find(s => s[0] === (kind === 'total' ? 'fun' : kind));
+  const list = awardStandings(k), place = list.findIndex(x => x.me) + 1, rw = C.awards[place - 1];
+  res.awards = [{ k, ic, n, top: list.slice(0, 3), place, v: list[place - 1].v, gold: rw ? Math.round(tier.prize * rw.gold) : 0, fame: rw ? rw.fame : 0 }];
+  // 🏆 부문 1위 → 그 부문 고급 시설 해금 (facilities.js unlock.type 'award')
+  if (place === 1) {
+    if (!state.awardWins) state.awardWins = {};
+    const first = !state.awardWins[k];
+    state.awardWins[k] = (state.awardWins[k] || 0) + 1;
+    const prem = FACILITIES_DATA.facilities.filter(f => f.unlock && f.unlock.type === 'award' && f.unlock.stat === k);
+    if (first && prem.length) res.awards[0].unlock = prem.map(f => f.icon + ' ' + f.name);
+  }
   if (kind === 'total') {
     // 4분기 종합 평가
     res.prize = Math.round((tier.prize + Math.max(0, 11 - pos) * C.rankBonusPerPlace) * C.prizeMult);
@@ -793,11 +887,6 @@ function quarterEvaluation(day) {
     res.grand = pos === 1 ? { gold: Math.round(tier.prize * C.grandGold), fame: C.grandFame } : null;
     res.ticket = pos <= 5;
     res.top = rankingList().slice(0, 3);
-  } else {
-    // 1~3분기 부문 시상식
-    const [k, ic, n] = GUILD_STATS.find(s => s[0] === kind);
-    const list = awardStandings(k), place = list.findIndex(x => x.me) + 1, rw = C.awards[place - 1];
-    res.awards = [{ k, ic, n, top: list.slice(0, 3), place, v: list[place - 1].v, gold: rw ? Math.round(tier.prize * rw.gold) : 0, fame: rw ? rw.fame : 0 }];
   }
   res.gold = res.prize + res.awards.reduce((s, a) => s + a.gold, 0) + (res.grand ? res.grand.gold : 0);
   res.fame = res.fameGain + res.awards.reduce((s, a) => s + a.fame, 0) + (res.grand ? res.grand.fame : 0);
@@ -808,9 +897,9 @@ function quarterEvaluation(day) {
   state.lastEval = kind === 'total'
     ? { title: `${res.year}년 📜 종합 평가`, day: d, unit: '점', list: rankingList().map(r => ({ name: r.name, v: r.score, me: r.me })) }
     : { title: `${res.year}년 ${quarter}분기 ${res.awards[0].ic}${res.awards[0].n} 시상식`, day: d, unit: res.awards[0].n, list: awardStandings(res.awards[0].k).map(r => ({ name: r.name, v: r.v, me: r.me })) };
-  pushNews(kind === 'total'
-    ? `📜 ${res.year}년 종합 평가: 협회 ${pos}위${res.grand ? ' • 🏆 종합 대상' : ''} (+${fmt(res.gold)}G)`
-    : `🏆 ${res.year}년 ${quarter}분기 ${a.ic}${a.n} 시상식: 우리 길드 ${a.place}위${res.gold ? ` (+${fmt(res.gold)}G)` : ''}`);
+  pushNews(`🏆 ${res.year}년 ${quarter}분기 ${a.ic}${a.n} 시상식: 우리 길드 ${a.place}위${a.gold ? ` (+${fmt(a.gold)}G)` : ''}`);
+  if (kind === 'total') pushNews(`📜 ${res.year}년 종합 평가: 협회 ${pos}위${res.grand ? ' • 🏆 종합 대상' : ''} (+${fmt(res.gold - a.gold)}G)`);
+  if (a.unlock) { pushNews(`🏆 ${a.n} 부문 1위 기념! 고급 시설 설계도를 받았습니다: ${a.unlock.join(', ')}`); checkNewUnlocks(`🏆 ${a.n} 부문 시상식 1위`); }
   if (window.BALANCE_SIM) return res;
   showAwardCeremony(res);   // js/ui.js — 시상식 컷인 → 결과표
   return res;

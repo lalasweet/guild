@@ -15,6 +15,19 @@ const stageThreat = st => st.enemies.reduce((s, id) => { const m = MON_MAP[id]; 
 const classCombat = cls => EXP_CFG.classCombat[cls] || EXP_CFG.classCombat.warrior;
 
 /* ── 열림 조건 ── */
+/* 화면 표시용: 영웅 스킬 아이콘(assets\battle\skillicons\스킬id.png, 없으면 이모지) · 직업 특성 */
+function skillIconHtml(sk, px = 16) {
+  const src = ((GAME_DATA.battleart || {}).skillicons || {})[sk.id];
+  return src ? `<img src="${src}" alt="" style="width:${px}px;height:${px}px;image-rendering:pixelated;display:inline-block;vertical-align:middle">` : sk.icon || '🌟';
+}
+function heroSkillHtml(h) {
+  const sk = h && h.skill; if (!sk) return '';
+  return `<div class="text-[10px] leading-snug px-1 py-0.5 rounded bg-[#fff3c4] border border-[#e0b84a]">${skillIconHtml(sk)} <b>고유 스킬 「${sk.name}」</b> <span class="text-[#8a5539]">(${sk.every || 4}번째 행동마다)</span><br>${sk.desc}</div>`;
+}
+function classTraitHtml(cls) {
+  const cc = classCombat(cls);
+  return cc.trait ? `<div class="text-[10px] leading-snug text-[#3f5a8a]">${cc.role} • <b>${cc.trait}</b></div>` : '';
+}
 function regionAvailable(r) {
   const i = EXPEDITIONS_DATA.indexOf(r);
   if (i > 0 && !state.cleared[EXPEDITIONS_DATA[i - 1].id]) return false;
@@ -37,28 +50,78 @@ function migrateCleared() {
 }
 
 /* ── 자동 전투 계산 ── */
+// 영웅 고유 스킬 (data/heroes.js 의 skill)
+const heroSkill = e => (e && e.heroId && HERO_MAP[e.heroId] && HERO_MAP[e.heroId].skill) || null;
+const HERO_SKILL_MAP = {}; HEROES_DATA.forEach(h => { if (h.skill) HERO_SKILL_MAP[h.skill.id] = Object.assign({ heroId: h.id }, h.skill); });
 function battleUnits(party, enemyIds) {
   const mult = gmBonus().partyPowerMult * staffEffect('powerMult');
   const P = party.map((e, i) => {
     const s = effStats(e);   // ⚒️ 장비 · 🏠 영웅 숙소 보너스 포함
     const cls = exclCls(e), cc = classCombat(cls), hp = s.hp * mult;
-    return { side: 0, slot: i, ref: e, name: e.name, cls, cc, weapon: exclWeapon(e), atk: s.atk * mult, def: s.def * mult, hp, maxHp: hp, luck: s.luck, interval: cc.interval, aggro: cc.aggro || 1 };
+    return { side: 0, slot: i, ref: e, name: e.name, cls, cc, weapon: exclWeapon(e), atk: s.atk * mult, def: s.def * mult, hp, maxHp: hp, luck: s.luck, interval: cc.interval, aggro: cc.aggro || 1, n: 0, hs: heroSkill(e), buffs: [] };
   });
-  const E = enemyIds.map((id, i) => { const m = MON_MAP[id]; return { side: 1, slot: i, mon: m, name: m.name, atk: m.atk, def: m.def, hp: m.hp, maxHp: m.hp, luck: 0, interval: m.spd, skill: m.skill || null, n: 0 }; });
+  // ✚ 성직자 축복: 아군 전원 방어 (가장 높은 것 하나만)
+  const aura = Math.max(1, ...P.map(u => u.cc.auraDef || 1));
+  P.forEach(u => { u.def *= aura; });
+  const E = enemyIds.map((id, i) => { const m = MON_MAP[id]; return { side: 1, slot: i, mon: m, name: m.name, atk: m.atk, def: m.def, hp: m.hp, maxHp: m.hp, luck: 0, interval: m.spd, skill: m.skill || null, n: 0, aggro: 1, buffs: [], cc: {} }; });
   return P.concat(E).map((u, k) => Object.assign(u, { k }));
 }
-function battleHit(a, d, mult) {
-  let dmg = a.atk * a.atk / (a.atk + d.def) * mult * rand(0.9, 1.1);
-  const crit = Math.random() < clamp(a.luck * 0.008, 0, 0.35);
-  if (crit) dmg *= 1.6;
+// 시간제 버프 (kind: dmgTaken · atk · speed · aggro) — 지금 걸린 배율의 곱
+let simT = 0;
+const buffMult = (u, kind) => u.buffs.reduce((m, b) => (b.kind === kind && b.until > simT ? m * b.mult : m), 1);
+const addBuff = (u, kind, mult, dur) => { u.buffs = u.buffs.filter(b => !(b.kind === kind && b.src === 'skill')); u.buffs.push({ kind, mult, until: simT + dur, src: 'skill' }); };
+function battleHit(a, d, mult, pierce) {
+  const cc = a.cc || {}, dc = d.cc || {};
+  if (dc.dodge && Math.random() < dc.dodge) return { k: d.k, dmg: 0, miss: true, hp: d.hp };
+  const atk = a.atk * buffMult(a, 'atk'), def = d.def * (1 - clamp((pierce != null ? pierce : cc.pierce) || 0, 0, 1));
+  let dmg = atk * atk / (atk + def) * mult * rand(0.9, 1.1);
+  const crit = Math.random() < clamp(a.luck * 0.008 + (cc.critAdd || 0), 0, 0.5);
+  if (crit) dmg *= cc.critMult || 1.6;
+  dmg *= (dc.guard || 1) * buffMult(d, 'dmgTaken');
   dmg = Math.max(1, Math.round(dmg));
   d.hp = Math.max(0, d.hp - dmg);
   return { k: d.k, dmg, crit, hp: d.hp };
 }
 function aggroPick(list) {
-  let r = Math.random() * list.reduce((s, u) => s + u.aggro, 0);
-  for (const u of list) { r -= u.aggro; if (r <= 0) return u; }
+  const w = u => u.aggro * buffMult(u, 'aggro');
+  let r = Math.random() * list.reduce((s, u) => s + w(u), 0);
+  for (const u of list) { r -= w(u); if (r <= 0) return u; }
   return list[list.length - 1];
+}
+// 영웅 스킬 실행 → 사건 { type:'skill', sid, hits:[피해 {k,dmg} | 회복 {k,amt} | 버프 {k,buff}] }
+function heroSkillAct(act, sk, t, U, foes, friends) {
+  const e = { t, type: 'skill', sid: sk.id, src: act.k, hits: [] };
+  const heal = (u, amt) => { amt = Math.round(amt); u.hp = Math.min(u.maxHp, u.hp + amt); e.hits.push({ k: u.k, amt, hp: u.hp }); };
+  const healAll = () => friends.forEach(f => heal(f, act.atk * (sk.healAtk || 0) + f.maxHp * (sk.healMaxHp || 0)));
+  const pick = () => sk.target === 'lowest' ? foes.reduce((a, b) => (b.hp < a.hp ? b : a)) : sk.target === 'strongest' ? foes.reduce((a, b) => (b.atk > a.atk ? b : a)) : foes[0];
+  switch (sk.type) {
+    case 'strike': {
+      const tg = pick();
+      const m = sk.mult * (sk.executeBelow && tg.hp / tg.maxHp <= sk.executeBelow ? sk.executeMult || 2 : 1);
+      const h = battleHit(act, tg, m, sk.pierce); e.hits.push(h);
+      if (sk.stun && tg.hp > 0) tg.next = Math.max(tg.next, t) + sk.stun;
+      if (sk.lifesteal && h.dmg) heal(act, h.dmg * sk.lifesteal);
+      break;
+    }
+    case 'aoe': foes.forEach(f => { e.hits.push(battleHit(act, f, sk.mult, sk.pierce)); if (sk.freeze && f.hp > 0) f.next = Math.max(f.next, t) + sk.freeze; }); break;
+    case 'multi': for (let i = 0; i < sk.hits; i++) { const al = foes.filter(f => f.hp > 0); if (!al.length) break; e.hits.push(battleHit(act, al[Math.floor(Math.random() * al.length)], sk.mult, sk.pierce)); } break;
+    case 'barrage': { const tg = foes[0]; for (let i = 0; i < sk.hits && tg.hp > 0; i++) e.hits.push(battleHit(act, tg, sk.mult, sk.pierce)); break; }
+    case 'healAll': healAll(); break;
+    case 'revive': {
+      const dead = !act.revived && U.find(u => u.side === 0 && u.hp <= 0);
+      if (dead) {
+        act.revived = sk.once !== false;
+        dead.hp = Math.round(dead.maxHp * (sk.hp || 0.5)); dead.next = t + dead.interval * 0.5;
+        e.hits.push({ k: dead.k, amt: dead.hp, hp: dead.hp, revive: true });
+      } else healAll();
+      break;
+    }
+    case 'shield': friends.forEach(f => { addBuff(f, 'dmgTaken', 1 - sk.reduce, sk.dur); e.hits.push({ k: f.k, buff: true }); }); break;
+    case 'rally': friends.forEach(f => { addBuff(f, 'atk', sk.atkMult, sk.dur); e.hits.push({ k: f.k, buff: true }); }); break;
+    case 'haste': friends.forEach(f => { addBuff(f, 'speed', sk.speed, sk.dur); e.hits.push({ k: f.k, buff: true }); }); break;
+    case 'taunt': addBuff(act, 'dmgTaken', sk.guard, sk.dur); addBuff(act, 'aggro', sk.aggro, sk.dur); e.hits.push({ k: act.k, buff: true }); break;
+  }
+  return e;
 }
 // 결과: { units, events:[{t,type:'atk'|'aoe'|'heal',src,skill,hits:[{k,dmg|amt,crit,hp}]}], win, time, timeout, ko:[용병 id] }
 function simulateBattle(party, enemyIds) {
@@ -68,22 +131,25 @@ function simulateBattle(party, enemyIds) {
   let t = 0, win = null;
   while (win === null) {
     const act = U.filter(u => u.hp > 0).reduce((a, b) => (b.next < a.next ? b : a));
-    t = act.next;
+    t = simT = act.next;
     if (t > maxT) { t = maxT; win = false; break; }
-    act.next += act.interval;
+    act.next += act.interval * buffMult(act, 'speed');
     const foes = alive(1 - act.side), friends = alive(act.side);
     let e;
     if (act.side === 0) {
       const cc = act.cc;
+      act.n++;
       const hurt = cc.healBelow ? friends.filter(f => f.hp / f.maxHp < cc.healBelow).sort((a, b) => a.hp / a.maxHp - b.hp / b.maxHp)[0] : null;
-      if (hurt) {
+      if (act.hs && act.n % (act.hs.every || 4) === 0) e = heroSkillAct(act, act.hs, t, U, foes, friends);
+      else if (hurt) {
         const amt = Math.round(act.atk * (cc.healAtk || 1) + hurt.maxHp * (cc.healMaxHp || 0));
         hurt.hp = Math.min(hurt.maxHp, hurt.hp + amt);
         e = { t, type: 'heal', src: act.k, hits: [{ k: hurt.k, amt, hp: hurt.hp }] };
       } else if (cc.aoe) e = { t, type: 'aoe', src: act.k, hits: foes.map(f => battleHit(act, f, cc.aoe)) };
       else {
         const tg = cc.target === 'lowest' ? foes.reduce((a, b) => (b.hp < a.hp ? b : a)) : foes[0];
-        e = { t, type: 'atk', src: act.k, hits: [battleHit(act, tg, cc.mult || 1)] };
+        const fin = cc.finisherEvery && act.n % cc.finisherEvery === 0;   // 👊 격투가 마무리 강타
+        e = { t, type: 'atk', skill: fin, src: act.k, hits: [battleHit(act, tg, (cc.mult || 1) * (fin ? cc.finisherMult : 1))] };
       }
     } else {
       act.n++;
@@ -136,7 +202,7 @@ function applyBattle(st, reg, party, sim) {
   state.gold += r.gold; state.totalGold += r.gold; state.fame += r.fame;
   party.forEach(e => {
     const ko = sim.ko.includes(e.id);
-    if (!sim.win || ko) { e.injured = Math.max(e.injured || 0, sim.win ? 1 : 2); r.injured.push(e.name); }
+    if (!sim.win || ko) { e.injured = Math.max(e.injured || 0, sim.win ? 2 : 4); r.injured.push(e.name); }
   });
   state.expRest = EXP_CFG.restSec || 0;
   updateDockBadges();
@@ -155,7 +221,7 @@ function announceBattle(st, reg, r) {
       setTimeout(() => grantInvite(`「${reg.name}」 보스 첫 토벌 기념`), window.BALANCE_SIM ? 0 : 3800);
     }
   } else {
-    showEventBanner('💀 토벌 실패...', title, `토벌대가 부상을 입고 후퇴했습니다. (2일 요양) ★+${r.fame}`);
+    showEventBanner('💀 토벌 실패...', title, `토벌대가 부상을 입고 후퇴했습니다. (4일 요양) ★+${r.fame}`);
     pushNews(`🩹 토벌대가 「${title}」에서 패퇴했습니다. 훈련으로 더 강해져서 다시 도전하세요.`);
   }
 }
@@ -315,6 +381,17 @@ const midY = u => u.y - Math.round(u.cv.foot * 0.5);
 function startEvent(e) {
   const s = unitAt(e.src);
   if (e.type === 'heal') { B.fx.push({ type: 'raise', x: s.x, y: headY(s), t0: B.T, dur: BLEAD + 0.1 }); return; }
+  if (e.type === 'skill') {   // 🌟 영웅 스킬: 이름 띄우기 + 기 모으기
+    const sk = HERO_SKILL_MAP[e.sid] || {};
+    B.fx.push({ type: 'callout', text: `${sk.icon || '🌟'} ${sk.name || ''}`, x: s.x, y: headY(s) - 10, t0: B.T, dur: 1.1, col: sk.col || '#ffe066' });
+    B.fx.push({ type: 'charge', x: s.x, y: midY(s), t0: B.T, dur: BLEAD, col: sk.col });
+    const dmgHits = e.hits.filter(h => h.dmg != null);
+    if (dmgHits.length && isMelee(s) && new Set(dmgHits.map(h => h.k)).size === 1) {
+      const tg = unitAt(dmgHits[0].k), gap = (tg.cv.width + s.cv.width) / 2 - 8;
+      s.lunge = { t0: B.T, dx: tg.x - fwd(s) * gap - s.x, dy: tg.y - s.y + 1 };
+    } else s.lunge = { t0: B.T, dx: dmgHits.length ? fwd(s) * 8 : 0, dy: dmgHits.length ? 0 : -4 };
+    return;
+  }
   // 근접: 대상 앞까지 달려들었다가 돌아옴 · 전체 공격: 제자리에서 내딛기 · 원거리: 살짝 뒤로 반동
   if (e.type === 'atk' && isMelee(s)) {
     const tg = unitAt(e.hits[0].k), gap = (tg.cv.width + s.cv.width) / 2 - 8;
@@ -322,21 +399,58 @@ function startEvent(e) {
   } else if (isMelee(s)) s.lunge = { t0: B.T, dx: fwd(s) * 14, dy: 0 };
   else s.lunge = { t0: B.T, dx: -fwd(s) * 3, dy: 0 };
   if (s.side === 0 && !isMelee(s)) {
+    const pim = battleArtImg('fx', s.cls === 'mage' ? 'proj_orb' : 'proj_arrow');   // 그림 투사체 (없으면 코드 화살·마법구)
     e.hits.forEach((h, i) => {
       const tg = unitAt(h.k);
-      B.fx.push({ type: s.cls === 'mage' ? 'orb' : 'arrow', x0: s.x + 10, y0: midY(s) - 4, x1: tg.x - 6, y1: midY(tg), t0: B.T + i * 0.03, dur: BLEAD - i * 0.03 });
+      B.fx.push({ type: pim ? 'projimg' : s.cls === 'mage' ? 'orb' : 'arrow', im: pim, x0: s.x + 10, y0: midY(s) - 4, x1: tg.x - 6, y1: midY(tg), t0: B.T + i * 0.03, dur: BLEAD - i * 0.03, arcH: s.cls === 'mage' ? 4 : 8 });
     });
   }
   if (s.side === 1 && e.type === 'aoe') B.fx.push({ type: 'charge', x: s.x, y: midY(s), t0: B.T, dur: BLEAD });
 }
 let battleSfxT = 0;
+/* 토벌대 일반 공격 그림 이펙트 이름 (assets\battle\fx\이름.png — 없으면 코드 이펙트)
+   atk_sword · atk_axe · atk_arrow · atk_magic · atk_mace · atk_fist · atk_fist_fin(격투가 4타 강타) */
+function unitAtkFx(s, e) {
+  if (s.cls === 'mage') return 'atk_magic';
+  if (s.cls === 'ranger') return 'atk_arrow';
+  if (s.weapon === 'mace') return 'atk_mace';
+  if (s.weapon === 'fist') return e.skill ? 'atk_fist_fin' : 'atk_fist';
+  if (s.weapon === 'axe') return 'atk_axe';
+  return 'atk_sword';
+}
+// 영웅 스킬 맞는 순간: 그림 이펙트(assets\battle\fx\스킬id.png)가 있으면 그림, 없으면 코드 이펙트
+function skillImpact(e, s, silent) {
+  const sk = HERO_SKILL_MAP[e.sid] || {}, im = battleArtImg('fx', e.sid), col = sk.col || '#ffe066';
+  const seen = new Set();
+  e.hits.forEach((h, i) => {
+    const tg = unitAt(h.k);
+    if (h.hp != null) tg.hp = h.hp;
+    if (h.revive) tg.dead = null;
+    if (h.dmg != null && h.hp <= 0 && tg.dead == null) tg.dead = B.T;
+    if (silent) return;
+    const lag = Math.min(0.5, i * 0.06);
+    if (h.miss) B.nums.push({ x: tg.x, y: headY(tg) - 4, t0: B.T, text: 'MISS', col: '#bcdcff' });
+    else if (h.dmg != null) { tg.flash = B.T; tg.kb = B.T; B.nums.push({ x: tg.x + rand(-5, 5), y: headY(tg) - 4 - (i % 4) * 4, t0: B.T, text: String(h.dmg) + (h.crit ? '!' : ''), col: h.crit ? '#ffd84a' : col, big: true }); }
+    else if (h.amt != null) B.nums.push({ x: tg.x, y: headY(tg) - 6, t0: B.T, text: (h.revive ? '부활 ' : '+') + h.amt, col: '#7affa0', big: h.revive });
+    if (seen.has(h.k)) return;   // 같은 대상 이펙트는 한 번만 (연타는 숫자만)
+    seen.add(h.k);
+    const fx = { x: tg.x, y: h.buff || h.amt != null ? tg.y - Math.round(tg.cv.foot * 0.4) : midY(tg), t0: B.T + lag, dur: 0.5, dir: fwd(s), col };
+    if (im) B.fx.push(Object.assign(fx, { type: 'img', im }));
+    else if (h.amt != null) B.fx.push(Object.assign(fx, { type: 'heal', y: tg.y, dur: 0.8 }));
+    else B.fx.push(Object.assign(fx, { type: sk.fx === 'impact' || sk.fx === 'blast' ? sk.fx : ['shield', 'freeze', 'wind', 'petal'].includes(sk.fx) ? sk.fx : sk.fx === 'fist' ? 'fist' : sk.fx === 'pierce' ? 'pierce' : sk.fx === 'bigslash' ? 'bigslash' : 'burst', dur: 0.45 }));
+  });
+  if (!silent) { if (e.hits.some(h => h.dmg)) SoundFX.crit(); else SoundFX.heal(); }
+}
 function impactEvent(e, silent) {
   const s = unitAt(e.src);
+  if (e.type === 'skill') { skillImpact(e, s, silent); return; }
   e.hits.forEach(h => {
     const tg = unitAt(h.k);
     tg.hp = h.hp;
+    if (h.miss) { if (!silent) B.nums.push({ x: tg.x, y: headY(tg) - 4, t0: B.T, text: 'MISS', col: '#bcdcff' }); return; }
     if (e.type === 'heal') {
-      if (!silent) { B.nums.push({ x: tg.x, y: headY(tg) - 6, t0: B.T, text: '+' + h.amt, col: '#7affa0' }); B.fx.push({ type: 'heal', x: tg.x, y: tg.y, t0: B.T, dur: 0.7 }); }
+      const him = battleArtImg('fx', 'heal_cleric');   // 성직자 치유 그림 (없으면 코드 십자 반짝이)
+      if (!silent) { B.nums.push({ x: tg.x, y: headY(tg) - 6, t0: B.T, text: '+' + h.amt, col: '#7affa0' }); B.fx.push(him ? { type: 'img', im: him, x: tg.x, y: tg.y - Math.round(tg.cv.foot * 0.45), t0: B.T, dur: 0.6 } : { type: 'heal', x: tg.x, y: tg.y, t0: B.T, dur: 0.7 }); }
       return;
     }
     if (h.hp <= 0 && tg.dead == null) tg.dead = B.T;
@@ -347,6 +461,7 @@ function impactEvent(e, silent) {
     const skIm = s.side === 1 && e.skill && battleArtImg('fx', s.mon.id);
     if (skIm) B.fx.push(Object.assign(fx, { type: 'img', im: skIm, x: tg.x, dur: 0.5 }));
     else if (s.side === 1) B.fx.push(Object.assign(fx, { type: e.type === 'aoe' ? 'blast' : e.skill ? 'bigslash' : 'claw' }));
+    else if (battleArtImg('fx', unitAtkFx(s, e))) B.fx.push(Object.assign(fx, { type: 'img', im: battleArtImg('fx', unitAtkFx(s, e)), x: tg.x, dur: 0.36 }));
     else if (s.cls === 'mage') B.fx.push(Object.assign(fx, { type: 'burst', col: '#c08aff' }));
     else if (s.cls === 'ranger') B.fx.push(Object.assign(fx, { type: 'pierce' }));
     else B.fx.push(Object.assign(fx, { type: s.weapon === 'mace' ? 'impact' : s.weapon === 'fist' ? 'fist' : s.weapon === 'axe' ? 'axe' : 'slash' }));
@@ -381,7 +496,7 @@ function showBattleResult() {
     <div style="font-size:11px;margin:2px 0 6px">${reg.name} · ${st.name} • ${sim.time.toFixed(1)}초</div>
     ${res.win ? `<div style="font-size:13px"><b>+${fmt(res.gold)}G</b> · <b>★+${res.fame}</b>${res.first ? ' <span style="color:#6b35a8">(첫 클리어)</span>' : ''}${res.lucky ? ' <span style="color:#2f8243">(행운 +20%)</span>' : ''}</div>
       <div style="font-size:11px;margin-top:4px">💪 토벌대 성장: ⚔️+${(g.atk * res.growthF).toFixed(1)} 🛡️+${(g.def * res.growthF).toFixed(1)} ❤️+${(g.hp * res.growthF).toFixed(1)} 🍀+${(g.luck * res.growthF).toFixed(1)}${res.growthF < 0.95 ? `<br><span style="color:#8a6a40">(${res.first ? '적이 약해서' : '다시 깬 단계라서'} 성장 ×${res.growthF.toFixed(2)})</span>` : ''}</div>` : `<div style="font-size:12px">★+${res.fame} • 훈련으로 더 강해져서 다시 도전해요</div>`}
-    ${res.injured.length ? `<div style="font-size:11px;color:#b8323f;margin-top:4px">🩹 부상: ${res.injured.join(', ')} (${res.win ? 1 : 2}일 요양)</div>` : ''}
+    ${res.injured.length ? `<div style="font-size:11px;color:#b8323f;margin-top:4px">🩹 부상: ${res.injured.join(', ')} (${res.win ? 2 : 4}일 요양)</div>` : ''}
     ${res.unlocks.length ? `<div style="font-size:11px;color:#6b35a8;margin-top:4px">🔓 해금: ${res.unlocks.join(', ')}</div>` : ''}
     <button class="px-btn px-btn-gold" style="margin-top:10px;padding:4px 22px" onclick="DG.battleClose()">확인</button></div>`;
   box.style.display = 'flex';
@@ -480,6 +595,12 @@ function drawBattleFx(c, f) {
       else { c.fillStyle = '#ffffff'; c.fillRect(f.x - 4 - p * 4, f.y, 8 + p * 8, 1); c.fillRect(f.x, f.y - 3 - p * 2, 1, 6 + p * 4); }
       break;
     }
+    case 'projimg': {   // 그림 투사체: 포물선으로 날아가며 프레임 반복 (오른쪽을 보는 그림)
+      const fh = f.im.naturalHeight, n = Math.max(1, Math.round(f.im.naturalWidth / fh)), i = Math.floor(p * n * 2) % n;
+      const x = f.x0 + (f.x1 - f.x0) * p, y = f.y0 + (f.y1 - f.y0) * p - Math.sin(p * Math.PI) * (f.arcH || 6), sz = 24;
+      c.imageSmoothingEnabled = false; c.drawImage(f.im, i * fh, 0, fh, fh, Math.round(x - sz / 2), Math.round(y - sz / 2), sz, sz);
+      break;
+    }
     case 'img': {   // 그림 이펙트: 가로로 이어 붙인 정사각형 프레임을 차례로
       const fh = f.im.naturalHeight, n = Math.max(1, Math.round(f.im.naturalWidth / fh)), i = Math.min(n - 1, Math.floor(p * n));
       c.imageSmoothingEnabled = false; c.drawImage(f.im, i * fh, 0, fh, fh, Math.round(f.x - fh / 2), Math.round(f.y - fh / 2), fh, fh);
@@ -495,6 +616,38 @@ function drawBattleFx(c, f) {
       c.globalAlpha = 0.6 * Math.sin(p * Math.PI);
       const g = c.createRadialGradient(f.x, f.y, 2, f.x, f.y, 34); g.addColorStop(0, '#ffb05a'); g.addColorStop(1, 'rgba(255,90,60,0)');
       c.fillStyle = g; c.fillRect(f.x - 34, f.y - 34, 68, 68);
+      break;
+    }
+    case 'callout': {   // 영웅 스킬 이름
+      c.globalAlpha = p > 0.75 ? (1 - p) / 0.25 : 1;
+      const y = f.y - Math.min(1, p * 6) * 4;
+      c.font = 'bold 9px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'bottom';
+      const w = c.measureText(f.text).width + 8;
+      c.fillStyle = 'rgba(16,8,24,0.8)'; c.fillRect(Math.round(f.x - w / 2), Math.round(y - 11), Math.round(w), 12);
+      c.fillStyle = f.col; c.fillRect(Math.round(f.x - w / 2), Math.round(y), Math.round(w), 1);
+      c.fillStyle = '#fff7e2'; c.fillText(f.text, f.x, y - 1);
+      break;
+    }
+    case 'shield': {   // 반투명 방패 막
+      c.globalAlpha = 0.8 * (1 - p); c.strokeStyle = f.col; c.lineWidth = 2;
+      c.beginPath(); c.ellipse(f.x, f.y, 10 + p * 4, 14 + p * 4, 0, 0, Math.PI * 2); c.stroke();
+      c.globalAlpha = 0.25 * (1 - p); c.fillStyle = f.col; c.fill();
+      break;
+    }
+    case 'freeze': {   // 얼음 결정
+      c.globalAlpha = 1 - p; c.strokeStyle = f.col; c.lineWidth = 2;
+      const r = 4 + p * 10;
+      for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2; c.beginPath(); c.moveTo(f.x, f.y); c.lineTo(f.x + Math.cos(a) * r, f.y + Math.sin(a) * r); c.stroke(); }
+      c.fillStyle = '#ffffff'; c.fillRect(f.x - 1, f.y - 1, 3, 3);
+      break;
+    }
+    case 'wind': case 'petal': {   // 바람 소용돌이 · 꽃잎
+      c.globalAlpha = 1 - p; c.fillStyle = f.col; c.strokeStyle = f.col; c.lineWidth = 1.5;
+      for (let i = 0; i < 6; i++) {
+        const a = i / 6 * Math.PI * 2 + p * 6, r = 6 + p * 10, x = f.x + Math.cos(a) * r, y = f.y + Math.sin(a) * r * 0.6 - p * 6;
+        if (f.type === 'petal') c.fillRect(Math.round(x), Math.round(y), 2, 2);
+        else { c.beginPath(); c.arc(f.x, f.y - p * 6, r, a, a + 0.8); c.stroke(); }
+      }
       break;
     }
     case 'raise': { c.globalAlpha = Math.sin(p * Math.PI); c.fillStyle = '#c8ffd8'; c.fillRect(f.x - 1, f.y - 4 - p * 3, 3, 3); break; }

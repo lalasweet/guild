@@ -472,3 +472,43 @@ Flat front view, side-view cross-section, simple bold shapes, thick dark outline
 | 30 | 방어구: 같은 순서 + 빈 갑옷 걸이(미착용) | 32×32 |
 | 31 | 장신구: 같은 순서 + 숙소 열쇠 아이콘 | 32×32 |
 | 32 | 영웅 숙소 Lv.0~5 | 96×54 |
+
+---
+
+## 2026-12 2차 신규 시설 4종 + 🏆 시상식 1위 4칸 고급 시설 3종 (시트 33~35)
+
+그림이 들어오기 전까지 게임에서는 **빈 방 + 시설 이모지**로 임시 표시돼요. 참고 이미지는 시트 01(또는 가장 마음에 드는 시트)을 첨부하세요.
+
+### 시트 33 — 1칸 2종: 카드 게임 살롱 🃏 · 별점 관측탑 🔭 (가로 한 줄, 전체 16:9)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+Two separate narrow rooms side by side in one horizontal row. Each room is an 8:9 rectangle (slightly taller than wide) showing the back wall and the floor, with the floor occupying the bottom 15% of the room. The rooms are separated by a thick solid pure magenta (#FF00FF) gap, and there is a solid magenta border around the whole image. Whole image aspect ratio 16:9.
+Left: a tiny cozy card game salon with a round green felt table, scattered playing cards and poker chips, two wooden chairs, a hanging oil lamp with warm light, and a shelf with dice and a small trophy.
+Right: a tiny wizard observatory at the top of a tower with a big brass telescope pointing up through an open round roof hatch showing a starry night sky, a star chart pinned on the wall (abstract star patterns, no writing), a celestial globe and floating tiny glowing star lights.
+Flat front view, side-view cross-section, simple bold shapes, thick dark outlines, flat colors with a limited warm palette, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels, no signs with writing, no characters, no people.
+```
+
+### 시트 34 — 2칸 2종: 장비 수리소 🔧 · 곡예 서커스 천막 🎪 (16:9 방 2개, 위아래로 쌓기, 전체 8:9)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+Two separate rooms stacked vertically. Each room is a 16:9 rectangle showing the back wall and the floor, with the floor occupying the bottom 15% of the room. The rooms are separated by a thick solid pure magenta (#FF00FF) gap, and there is a solid magenta border around the whole image. Whole image aspect ratio 8:9.
+Top: an equipment repair workshop with a sturdy workbench, a dented shield and a chipped sword clamped in a vise, a grinding wheel throwing small orange sparks, wall racks of hammers, tongs and spare armor plates, and a small glowing coal brazier.
+Bottom: an indoor circus tent room with red and yellow striped canvas walls, a small round stage with a tightrope between two poles, juggling pins and hoops, a fire-breathing torch stand, colorful pennant garlands and a spotlight glow from above.
+Flat front view, side-view cross-section, simple bold shapes, thick dark outlines, flat colors with a limited warm palette, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels, no signs with writing, no characters, no people.
+```
+
+### 시트 35 — 🏆 4칸 고급 시설 3종: 천상의 휴양궁 🏯 · 왕립 대상점가 💎 · 용의 투기 대전당 🐉 (아주 긴 32:9 방 3개, 위아래로 쌓기, 전체 32:27)
+```
+Use the attached image as the exact style reference (same line weight, colors, lighting and level of detail).
+Three separate extremely wide rooms stacked vertically. Each room is a 32:9 rectangle (four times wider than tall) showing the back wall and the floor, with the floor occupying the bottom 15% of the room. The rooms are separated by thick solid pure magenta (#FF00FF) gaps, and there is a solid magenta border around the whole image. Whole image aspect ratio 32:27.
+Top: a heavenly resort palace above the clouds. A steaming golden hot spring pool in the center surrounded by white marble and fluffy clouds, luxurious canopy beds with golden curtains on both sides, paper lanterns, cherry blossom branches and a pagoda-style golden roof trim. Serene, bright and the most luxurious place to stay.
+Middle: a royal grand bazaar street indoors. A row of elegant shop stalls under purple and gold awnings, glass counters with glittering jewels, silk fabric rolls, enchanted potions and gleaming weapons, a central fountain with a gold crown statue, crystal chandeliers and royal banners with a plain crest shape. Rich and lively.
+Bottom: a legendary dragon colosseum hall. A sand arena floor ringed by stone spectator stands, a huge chained young red dragon resting on one side, weapon racks and training dummies on the other, flaming braziers, battle-scarred stone pillars and war banners. Epic and powerful.
+Flat front view, side-view cross-section, simple bold shapes, thick dark outlines, flat colors with a limited warm palette, cozy fantasy, retro pixel-art management game look, no text, no letters, no labels, no signs with writing, no characters, no people.
+```
+
+| 시트 | 시설 id | 크기 |
+|---|---|---|
+| 33 | card_salon · star_observatory | 1칸 (48×54) |
+| 34 | repair_shop · circus_tent | 2칸 (96×54) |
+| 35 | celestial_spa · royal_bazaar · dragon_colosseum | 4칸 (192×54) |

@@ -40,8 +40,10 @@ GAME_DATA.config = {
     "maxPerFacility": 2,
     "maxCap": 24
   },
+  "timeNote": "realSecondsPerGameDay 20 = 실제 10분에 게임 한 달(30일), 1년 = 2시간 (창·팝업이 떠서 멈춘 시간은 안 셈). dayCostMult = 하루마다 나가는 돈(시설 유지비 · 직원 급여)에 곱하는 배율 — 하루가 빨라진 만큼 줄여서 실제 시간당 부담은 그대로",
   "time": {
-    "realSecondsPerGameDay": 40,
+    "realSecondsPerGameDay": 20,
+    "dayCostMult": 0.5,
     "daysPerMonth": 30,
     "monthsPerYear": 12,
     "seasons": [
@@ -114,6 +116,12 @@ GAME_DATA.config = {
       "desc": "B4~B6 흑요석 심연층. 제2의 심연 미궁 포털이 열려 정예 모험가들이 직출입합니다!"
     }
   ],
+  "rightsNote": "🏗️ 증축 권리: 공사하려면 먼저 협회에서 권리를 사야 함. vertical[n] = n+1번째 새 층(위·아래 합산)을 열 권리 값, horizontal[n] = 각 층 너비를 처음(8칸)보다 hStep×(n+1)칸 넓힐 권리 값. 권리를 사도 공사비(excavation)는 따로 듦",
+  "rights": {
+    "vertical": [800, 1800, 3200, 5000, 7500, 10500, 14000, 18500, 24000, 30000],
+    "horizontal": [500, 1300, 2600, 4500, 7000, 10500],
+    "hStep": 2
+  },
   "excavation": {
     "horizontalBaseCost": 370,
     "horizontalFloorStep": 120,

@@ -13,12 +13,13 @@ GAME_DATA.expeditions = {
     "boss": { "label": "보스",      "icon": "👑", "growth": { "atk": 1.5, "def": 1.0, "hp": 5.0, "luck": 0.5 } }
   },
   "classCombat": {
-    "warrior": { "role": "🛡️ 앞에서 막아 줌", "interval": 1.2, "aggro": 3, "fx": "slash" },
-    "ranger":  { "role": "🏹 약한 적부터 저격", "interval": 1.0, "aggro": 1, "fx": "arrow", "target": "lowest" },
-    "mage":    { "role": "🔮 적 전체 마법", "interval": 1.6, "aggro": 1, "fx": "orb", "aoe": 0.65 },
-    "cleric":  { "role": "✚ 다친 동료 치유", "interval": 1.4, "aggro": 2, "fx": "mace", "healBelow": 0.7, "healAtk": 1.2, "healMaxHp": 0.05 },
-    "fighter": { "role": "👊 빠른 연타", "interval": 0.8, "aggro": 2, "fx": "fist", "mult": 0.75 }
+    "warrior": { "role": "🛡️ 앞에서 막아 줌", "trait": "철벽: 받는 피해 -20% · 적이 주로 노림", "interval": 1.2, "aggro": 3, "fx": "slash", "guard": 0.8 },
+    "ranger":  { "role": "🏹 약한 적부터 저격", "trait": "약점 저격: 치명타 확률 +12% · 치명타 피해 ×2.1", "interval": 1.0, "aggro": 1, "fx": "arrow", "target": "lowest", "critAdd": 0.12, "critMult": 2.1 },
+    "mage":    { "role": "🔮 적 전체 마법", "trait": "마력 관통: 적 방어 30% 무시", "interval": 1.6, "aggro": 1, "fx": "orb", "aoe": 0.65, "pierce": 0.3 },
+    "cleric":  { "role": "✚ 다친 동료 치유", "trait": "축복: 함께 출정한 아군 전원 방어 +12%", "interval": 1.4, "aggro": 2, "fx": "mace", "healBelow": 0.7, "healAtk": 1.2, "healMaxHp": 0.05, "auraDef": 1.12 },
+    "fighter": { "role": "👊 빠른 연타", "trait": "몸놀림: 공격 15% 회피 · 4번째 공격마다 강타 ×2.5", "interval": 0.8, "aggro": 2, "fx": "fist", "mult": 0.75, "dodge": 0.15, "finisherEvery": 4, "finisherMult": 2.5 }
   },
+  "heroSkillNote": "영웅 고유 스킬 (data/heroes.js 의 skill): every 번째 행동마다 평소 공격 대신 발동. type = strike(한 명 강타: mult · target front/lowest/strongest · lifesteal · stun초 · executeBelow/executeMult) · aoe(적 전체: mult · pierce · freeze초) · multi(무작위 hits번: mult) · barrage(맨 앞 적에게 hits번) · healAll(아군 전체 회복: healAtk · healMaxHp) · revive(쓰러진 동료 1명 hp 비율로 부활, 전투당 once · 없으면 healAll) · shield(아군 전체 받는 피해 ×(1-reduce), dur초) · rally(아군 전체 공격 ×atkMult, dur초) · haste(아군 전체 행동 간격 ×speed, dur초) · taunt(자신 받는 피해 ×guard · 어그로 ×aggro, dur초). 이펙트 그림 = assets\\battle\\fx\\스킬id.png, 아이콘 = assets\\battle\\skillicons\\스킬id.png",
   "expeditions": [
     {
       "id": "exp_1", "mapNodes": [[0.49, 0.84], [0.17, 0.54], [0.78, 0.45]],
