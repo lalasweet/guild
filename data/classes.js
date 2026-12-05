@@ -10,7 +10,7 @@ GAME_DATA.classes = {
       "icon": "🗡️",
       "color": "#c94a46",
       "hi": "#ff9b96",
-      "weapon": "sword", "hat": "helmet", "sprite": "merc_warrior",
+      "weapon": "sword", "altWeapon": "axe", "altWeaponChance": 0.3, "hat": "helmet", "sprite": "merc_warrior",
       "unlock": { "type": "default" },
       "desc": "균형 잡힌 근접 전투원. 공격·방어·체력이 고르게 높아요.",
       "bias": { "atk": 1.15, "def": 1.15, "hp": 1.1, "luck": 0.9 }

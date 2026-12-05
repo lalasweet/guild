@@ -9,7 +9,7 @@ const STAGE_MAP = {}, STAGE_REGION = {};
 EXPEDITIONS_DATA.forEach(r => r.stages.forEach(s => { STAGE_MAP[s.id] = s; STAGE_REGION[s.id] = r; }));
 const STAGE_KIND = EXP_CFG.stageKinds;
 const exclCls = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).cls : e.cls) || 'warrior';
-const exclWeapon = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).weapon : (CLASS_MAP[e.cls] || {}).weapon) || 'sword';
+const exclWeapon = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).weapon : e.weapon || (CLASS_MAP[e.cls] || {}).weapon) || 'sword';
 // 단계의 적 세기 (전투력 공식과 같은 가중치로 몬스터 합산)
 const stageThreat = st => st.enemies.reduce((s, id) => { const m = MON_MAP[id]; return s + m.atk * POWER_W.atk + m.def * POWER_W.def + m.hp * POWER_W.hp; }, 0);
 const classCombat = cls => EXP_CFG.classCombat[cls] || EXP_CFG.classCombat.warrior;

@@ -67,9 +67,14 @@ function renderTitlePanel(kind, opts = {}) {
           <button class="px-btn ${gameSettings[mk] ? '' : 'px-btn-gold'}" onclick="TitleUI.toggle('${mk}')">${gameSettings[mk] ? '🔇 끔' : ic + ' 켬'}</button></span></div>`).join('')}
         <div class="title-row"><span>시작 배속</span><span>${speedUnlocked() ? [1, 2, 4].map(v => `<button class="px-btn ${sp === v ? 'px-btn-gold' : ''}" onclick="TitleUI.speed(${v})">${v}▶</button>`).join(' ') : '<span style="font-size:11px">🔒 1회차 클리어 후 해금</span>'}</span></div>
         <div class="title-row"><span>새 게임 튜토리얼</span><button class="px-btn ${gameSettings.tutorial ? 'px-btn-gold' : ''}" onclick="TitleUI.toggle('tutorial')">${gameSettings.tutorial ? '표시' : '생략'}</button></div>
+        <div class="title-row"><span>저장 코드</span><button class="px-btn" onclick="TitleUI.code()">💾 내보내기 · 불러오기</button></div>
         <div class="title-row"><span>저장 데이터</span><button class="px-btn px-btn-red" ${hasSave() ? '' : 'disabled'} onclick="TitleUI.wipeAsk()">🗑️ 삭제</button></div>
       </div>
       <button class="px-btn title-btn" onclick="TitleUI.back()">돌아가기</button>`;
+  } else if (kind === 'code') {
+    SaveCodeUI.pending = null;
+    el.innerHTML = `<div class="px-parch title-box space-y-1" style="text-align:left"><div class="title-h">💾 저장 코드</div>${saveCodeHtml()}</div>
+      <button class="px-btn title-btn" onclick="TitleUI.settings()">돌아가기</button>`;
   } else if (kind === 'wipe') {
     el.innerHTML = `
       <div class="px-parch title-box">저장된 길드 기록을 <b>영구히 삭제</b>할까요?<br>되돌릴 수 없습니다.</div>
@@ -112,6 +117,7 @@ const TitleUI = {
     hideTitle();
   },
   settings() { SoundFX.click(); renderTitlePanel('settings'); },
+  code() { SoundFX.click(); renderTitlePanel('code'); },
   back() { SoundFX.click(); renderTitlePanel('main'); },
   toggle(k) {
     SoundFX.unlock();

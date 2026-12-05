@@ -47,7 +47,19 @@ GAME_DATA.manage = {
     "speedFromRun": 2,
     "ngGold": 3000,
     "minRun": { "legend": 2, "cursed_knight": 2, "hero_bark": 2, "hero_freya": 2, "hero_theodor": 2 },
-    "trueEndGuest": "legend"
+    "trueEndGuest": "legend",
+    "medalNote": "🎖️ 명예 훈장: 회차를 마칠 때(다음 회차 시작) 이번 회차 기록으로 받음. clear = S등급 클리어 기본, award = 시상식 부문 첫 1위마다, grand = 종합 대상마다, boss = 지역 보스 토벌마다, hero = 합류 영웅마다, comboPer = 콤보 이만큼마다 1, happyPer = 만족 손님 이만큼마다 1 (최대 happyMax), trueEnd = 진 엔딩. rating = 평점 기준 훈장 수",
+    "medals": { "clear": 10, "award": 6, "grand": 8, "boss": 2, "hero": 1, "comboPer": 5, "happyPer": 150, "happyMax": 10, "trueEnd": 15 },
+    "rating": [["S", 70], ["A", 50], ["B", 35], ["C", 0]],
+    "perkNote": "🏛️ 유산: 훈장으로 사는 영구 강화 — 다음 회차부터 적용. per = 레벨당 효과, cost = 레벨별 가격(훈장). effect: gold 시작 자금 · fame 시작 명성 · income 수입 % · power 토벌대 전투력 % · hire 고용비 할인 % · rights 시작 증축 권리(층·넓히기 1개씩)",
+    "perks": [
+      { "id": "pk_gold",   "icon": "💰", "name": "선대의 금고",   "effect": "gold",   "per": 2000, "cost": [4, 6, 9, 12, 16] },
+      { "id": "pk_fame",   "icon": "⭐", "name": "이어진 명성",   "effect": "fame",   "per": 40,   "cost": [4, 6, 9, 12, 16] },
+      { "id": "pk_income", "icon": "📈", "name": "단골 장부",     "effect": "income", "per": 0.04, "cost": [6, 9, 13, 18, 24] },
+      { "id": "pk_power",  "icon": "⚔️", "name": "전설의 교본",   "effect": "power",  "per": 0.05, "cost": [6, 9, 13, 18, 24] },
+      { "id": "pk_hire",   "icon": "🤝", "name": "용병 연줄",     "effect": "hire",   "per": 0.06, "cost": [5, 8, 11, 15, 20] },
+      { "id": "pk_rights", "icon": "🏗️", "name": "옛 길드 부지", "effect": "rights", "per": 1,    "cost": [8, 14] }
+    ]
   },
   "gearNote": "⚒️ 장비 공방: 소속 용병·영웅마다 무기·방어구·장신구 3칸, +1 ~ +10. per = 한 단계마다 오르는 능력치, 비용 = base × growth^(현재 단계). maxByRank = 등급별 최대 단계. smithyId 시설(대장간)이 있으면 비용 smithyDiscount 만큼 할인. tiers = 단계별 이름 앞말, names = 직업별 장비 이름",
   "gear": {

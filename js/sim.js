@@ -520,7 +520,7 @@ function spawnMerc() {
   const n = MERC_VISIT.minNeeds + Math.floor(Math.random() * (MERC_VISIT.maxNeeds - MERC_VISIT.minNeeds + 1));
   const pool = ['train', 'train', 'drink', 'drink', 'shop', 'sleep', 'bath', 'quest'];
   while (needs.length < n) { const k = pick(pool); if (needs[needs.length - 1] !== k) needs.push(k); }
-  const a = makeAgent({ role: 'merc', sat: SAT_CFG.start + arrivalSatBonus(), merc: m, sprite: c.sprite, cloth: m.cloth, hat: c.hat, color: c.color, hi: c.hi, hair: m.hair, style: m.style, weapon: c.weapon, needs, x: -14 });
+  const a = makeAgent({ role: 'merc', sat: SAT_CFG.start + arrivalSatBonus(), merc: m, sprite: c.sprite, cloth: m.cloth, hat: c.hat, color: c.color, hi: c.hi, hair: m.hair, style: m.style, weapon: m.weapon || c.weapon, needs, x: -14 });
   agents.push(a);
   decideNext(a);
   pushNews(`🗡️ ${c.icon} ${m.name} 용병(전투력 ${powerOf(m)})이 길드에 들렀습니다! 머무는 동안 고용할 수 있어요.`);
@@ -534,7 +534,7 @@ function hireMercAgent(agentId) {
   if (regularExclCount() >= exclCapacity()) { SoundFX.error(); showToast('🛡️ 용병단 정원이 가득 찼어요'); return false; }
   if (state.gold < m.cost) { SoundFX.error(); showToast('🪙 골드가 부족합니다'); return false; }
   state.gold -= m.cost;
-  const e = { id: state.nextExclId++, name: m.name, cls: m.cls, atk: m.atk, def: m.def, hp: m.hp, luck: m.luck, hair: m.hair, style: m.style, cloth: m.cloth, injured: 0, away: false };
+  const e = { id: state.nextExclId++, name: m.name, cls: m.cls, atk: m.atk, def: m.def, hp: m.hp, luck: m.luck, hair: m.hair, style: m.style, cloth: m.cloth, weapon: m.weapon, injured: 0, away: false };
   e.name = `${m.name} ${e.id}호`;   // 같은 직업끼리 구분되게 번호
   state.exclusives.push(e);
   recordMercSatisfaction(a);   // 고용 순간의 만족도도 직업 해금에 반영
@@ -554,7 +554,7 @@ function spawnExclAgent(e) {
   const floor = rc ? rc.floor : GROUND;
   let look;
   if (e.heroId) { const h = HERO_MAP[e.heroId]; look = { sprite: h.sprite, hat: h.hat, color: h.color, hi: h.hi, hair: h.hair, weapon: h.weapon, cape: h.cape, style: h.style ?? 1 }; }
-  else { const c = CLASS_MAP[e.cls]; look = { sprite: c.sprite, hat: c.hat, cloth: e.cloth || null, color: c.color, hi: c.hi, hair: e.hair || PAL.walnut, weapon: c.weapon, style: e.style || 0 }; }
+  else { const c = CLASS_MAP[e.cls]; look = { sprite: c.sprite, hat: c.hat, cloth: e.cloth || null, color: c.color, hi: c.hi, hair: e.hair || PAL.walnut, weapon: e.weapon || c.weapon, style: e.style || 0 }; }
   const a = makeAgent(Object.assign({ role: 'excl', exclId: e.id, heroId: e.heroId || null, x, floor, y: floorToPxY(floor) }, look));
   if (!nav.reachFloors.has(floor)) { a.floor = GROUND; a.y = floorToPxY(GROUND); }
   agents.push(a);
@@ -692,8 +692,9 @@ function genCandidate() {
   const atk = Math.round(rand(8, 13) * b.atk * lvl), def = Math.round(rand(6, 10) * b.def * lvl), hp = Math.round(rand(40, 58) * b.hp * lvl);
   const luck = Math.round(rand(3, 9) * (b.luck || 1) * (1 + state.tierIdx * 0.15));
   const e = { id: 0, name: '', cls: c.id, atk, def, hp, luck, hair: pick(HAIR_COLORS), cloth: pick(MERC_CLOTH), style: Math.floor(Math.random() * 4), injured: 0, away: false };
+  if (c.altWeapon && Math.random() < (c.altWeaponChance || 0)) e.weapon = c.altWeapon;   // 🪓 전사 30%는 도끼
   // 이름 = 직업명 + 도트 성별 (예: 전사(남)) — 도트는 머리·옷 조합으로 정해지므로 같은 계산으로 미리 구함
-  e.name = mercLabel(c.id, baseIdxOf(lookOpts({ role: 'merc', cloth: e.cloth, color: c.color, hi: c.hi, hair: e.hair, style: e.style, hat: c.hat, weapon: c.weapon, sprite: c.sprite })));
+  e.name = mercLabel(c.id, baseIdxOf(lookOpts({ role: 'merc', cloth: e.cloth, color: c.color, hi: c.hi, hair: e.hair, style: e.style, hat: c.hat, weapon: e.weapon || c.weapon, sprite: c.sprite })));
   e.cost = Math.round((150 + powerOf(e) * 3) * gmBonus().hireCostMult);
   return e;
 }
@@ -858,7 +859,7 @@ const quarterOfDay = day => Math.min(4, Math.max(1, Math.round((((day - 1) % 360
 function nextEvalInfo(day) {
   const left = evalDaysLeft(day), q = quarterOfDay(day + left), k = EVAL_ORDER[q - 1];
   const st = GUILD_STATS.find(s => s[0] === k);
-  return { left, q, k, label: st ? `${st[1]}${st[2]} 시상식` : '🎭유희 시상식 · 📜 종합 평가', short: st ? `${st[1]} 시상식` : '🎭 시상식·📜 종합' };
+  return { left, q, k, label: st ? `${st[1]}${st[2]} 시상식` : '📜 종합 평가', short: st ? `${st[1]} 시상식` : '📜 종합 평가' };
 }
 function quarterEvaluation(day) {
   const C = EVAL_CFG();
@@ -868,8 +869,9 @@ function quarterEvaluation(day) {
   const earned = state.halfYearGold;   // 저장 호환을 위해 이름은 그대로 — 지난 평가 이후 매출
   state.halfYearGold = 0;
   const res = { year: Math.floor((d - 1) / 360) + 1, quarter, kind, tier: tier.tier, pos, earned, prize: 0, fameGain: 0, awards: [], grand: null, ticket: false, gold: 0, fame: 0 };
-  // 부문 시상식: 1~3분기 휴식·쇼핑·전투, 4분기는 🎭 유희 시상식 + 📜 종합 평가
-  const [k, ic, n] = GUILD_STATS.find(s => s[0] === (kind === 'total' ? 'fun' : kind));
+  // 부문 시상식: 1~3분기 휴식·쇼핑·전투, 4분기는 📜 종합 평가만 (🎭 유희는 시상 없음)
+  if (kind !== 'total') {
+  const [k, ic, n] = GUILD_STATS.find(s => s[0] === kind);
   const list = awardStandings(k), place = list.findIndex(x => x.me) + 1, rw = C.awards[place - 1];
   res.awards = [{ k, ic, n, top: list.slice(0, 3), place, v: list[place - 1].v, gold: rw ? Math.round(tier.prize * rw.gold) : 0, fame: rw ? rw.fame : 0 }];
   // 🏆 부문 1위 → 그 부문 고급 시설 해금 (facilities.js unlock.type 'award')
@@ -880,11 +882,13 @@ function quarterEvaluation(day) {
     const prem = FACILITIES_DATA.facilities.filter(f => f.unlock && f.unlock.type === 'award' && f.unlock.stat === k);
     if (first && prem.length) res.awards[0].unlock = prem.map(f => f.icon + ' ' + f.name);
   }
+  }
   if (kind === 'total') {
     // 4분기 종합 평가
     res.prize = Math.round((tier.prize + Math.max(0, 11 - pos) * C.rankBonusPerPlace) * C.prizeMult);
     res.fameGain = Math.round(Math.max(5, 30 - pos * 2) * C.prizeMult);
     res.grand = pos === 1 ? { gold: Math.round(tier.prize * C.grandGold), fame: C.grandFame } : null;
+    if (res.grand) state.grandWins = (state.grandWins || 0) + 1;   // 🎖️ 회차 결산 훈장
     res.ticket = pos <= 5;
     res.top = rankingList().slice(0, 3);
   }
@@ -897,9 +901,9 @@ function quarterEvaluation(day) {
   state.lastEval = kind === 'total'
     ? { title: `${res.year}년 📜 종합 평가`, day: d, unit: '점', list: rankingList().map(r => ({ name: r.name, v: r.score, me: r.me })) }
     : { title: `${res.year}년 ${quarter}분기 ${res.awards[0].ic}${res.awards[0].n} 시상식`, day: d, unit: res.awards[0].n, list: awardStandings(res.awards[0].k).map(r => ({ name: r.name, v: r.v, me: r.me })) };
-  pushNews(`🏆 ${res.year}년 ${quarter}분기 ${a.ic}${a.n} 시상식: 우리 길드 ${a.place}위${a.gold ? ` (+${fmt(a.gold)}G)` : ''}`);
-  if (kind === 'total') pushNews(`📜 ${res.year}년 종합 평가: 협회 ${pos}위${res.grand ? ' • 🏆 종합 대상' : ''} (+${fmt(res.gold - a.gold)}G)`);
-  if (a.unlock) { pushNews(`🏆 ${a.n} 부문 1위 기념! 고급 시설 설계도를 받았습니다: ${a.unlock.join(', ')}`); checkNewUnlocks(`🏆 ${a.n} 부문 시상식 1위`); }
+  if (a) pushNews(`🏆 ${res.year}년 ${quarter}분기 ${a.ic}${a.n} 시상식: 우리 길드 ${a.place}위${a.gold ? ` (+${fmt(a.gold)}G)` : ''}`);
+  if (kind === 'total') pushNews(`📜 ${res.year}년 종합 평가: 협회 ${pos}위${res.grand ? ' • 🏆 종합 대상' : ''} (+${fmt(res.gold)}G)`);
+  if (a && a.unlock) { pushNews(`🏆 ${a.n} 부문 1위 기념! 고급 시설 설계도를 받았습니다: ${a.unlock.join(', ')}`); checkNewUnlocks(`🏆 ${a.n} 부문 시상식 1위`); }
   if (window.BALANCE_SIM) return res;
   showAwardCeremony(res);   // js/ui.js — 시상식 컷인 → 결과표
   return res;

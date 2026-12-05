@@ -250,7 +250,7 @@ function exclLook(e) {
   if (a) return Object.assign({}, agentLook(a), { ui: true, badge: false });
   let look;
   if (e.heroId) { const h = HERO_MAP[e.heroId]; look = { hat: h.hat, color: h.color, hi: h.hi, hair: h.hair, weapon: h.weapon, cape: h.cape, style: h.style ?? 1 }; }
-  else { const c = CLASS_MAP[e.cls]; look = { hat: c.hat, cloth: e.cloth || null, color: c.color, hi: c.hi, hair: e.hair || PAL.walnut, weapon: c.weapon, style: e.style || 0 }; }
+  else { const c = CLASS_MAP[e.cls]; look = { hat: c.hat, cloth: e.cloth || null, color: c.color, hi: c.hi, hair: e.hair || PAL.walnut, weapon: e.weapon || c.weapon, style: e.style || 0 }; }
   return Object.assign(lookOpts(Object.assign({ role: 'excl', heroId: e.heroId || null, crown: !!e.heroId }, look)), { ui: true });
 }
 const mercStatusText = e => (e.away ? '⚔️ 원정 중' : e.injured > 0 ? `🩹 요양 ${e.injured}일` : '🏠 길드');
@@ -739,8 +739,9 @@ function renderRanking() {
   const html = `<div class="px-card p-2 space-y-1">
       <div class="flex justify-between"><b>현재 ${tier.tier}등급 • 길드 점수 ${fmt(guildScore())}</b><span class="text-[10px]">${ne.label} D-${ne.left}</span></div>
       ${next ? `<div class="text-[10px]">다음 ${next.tier}등급: ${fmt(next.minScore)}점</div>${bar(guildScore() - tier.minScore, next.minScore - tier.minScore, '#f2bd41')}` : '<div class="text-[10px] font-bold">🏆 최고 등급 달성!</div>'}
-      <div class="text-[10px] text-[#5c3626]">점수 = 명성×2 + 총 매력도 + 발동 콤보×40 + 보스 토벌 지역×120 • 1·2·3분기 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 시상식, 4분기 📜 종합 평가(순위 장려금)</div>
-      <button class="px-btn px-btn-gold w-full py-1 text-[11px]" onclick="openRankGuide()">🎖️ 등급 기준 · 점수 내역 보기</button></div>
+      <div class="text-[10px] text-[#5c3626]">점수 = 명성×2 + 총 매력도 + 누적 수입 1% + 발동 콤보 + 보스 토벌 • 1·2·3분기 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 시상식, 4분기 📜 종합 평가(순위 장려금)</div>
+      <button class="px-btn px-btn-gold w-full py-1 text-[11px]" onclick="openRankGuide()">🎖️ 등급 기준 · 점수 내역 보기</button>
+      <button class="px-btn px-btn-purple w-full py-1 text-[11px]" onclick="openRunReport()">📜 ${runNo()}회차 결산 · 🏛️ 유산${state.runCleared ? ' (클리어!)' : ''}</button></div>
     <div class="px-card p-2 text-[11px]">🤫 협회 순위는 <b>분기 시상식 때만 발표</b>돼요. 다음 발표: <b>${ne.label}</b> (D-${ne.left})</div>
     ${le ? `<div class="text-[11px] font-bold px-1">📜 지난 발표 — ${le.title} • 우리 길드 ${meRow}위</div>
     <div class="space-y-1">${le.list.map((r, i) => `<div class="px-card px-2 py-1 flex justify-between ${r.me ? 'ring-2 ring-[#f2bd41] font-bold' : ''}"><span>${i < 3 ? ['🥇', '🥈', '🥉'][i] : `${i + 1}.`} ${r.name}${r.me ? ' (우리)' : ''}</span><span>${fmt(r.v)}${le.unit === '점' ? '점' : ''}</span></div>`).join('')}</div>`
@@ -794,7 +795,7 @@ function showAwardCeremony(res) {
   el.classList.remove('hidden');
   drawCeremonyPage();
 }
-const evalTitle = res => res.kind === 'total' ? `${res.year}년 🎭 유희 시상식 · 📜 종합 평가` : `${res.year}년 ${res.quarter}분기 ${res.awards[0].ic}${res.awards[0].n} 부문 시상식`;
+const evalTitle = res => res.kind === 'total' ? `${res.year}년 종합 평가` : `${res.year}년 ${res.quarter}분기 ${res.awards[0].ic}${res.awards[0].n} 부문 시상식`;
 function drawCeremonyPage() {
   const { res, pages, i } = ceremony, p = pages[i], el = $('award-cutin');
   const medal = n => ['🥇', '🥈', '🥉'][n - 1] || `${n}위`;
@@ -806,7 +807,7 @@ function drawCeremonyPage() {
       ? `<div class="award-kicker">가랜드 성 길드 관리 협회</div><div class="award-title">${res.year}년 종합 평가</div>
         <div class="award-big">${res.tier}등급 길드 • ${state.guildName}</div>
         <div class="award-line">1년 동안의 길드 점수로 협회 순위를 매깁니다</div>
-        <div class="award-line">🎭 유희 부문 시상식에 이어 1년 종합 평가를 발표해요!</div>`
+`
       : `<div class="award-kicker">가랜드 성 길드 관리 협회</div><div class="award-title">${res.year}년 ${res.quarter}분기 시상식</div>
         ${trophyHtml(a.k)}<div class="award-big">${a.ic} ${a.n} 부문</div>
         <div class="award-line">길드 ${a.ic}${a.n} 스탯이 가장 높은 길드는?</div>`;
@@ -867,10 +868,10 @@ function openGuildStats() {
     const top = Object.entries(by[k] || {}).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([id, v]) => `${FAC_MAP[id].icon}${FAC_MAP[id].name} ${Math.round(v)}`).join(' · ');
     const won = state.awardWins && state.awardWins[k];
     return `<div class="px-card p-2 space-y-1"><div class="flex justify-between"><b>${ic} ${n}</b><b>${fmt(gs[k] || 0)}</b></div>${bar(gs[k] || 0, maxV, k === 'rest' ? '#52b867' : k === 'shop' ? '#e0a83a' : k === 'fun' ? '#b8508a' : '#d9534f')}
-      <div class="text-[10px]">🏆 ${k === 'rest' ? 1 : k === 'shop' ? 2 : k === 'combat' ? 3 : 4}분기 시상식 부문${k === 'fun' ? '' : won ? ` • 🥇 1위 ${won}번 (고급 시설 해금됨)` : ' • 1위 하면 고급 시설 해금'} — 순위는 시상식 날 발표돼요</div>
+      <div class="text-[10px]">${k === 'fun' ? '🎭 시상식 부문은 아니에요' : `🏆 ${k === 'rest' ? 1 : k === 'shop' ? 2 : 3}분기 시상식 부문`}${k === 'fun' ? '' : won ? ` • 🥇 1위 ${won}번 (고급 시설 해금됨)` : ' • 1위 하면 고급 시설 해금'}${k === 'fun' ? '' : ' — 순위는 시상식 날 발표돼요'}</div>
       <div class="text-[10px] text-[#5c3626]">${top || '아직 이 스탯을 올리는 시설이 없어요'}</div></div>`;
   }).join('');
-  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투 · 🎭유희</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. 📜 의뢰와 <b>분기 시상식</b>(1분기 휴식 · 2분기 쇼핑 · 3분기 전투 · 4분기 유희, 라이벌 길드와 비교)에 쓰입니다.</div>${html}`);
+  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투 · 🎭유희</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. 📜 의뢰와 <b>분기 시상식</b>(1분기 휴식 · 2분기 쇼핑 · 3분기 전투, 라이벌 길드와 비교)에 쓰입니다. 🎭유희는 시상식 부문이 아니에요.</div>${html}`);
 }
 function integrityCheck() {
   const errs = [];
@@ -979,7 +980,8 @@ function openGuildMasterProfile() {
         <div>💰 누적 매출 ${fmt(state.totalGold)}G</div><div>👥 응대 ${fmt(state.guestsServed)}회</div>
         <div>🔗 발견 콤보 ${state.discovered.length}</div><div>⚔️ 토벌 ${clearedCount()}/${EXPEDITIONS_DATA.length}</div>
       </div></div>
-    <button class="px-btn px-btn-gold w-full py-1.5" onclick="DG.saveProfile()">저장</button>`);
+    <button class="px-btn px-btn-gold w-full py-1.5" onclick="DG.saveProfile()">저장</button>
+    <button class="px-btn w-full py-1.5" onclick="DG.saveCode()">💾 저장 코드 내보내기 · 불러오기</button>`);
   if (gt) drawPortrait($('gm-portrait'), gmLook(gt));
 }
 const gmLook = gt => ({ color: gt.color, hi: gt.hi, hair: gt.hair, style: gt.id === 'noble' ? 1 : gt.id === 'mercenary' ? 2 : 0, weapon: gt.id === 'mercenary' ? 'sword' : null, hat: gt.id === 'trader' ? 'bandana' : 'none', pack: gt.id === 'trader', cape: gt.id === 'noble' ? '#3b1f66' : null });
@@ -1145,7 +1147,9 @@ const GUIDE = [
       <div><b>축제</b>: 큰돈을 들여 며칠간 손님을 크게 늘려요 (쿨타임 있음).</div>
       <div><b>시설 Lv.4·5</b>: 높은 등급이 되면 시설 정보 창에서 강화할 수 있어요.</div>` },
   { id: 'run', t: '🔁 회차', h: `<div><b>${RUNS.clearRank}등급</b>을 달성하면 회차 클리어! 계속 플레이하거나 다음 회차를 시작할 수 있어요.</div>
-      <div>2회차부터: ⏩ 배속 해금 · 시작 자금 보너스 · 지난 회차 콤보 힌트 · 새 손님과 영웅 · 진 엔딩.</div>` }
+      <div>2회차부터: ⏩ 배속 해금 · 시작 자금 보너스 · 지난 회차 콤보 힌트 · 새 손님과 영웅 · 진 엔딩.</div>
+      <div>🏆 랭킹 창 → [📜 회차 결산]: 클리어 후 회차를 마치면 기록(시상식 1위·종합 대상·보스·영웅·콤보·만족 손님)만큼 🎖️ 훈장을 받고, 훈장으로 🏛️ 유산(시작 자금·명성·수입·전투력·고용비·증축 권리)을 사서 다음 회차를 더 강하게 시작해요.</div>
+      <div>💾 길드장 프로필(또는 타이틀 → 설정)의 [저장 코드]로 길드를 글자 코드·파일로 내보내고 다른 기기에서 불러올 수 있어요.</div>` }
 ];
 let guideTopic = 'basics';
 function openGuide(topic) {
@@ -1239,7 +1243,10 @@ const DG = {
   fireStaff(id) { fireStaff(id); renderManage(); },
   startFestival() { startFestival(); renderManage(); },
   // 다음 회차: 같은 길드장·길드 이름으로 새로 시작 (회차 혜택은 newGame 에서 적용)
-  nextRun() { closeModal(); DG.newGame(state.gmType, state.gmName, state.guildName); hideTitle(); },
+  nextRun() { closeModal(); DG.newGame(GM_MAP[state.gmType] ? state.gmType : GM_TYPES[0].id, state.gmName, state.guildName); hideTitle(); },
+  finishRun() { finishRun(); },
+  buyPerk(id, starting) { buyPerk(id); openLegacyShop(starting); },
+  saveCode() { openSaveCode(); },
   openPeddler() { SoundFX.click(); if (mode) cancelInteractionMode(); renderPeddler(); },
   toggleAgentStats(agentId) {
     agentStatsOpen = !agentStatsOpen; SoundFX.click();
@@ -1319,6 +1326,7 @@ const DG = {
     // 회차: 지금까지 클리어한 횟수 + 1. 2회차부터 시작 자금 보너스
     state.run = meta.clears + 1;
     if (state.run >= 2) { state.gold += RUNS.ngGold; state.tutorial = -1; }   // 2회차부터는 튜토리얼 생략
+    applyPerksToNewRun();   // 🏛️ 유산 (manage.js)
     if (!speedUnlocked() && gameSettings.speed > 1) gameSettings.speed = 1;
     state.muted = gameSettings.muted;
     if (!gameSettings.tutorial) state.tutorial = -1;

@@ -84,7 +84,9 @@ function newState() {
 }
 let state = newState();
 
+let saveLocked = false;   // 💾 저장 코드를 불러온 직후 새로고침 전까지 덮어쓰지 않게
 function saveGame() {
+  if (saveLocked) return;
   try {
     if (typeof serializeAgents === 'function') state.savedAgents = serializeAgents();   // 💾 머무는 손님도 함께 (sim.js)
     localStorage.setItem(SAVE_KEY, JSON.stringify(state));
@@ -250,7 +252,14 @@ const powerOf = e => { const s = typeof effStats === 'function' ? effStats(e) : 
 const powerFormula = () => `공격×${POWER_W.atk} + 방어×${POWER_W.def} + 체력×${POWER_W.hp} + 운×${POWER_W.luck}`;
 // 길드장 유형 보너스 (선택 전이면 보너스 없음)
 const GM_NEUTRAL = { incomeMult: 1, hireCostMult: 1, partyPowerMult: 1, mercSpawnMult: 1, expRewardMult: 1, heroHireBonus: 0 };
-const gmBonus = () => (state.gmType && GM_MAP[state.gmType] ? Object.assign({}, GM_NEUTRAL, GM_MAP[state.gmType].bonus) : GM_NEUTRAL);
+// 🏛️ 유산 강화(이번 회차 시작 때 고정된 state.perks) — data/manage.js runs.perks
+const PERKS = () => (GAME_DATA.manage.runs && GAME_DATA.manage.runs.perks) || [];
+const perkValue = eff => PERKS().reduce((s, p) => s + (p.effect === eff ? ((state.perks || {})[p.id] || 0) * p.per : 0), 0);
+const gmBonus = () => {
+  const b = Object.assign({}, GM_NEUTRAL, state.gmType && GM_MAP[state.gmType] ? GM_MAP[state.gmType].bonus : {});
+  if (state.perks) { b.incomeMult *= 1 + perkValue('income'); b.partyPowerMult *= 1 + perkValue('power'); b.hireCostMult *= Math.max(0.3, 1 - perkValue('hire')); }
+  return b;
+};
 const hasSave = () => { try { return !!localStorage.getItem(SAVE_KEY); } catch (e) { return false; } };
 // 보스까지 토벌한 지역 수 (state.cleared 에는 단계 id 도 함께 들어 있음)
 const clearedCount = () => EXPEDITIONS_DATA.filter(r => state.cleared[r.id]).length;
