@@ -81,10 +81,14 @@ function baseIdxOf(o) {
   return pool[strHash('b' + seedOf(o)) % pool.length];
 }
 // 몸 도트 위에 무기 그림을 겹침 (용병·영웅 — weapon 이 있을 때만)
+// 전사 전용 도트(검이 직접 그려짐)에서 검만 지우는 자리 — 🪓 도끼 전사용 [x, y0, y1]
+const OWN_SWORD_PX = [[14, 0, 14], [15, 0, 14], [13, 12, 12]];
 function withWeapon(b, weapon) {
   const wp = weapon && (CB().weapons || {})[weapon];
-  if (!wp || b.fixed || b.ownWeapon) return b.rows;   // 영웅·용병 전용 도트(ownWeapon)는 무기까지 직접 그려져 있음
+  const swap = wp && !b.fixed && b.ownWeapon && weapon === 'axe' && (b.use || []).includes('warrior');
+  if (!wp || b.fixed || (b.ownWeapon && !swap)) return b.rows;   // 영웅·용병 전용 도트(ownWeapon)는 무기까지 직접 그려져 있음
   const g = b.rows.map(r => [...r]);
+  if (swap) OWN_SWORD_PX.forEach(([x, y0, y1]) => { for (let y = y0; y <= y1; y++) if (g[y] && x < g[y].length) g[y][x] = '.'; });
   wp.rows.forEach((r, dy) => [...r].forEach((ch, dx) => {
     const x = wp.at[0] + dx, y = wp.at[1] + dy;
     if (ch !== '.' && g[y] && x >= 0 && x < g[y].length) g[y][x] = ch;
