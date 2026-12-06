@@ -473,6 +473,14 @@ function assignReqs(ps, reqs) {
   };
   return rec(0) ? chosen.slice() : null;
 }
+// 콤보 조건 이름 (도감 표시용) — 여유(reach)가 있으면 얼마나 떨어져도 되는지 덧붙임
+const COMBO_TYPE_NAME = { adjacent_horizontal: '좌우 인접', adjacent_chain: '3연속 한 줄', same_floor: '같은 층', vertical_stack: '위아래 수직' };
+function comboRuleText(rule) {
+  const base = COMBO_TYPE_NAME[rule.type] || rule.type, r = rule.reach || 0;
+  if (!r || rule.type === 'same_floor') return base;
+  if (rule.type === 'vertical_stack') return `${base} · 🔓${r === 1 ? '대각선도 OK' : `좌우 ${r - 1}칸 어긋나도 OK`}`;
+  return `${rule.type === 'adjacent_chain' ? '3개 한 줄' : '좌우'} · 🔓${r}칸 떨어져도 OK`;
+}
 function evaluateCombos() {
   const res = [];
   const byFloor = Array.from({ length: FLOORS }, () => []);
@@ -481,7 +489,22 @@ function evaluateCombos() {
   COMBO_DATA.combos.forEach(cb => {
     const r = cb.rule, n = r.requires.length;
     const zoneOk = f => !r.requiredZone || zoneOfFloor(f).id === r.requiredZone;
-    if (r.type === 'adjacent_horizontal' || r.type === 'adjacent_chain') {
+    const reach = r.reach || 0;   // 🔓 여유 칸수 (data/combos.js 의 rule.reach) — 0이면 딱 붙어야 함
+    if ((r.type === 'adjacent_horizontal' || r.type === 'adjacent_chain') && reach > 0) {
+      // 여유 있는 좌우 콤보: 이웃한 멤버끼리 사이가 reach 칸 이내면 OK (사이 칸이 비었든 다른 시설·장식이든)
+      for (let f = 0; f < FLOORS; f++) {
+        if (!zoneOk(f)) continue;
+        const arr = byFloor[f], pickN = (start, chosen) => {
+          if (chosen.length === n) { if (assignReqs(chosen, r.requires)) res.push({ combo: cb, members: chosen.map(p => p.uid), floor: f }); return; }
+          for (let i = start; i < arr.length; i++) {
+            const prev = chosen[chosen.length - 1];
+            if (prev && arr[i].col - (prev.col + widthOf(prev)) > reach) break;   // 정렬돼 있으니 더 오른쪽은 더 멀다
+            pickN(i + 1, chosen.concat([arr[i]]));
+          }
+        };
+        pickN(0, []);
+      }
+    } else if (r.type === 'adjacent_horizontal' || r.type === 'adjacent_chain') {
       for (let f = 0; f < FLOORS; f++) {
         if (!zoneOk(f)) continue;
         const arr = byFloor[f];
@@ -501,8 +524,9 @@ function evaluateCombos() {
     } else if (r.type === 'vertical_stack') {
       for (let f = 0; f + 1 < FLOORS; f++) {
         byFloor[f].forEach(a => byFloor[f + 1].forEach(b => {
-          const overlap = a.col < b.col + widthOf(b) && b.col < a.col + widthOf(a);
-          if (overlap && assignReqs([a, b], r.requires)) res.push({ combo: cb, members: [a.uid, b.uid], floor: f });
+          // 좌우로 떨어진 칸 수 (겹치면 음수, 대각선으로 맞닿으면 0) — reach 1이면 대각선 이웃까지, 2면 한 칸 더 어긋나도 OK
+          const gap = Math.max(b.col - (a.col + widthOf(a)), a.col - (b.col + widthOf(b)));
+          if (gap < reach && assignReqs([a, b], r.requires)) res.push({ combo: cb, members: [a.uid, b.uid], floor: f });
         }));
       }
     }

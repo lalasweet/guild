@@ -283,7 +283,11 @@ function comboHintText(cb, defId) {
   const me = FAC_MAP[defId] || DEC_MAP[defId];
   const others = cb.rule.requires.slice(); others.splice(others.findIndex(r => reqMatches(r, defId)), 1);
   const P = others.map(reqInfo), L = (x, b, nb) => `${x.icon ? x.icon + ' ' : ''}${josa(x.name, b, nb)}`;
-  const t = cb.rule.type;
+  const t = cb.rule.type, loose = (cb.rule.reach || 0) > 0 && t !== 'same_floor';
+  if (loose) {   // 🔓 여유 있는 콤보는 "딱 붙지 않아도 된다"는 뉘앙스로
+    const h = comboHintText({ rule: Object.assign({}, cb.rule, { reach: 0 }) }, defId);
+    return { long: h.long + (t === 'vertical_stack' ? ' 꼭 바로 위아래가 아니라 대각선이어도 괜찮을 것 같고요.' : ' 딱 붙어 있지 않아도, 가까이만 있으면 될 것 같아요.'), short: h.short };
+  }
   if (t === 'adjacent_chain') return { long: `${me.icon} ${me.name} · ${L(P[0], '', '')} · ${L(P[1], '을', '를')} 한 줄로 나란히 붙여 두면 뭔가 일이 날 것 같아요!`, short: `${me.name}·${P[0].name}·${P[1].name} 나란히 있으면 좋겠다~` };
   if (t === 'same_floor') return { long: `${me.icon} ${josa(me.name, '과', '와')} 같은 층에 ${L(P[0], '이', '가')} 있으면 시너지가 날 것 같아요!`, short: `이 층에 ${P[0].name}도 있으면 좋겠다~` };
   if (t === 'vertical_stack') return { long: `${me.icon} ${me.name} 바로 위층이나 아래층에 ${L(P[0], '을', '를')} 두면 궁합이 좋겠는걸요?`, short: `${me.name} 위아래에 ${P[0].name} 있으면 좋겠다~` };

@@ -585,7 +585,6 @@ function renderSubjugation() {
 }function renderSynergy() { openModal('🔗 콤보 시너지 도감', comboDexHtml()); }
 function comboDexHtml() {
   const activeIds = new Set(layoutStats.active.map(a => a.combo.id));
-  const typeName = { adjacent_horizontal: '좌우 인접', adjacent_chain: '3연속 한 줄', same_floor: '같은 층', vertical_stack: '위아래 수직' };
   // 콤보 조건은 미공개 — 해당 시설을 실제로 지어 콤보가 처음 발동하면 공개됨
   const recipes = state.recipes || [];
   return `<div class="px-card p-2 text-[11px]">콤보 조건은 <b>비밀</b>입니다! 여러 시설을 이리저리 붙여 지어보세요. 조합이 맞으면 콤보가 발동하며 도감에 공개돼요. 발동 중 <b>${activeIds.size}</b> • 발견 <b>${state.discovered.length}/${COMBO_DATA.combos.length}</b> • 📜 레시피 <b>${recipes.filter(id => !state.discovered.includes(id)).length}</b>장
@@ -596,17 +595,17 @@ function comboDexHtml() {
       const reqs = cb.rule.requires.map(r => r.kind === 'id' ? ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).icon || '?') + ((FAC_MAP[r.value] || DEC_MAP[r.value] || {}).name || r.value) : r.value === 'decor' ? '🌿장식물' : `[${tagName(r.value)} 시설]`).join(' + ');
       const zoneTxt = cb.rule.requiredZone ? ` • ${zoneName(cb.rule.requiredZone)}에서` : '';
       // 레시피로 알게 된 콤보: 조합 공개 (아직 발동 전)
-      if (!disc && recipes.includes(cb.id)) return `<div class="px-card p-2 ring-2 ring-[#c28aff]"><b>📜 ${cb.name}</b> <span class="text-[10px]">레시피</span><div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}${zoneTxt}</div><div class="text-[10px]">${cb.description}</div><div class="text-[10px] text-[#2f8243]">수익 ×${cb.bonuses.incomeMult} • 매력 +${cb.bonuses.charmAdd} • 만족 +${cb.bonuses.satisfactionAdd}</div></div>`;
+      if (!disc && recipes.includes(cb.id)) return `<div class="px-card p-2 ring-2 ring-[#c28aff]"><b>📜 ${cb.name}</b> <span class="text-[10px]">레시피</span><div class="text-[10px] text-[#6b35a8]">[${comboRuleText(cb.rule)}] ${reqs}${zoneTxt}</div><div class="text-[10px]">${cb.description}</div><div class="text-[10px] text-[#2f8243]">수익 ×${cb.bonuses.incomeMult} • 매력 +${cb.bonuses.charmAdd} • 만족 +${cb.bonuses.satisfactionAdd}</div></div>`;
       // 💡 시설을 지을 때 들은 힌트 (이름은 감추고 힌트 문장만)
       if (!disc && state.comboHints && state.comboHints[cb.id] && !(meta.combos || []).includes(cb.id)) return `<div class="px-card p-2 ring-2 ring-[#f2bd41]"><b>💡 미발견 콤보 #${i + 1}</b> <span class="text-[10px]">힌트</span><div class="text-[10px] text-[#5c3626]">"${state.comboHints[cb.id]}"</div></div>`;
       // 미발견: 조건 비공개 — 단, 지난 회차에 찾은 콤보는 조합을 힌트로 보여줌
       if (!disc) return (meta.combos || []).includes(cb.id)
-        ? `<div class="px-card p-2 opacity-80"><b>🔁 지난 회차의 기억 — ${cb.name}</b><div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}</div><div class="text-[10px] text-[#8a5539]">이번 회차에는 아직 발동하지 않았어요</div></div>`
+        ? `<div class="px-card p-2 opacity-80"><b>🔁 지난 회차의 기억 — ${cb.name}</b><div class="text-[10px] text-[#6b35a8]">[${comboRuleText(cb.rule)}] ${reqs}</div><div class="text-[10px] text-[#8a5539]">이번 회차에는 아직 발동하지 않았어요</div></div>`
         : `<div class="px-card p-2 opacity-70"><b>❓ 미발견 콤보 #${i + 1}</b><div class="text-[10px] text-[#8a5539]">조건 미공개 — 시설을 지어 직접 찾아보세요</div></div>`;
       const b = cb.bonuses;
       return `<div class="px-card p-2 ${act ? 'ring-2 ring-[#9c5de0]' : ''}">
         <div class="flex justify-between gap-1"><b>${cb.name}</b><span class="text-[10px] shrink-0">${act ? '🔗발동' : '💤미발동'}</span></div>
-        <div class="text-[10px] text-[#6b35a8]">[${typeName[cb.rule.type]}] ${reqs}</div>
+        <div class="text-[10px] text-[#6b35a8]">[${comboRuleText(cb.rule)}] ${reqs}</div>
         <div class="text-[10px]">${cb.description}</div>
         <div class="text-[10px] text-[#2f8243]">수익 ×${b.incomeMult} • 매력 +${b.charmAdd} • 만족 +${b.satisfactionAdd}${b.statGainMult > 1 ? ` • 단련 ×${b.statGainMult}` : ''} • 🎖️ 길드 점수 +${fmt(comboScore(cb))}</div></div>`;
     }).join('')}</div>`;

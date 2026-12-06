@@ -1,16 +1,17 @@
 GAME_DATA.combos = {
   "schemaVersion": 1,
+  "reachNote": "rule.reach (선택) = 콤보 여유 칸수. vertical_stack: 1이면 바로 위아래 + 대각선(좌우로 맞닿은 칸)까지, 2면 한 칸 더 어긋나도 OK. adjacent_horizontal·adjacent_chain: 이웃 멤버 사이가 reach 칸 이내면 OK (사이에 빈칸·다른 시설이 있어도). 없거나 0이면 예전처럼 딱 붙어야 함",
   "hintNote": "💡 콤보 힌트: 시설·장식을 지을 때 chance 확률로, 마지막 힌트 뒤 cooldownDays 일이 지났으면 그 시설이 들어가는 미발견 콤보 하나를 손님이 귀띔",
   "hint": { "chance": 0.75, "cooldownDays": 1 },
   "combos": [
     {
       "id": "warm_rooms_above_bath",
       "name": "온수 난방 객실",
-      "description": "목욕탕의 따뜻한 김이 바로 위아래 여관 객실까지 데워 줍니다. 밤새 뜨끈뜨끈!",
+      "description": "목욕탕의 따뜻한 김이 위아래 여관 객실까지 데워 줍니다. 대각선 객실까지 온기가 퍼져서 밤새 뜨끈뜨끈!",
       "rule": {
         "type": "vertical_stack",
         "requires": [{ "kind": "id", "value": "inn" }, { "kind": "id", "value": "bathhouse" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 1,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.1, "charmAdd": 8, "satisfactionAdd": 8, "statGainMult": 1 },
@@ -23,7 +24,7 @@ GAME_DATA.combos = {
       "rule": {
         "type": "adjacent_chain",
         "requires": [{ "kind": "id", "value": "guild_reception" }, { "kind": "id", "value": "tavern" }, { "kind": "id", "value": "adventurer_shop" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 2,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.14, "charmAdd": 12, "satisfactionAdd": 10, "statGainMult": 1 },
@@ -49,7 +50,7 @@ GAME_DATA.combos = {
       "rule": {
         "type": "vertical_stack",
         "requires": [{ "kind": "id", "value": "tavern" }, { "kind": "id", "value": "adventurer_shop" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 1,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.1, "charmAdd": 8, "satisfactionAdd": 6, "statGainMult": 1 },
@@ -58,11 +59,11 @@ GAME_DATA.combos = {
     {
       "id": "herb_garden_direct",
       "name": "약초밭 직송",
-      "description": "정원에서 갓 딴 약초를 바로 옆 상점에서 팝니다. 신선도 최고!",
+      "description": "정원에서 갓 딴 약초를 가까운 상점에서 팝니다. 두어 칸쯤이야 금방, 신선도 최고!",
       "rule": {
         "type": "adjacent_horizontal",
         "requires": [{ "kind": "id", "value": "herb_shop" }, { "kind": "id", "value": "small_garden" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 2,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.12, "charmAdd": 10, "satisfactionAdd": 8, "statGainMult": 1 },
@@ -110,11 +111,11 @@ GAME_DATA.combos = {
     {
       "id": "bardic_campfire",
       "name": "모닥불과 음유시인",
-      "description": "타닥이는 모닥불 옆에서 바드의 서사시를 들으며 깊은 감동과 휴식을 얻습니다.",
+      "description": "타닥이는 모닥불 곁, 몇 칸 너머까지 울려 퍼지는 바드의 서사시를 들으며 깊은 감동과 휴식을 얻습니다.",
       "rule": {
         "type": "adjacent_horizontal",
         "requires": [{ "kind": "id", "value": "campfire_lounge" }, { "kind": "id", "value": "bard_stage" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 3,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.28, "charmAdd": 24, "satisfactionAdd": 20, "statGainMult": 1.05 },
@@ -166,7 +167,7 @@ GAME_DATA.combos = {
       "rule": {
         "type": "adjacent_horizontal",
         "requires": [{ "kind": "id", "value": "stable" }, { "kind": "id", "value": "inn" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 2,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.25, "charmAdd": 18, "satisfactionAdd": 16, "statGainMult": 1 },
@@ -428,7 +429,7 @@ GAME_DATA.combos = {
       "rule": {
         "type": "vertical_stack",
         "requires": [{ "kind": "id", "value": "tavern" }, { "kind": "id", "value": "brewery" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 1,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.36, "charmAdd": 30, "satisfactionAdd": 18, "statGainMult": 1 },
@@ -506,11 +507,11 @@ GAME_DATA.combos = {
     {
       "id": "fresh_and_clean",
       "name": "깨끗한 목욕 동선",
-      "description": "목욕탕 바로 옆에 반짝이는 화장실. 씻고 나오는 손님들의 기분이 상쾌해집니다.",
+      "description": "목욕탕 가까이에 반짝이는 화장실. 씻고 나오는 손님들의 기분이 상쾌해집니다.",
       "rule": {
         "type": "adjacent_horizontal",
         "requires": [{ "kind": "id", "value": "restroom" }, { "kind": "id", "value": "bathhouse" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 2,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.2, "charmAdd": 20, "satisfactionAdd": 14, "statGainMult": 1 },
@@ -523,7 +524,7 @@ GAME_DATA.combos = {
       "rule": {
         "type": "adjacent_horizontal",
         "requires": [{ "kind": "id", "value": "sword_dojo" }, { "kind": "id", "value": "archery_range" }],
-        "orderMatters": false,
+        "orderMatters": false, "reach": 2,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.2, "charmAdd": 14, "satisfactionAdd": 8, "statGainMult": 1.3 },
@@ -702,7 +703,7 @@ GAME_DATA.combos = {
       "id": "cards_and_ale",
       "name": "카드와 맥주",
       "description": "선술집 옆 카드 살롱 — 한 잔 걸치고 한 판, 한 판 지고 또 한 잔!",
-      "rule": { "type": "adjacent_horizontal", "requires": [{ "kind": "id", "value": "card_salon" }, { "kind": "id", "value": "tavern" }], "orderMatters": false, "requiredZone": null },
+      "rule": { "type": "adjacent_horizontal", "requires": [{ "kind": "id", "value": "card_salon" }, { "kind": "id", "value": "tavern" }], "orderMatters": false, "reach": 2, "requiredZone": null },
       "bonuses": { "incomeMult": 1.12, "charmAdd": 10, "satisfactionAdd": 8, "statGainMult": 1 },
       "discoveryReward": { "gold": 300, "fame": 15 }
     },
@@ -726,7 +727,7 @@ GAME_DATA.combos = {
       "id": "stargazer_spa",
       "name": "별빛 노천탕",
       "description": "휴양궁 지붕 위 관측탑 — 온천에 몸을 담그고 별똥별을 세는 최고의 밤.",
-      "rule": { "type": "vertical_stack", "requires": [{ "kind": "id", "value": "star_observatory" }, { "kind": "id", "value": "celestial_spa" }], "orderMatters": false, "requiredZone": null },
+      "rule": { "type": "vertical_stack", "requires": [{ "kind": "id", "value": "star_observatory" }, { "kind": "id", "value": "celestial_spa" }], "orderMatters": false, "reach": 1, "requiredZone": null },
       "bonuses": { "incomeMult": 1.2, "charmAdd": 25, "satisfactionAdd": 18, "statGainMult": 1 },
       "discoveryReward": { "gold": 3000, "fame": 60 }
     }  ]
