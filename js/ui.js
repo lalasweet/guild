@@ -52,7 +52,7 @@ function unlockCard({ kind, it }) {
   if (kind === 'facility') {
     const lv = it.levels[0];
     info = `${it.width}칸 • 건설 ${fmt(it.buildCost)}G${it.interaction ? ` • 💰${lv.income}/회` : ''} • ✨${lv.charm}${it.guildStats ? ' • ' + guildStatText(it.guildStats) : ''}`;
-  } else if (kind === 'decoration') info = `1칸 • ${fmt(it.buildCost)}G • 양옆 시설 매력+${it.aura.charmAdd} 만족+${it.aura.satisfactionAdd}`;
+  } else if (kind === 'decoration') info = `1칸 • ${fmt(it.buildCost)}G • 주변 8칸 시설 매력+${it.aura.charmAdd} 만족+${it.aura.satisfactionAdd}`;
   else if (kind === 'guest') info = `좋아하는 것: ${Object.entries(it.needs).sort((a, b) => b[1] - a[1]).map(([k]) => NEED_ICON[k] || k).join(' ')} • 지출 ×${it.spendMult}`;
   else if (kind === 'class') info = `공격 ×${it.bias.atk} · 방어 ×${it.bias.def} · 체력 ×${it.bias.hp}`;
   return `<div class="px-card p-2 flex gap-2 items-start"><div style="font-size:26px;line-height:1">${it.icon || '❔'}</div>
@@ -111,7 +111,7 @@ function catalogCard(kind, it) {
     if (it.floorAura) extra += `<div class="text-[10px] text-[#6b35a8]">🌟 같은 층 모든 시설: 매력+${it.floorAura.charmAdd || 0} 만족+${it.floorAura.satisfactionAdd || 0}${it.floorAura.incomeMult ? ` 수익×${it.floorAura.incomeMult}` : ''}</div>`;
     if (it.preferredZones.length) extra += `<div class="text-[10px] text-[#2f8243]">★ 선호: ${it.preferredZones.map(zoneName).join('·')}</div>`;
   } else {
-    stats = `1칸 • ✨${it.charm} • 양옆 시설: 매력+${it.aura.charmAdd} 만족+${it.aura.satisfactionAdd}${it.aura.incomeMult > 1 ? ` 수익×${it.aura.incomeMult}` : ''}`;
+    stats = `1칸 • ✨${it.charm} • 주변 8칸(상하좌우·대각선) 시설: 매력+${it.aura.charmAdd} 만족+${it.aura.satisfactionAdd}${it.aura.incomeMult > 1 ? ` 수익×${it.aura.incomeMult}` : ''}`;
   }
   return `<button class="px-card w-full text-left p-2 flex gap-2 items-start hover:brightness-105 ${disabled ? 'opacity-50' : ''}" ${disabled ? 'disabled' : ''} onclick="DG.chooseBuild('${kind}','${it.id}')">
     <div class="text-xl leading-none pt-0.5">${unlocked ? it.icon : '🔒'}</div>
@@ -667,7 +667,7 @@ function facilityDexHtml() {
       const ok = isUnlocked(it);
       if (!ok) return `<div class="px-card p-2 opacity-50"><b>🔒 ???</b> <span class="text-[10px]">${kind === 'facility' ? it.width + '칸' : '1칸'}</span><div class="text-[10px] text-[#b8323f] font-bold">${lockReason(it)}</div></div>`;
       let stat;
-      if (kind === 'decoration') stat = `✨${it.charm} • 양옆 매력+${it.aura.charmAdd} 만족+${it.aura.satisfactionAdd}`;
+      if (kind === 'decoration') stat = `✨${it.charm} • 주변 8칸 매력+${it.aura.charmAdd} 만족+${it.aura.satisfactionAdd}`;
       else {
         const lv = it.levels[0], need = it.interaction && it.interaction.satisfiesNeed;
         stat = it.category === 'transit' ? `속도 ×${it.transit.speedMult}` : `${it.width}칸 • ${need ? (NEED_ICON[need] || need) + ' ' : '🌼관상 '}💰${lv.income} • ✨${lv.charm} • Lv.${it.levels.length}까지`;
@@ -1133,7 +1133,7 @@ const GUIDE = [
       <div>🛗 승강기는 같은 열로 위아래 이어 쌓으면 더 빠르게 이동해요.</div>` },
   { id: 'combo', t: '🔗 콤보와 구역', h: `<div><b>콤보</b>: 특정 시설을 나란히·같은 층·위아래로 지으면 발동하는 숨은 보너스(수익·매력·만족). 조건은 비밀 — 직접 찾아보세요!</div>
       <div><b>구역</b>: 층마다 구역이 있어요 (지상 상권·생활·마탑·단련·심층). 시설의 <b>★선호 구역</b>에 지으면 수익·만족 보너스.</div>
-      <div><b>장식</b>: 양옆 시설에 매력·만족 오라를 줘요.</div>` },
+      <div><b>장식</b>: 주변 8칸(상하좌우·대각선)에 걸친 시설에 매력·만족 오라를 줘요. 콤보도 대각선까지 맞닿으면 인접으로 쳐요.</div>` },
   { id: 'merc', t: '🛡️ 용병과 토벌', h: `<div>🗡️ 파란 배지 = 길드에 들른 <b>용병</b>. 머무는 동안만 고용할 수 있어요 (캐릭터 클릭 또는 [🛡️ 용병단]).</div>
       <div>고용한 용병은 시설을 이용하며 <b>자동으로 단련</b>돼요. 전투력 = ${powerFormula()}.</div>
       <div>[⚔️ 토벌]에서 최대 3명을 보내요. <b>권장 전투력</b>을 넘길수록 성공 확률↑. 처음 클리어하면 새 시설이 열려요.</div>

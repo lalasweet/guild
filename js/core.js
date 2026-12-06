@@ -473,13 +473,16 @@ function assignReqs(ps, reqs) {
   };
   return rec(0) ? chosen.slice() : null;
 }
+// 두 배치 사이 좌우 거리(칸): 같은 층에서 맞닿으면 0, 위아래 층에서 겹치면 음수, 대각선으로 맞닿으면 0. 두 층 이상 떨어지면 무한대
+function comboGap(a, b) {
+  if (Math.abs(a.floor - b.floor) > 1) return Infinity;
+  return Math.max(b.col - (a.col + widthOf(a)), a.col - (b.col + widthOf(b)));
+}
 // 콤보 조건 이름 (도감 표시용) — 여유(reach)가 있으면 얼마나 떨어져도 되는지 덧붙임
-const COMBO_TYPE_NAME = { adjacent_horizontal: '좌우 인접', adjacent_chain: '3연속 한 줄', same_floor: '같은 층', vertical_stack: '위아래 수직' };
+const COMBO_TYPE_NAME = { adjacent_horizontal: '인접 (상하좌우·대각선)', adjacent_chain: '3개 이어 붙이기 (상하좌우·대각선)', same_floor: '같은 층', vertical_stack: '위아래 (대각선 포함)' };
 function comboRuleText(rule) {
   const base = COMBO_TYPE_NAME[rule.type] || rule.type, r = rule.reach || 0;
-  if (!r || rule.type === 'same_floor') return base;
-  if (rule.type === 'vertical_stack') return `${base} · 🔓${r === 1 ? '대각선도 OK' : `좌우 ${r - 1}칸 어긋나도 OK`}`;
-  return `${rule.type === 'adjacent_chain' ? '3개 한 줄' : '좌우'} · 🔓${r}칸 떨어져도 OK`;
+  return !r || rule.type === 'same_floor' ? base : `${base} · 🔓${r}칸 떨어져도 OK`;
 }
 function evaluateCombos() {
   const res = [];
@@ -489,32 +492,27 @@ function evaluateCombos() {
   COMBO_DATA.combos.forEach(cb => {
     const r = cb.rule, n = r.requires.length;
     const zoneOk = f => !r.requiredZone || zoneOfFloor(f).id === r.requiredZone;
-    const reach = r.reach || 0;   // 🔓 여유 칸수 (data/combos.js 의 rule.reach) — 0이면 딱 붙어야 함
-    if ((r.type === 'adjacent_horizontal' || r.type === 'adjacent_chain') && reach > 0) {
-      // 여유 있는 좌우 콤보: 이웃한 멤버끼리 사이가 reach 칸 이내면 OK (사이 칸이 비었든 다른 시설·장식이든)
-      for (let f = 0; f < FLOORS; f++) {
-        if (!zoneOk(f)) continue;
-        const arr = byFloor[f], pickN = (start, chosen) => {
-          if (chosen.length === n) { if (assignReqs(chosen, r.requires)) res.push({ combo: cb, members: chosen.map(p => p.uid), floor: f }); return; }
-          for (let i = start; i < arr.length; i++) {
-            const prev = chosen[chosen.length - 1];
-            if (prev && arr[i].col - (prev.col + widthOf(prev)) > reach) break;   // 정렬돼 있으니 더 오른쪽은 더 멀다
-            pickN(i + 1, chosen.concat([arr[i]]));
-          }
-        };
-        pickN(0, []);
-      }
-    } else if (r.type === 'adjacent_horizontal' || r.type === 'adjacent_chain') {
-      for (let f = 0; f < FLOORS; f++) {
-        if (!zoneOk(f)) continue;
-        const arr = byFloor[f];
-        for (let i = 0; i + n <= arr.length; i++) {
-          const win = arr.slice(i, i + n);
-          let contiguous = true;
-          for (let k = 0; k + 1 < win.length; k++) if (win[k].col + widthOf(win[k]) !== win[k + 1].col) contiguous = false;
-          if (contiguous && assignReqs(win, r.requires)) res.push({ combo: cb, members: win.map(p => p.uid), floor: f });
+    const reach = r.reach || 0;   // 🔓 여유 칸수 (data/combos.js 의 rule.reach) — 0이면 맞닿아야 함 (대각선 포함)
+    if (r.type === 'adjacent_horizontal' || r.type === 'adjacent_chain') {
+      // 8방향 인접: 같은 층 좌우, 바로 위아래, 대각선(위아래 층에서 좌우로 맞닿음) — 콤보 멤버들이 서로 이어져 있으면 발동
+      const near = new Map(), seen = new Set();
+      const nb = a => {
+        if (!near.has(a.uid)) near.set(a.uid, [a.floor - 1, a.floor, a.floor + 1].filter(f => f >= 0 && f < FLOORS)
+          .flatMap(f => byFloor[f]).filter(b => b !== a && comboGap(a, b) <= reach));
+        return near.get(a.uid);
+      };
+      const grow = chosen => {
+        if (chosen.length === n) {
+          const key = chosen.map(p => p.uid).sort((x, y) => x - y).join(',');
+          if (seen.has(key)) return; seen.add(key);
+          if (chosen.every(p => zoneOk(p.floor)) && assignReqs(chosen, r.requires)) res.push({ combo: cb, members: chosen.map(p => p.uid), floor: chosen[0].floor });
+          return;
         }
-      }
+        // 지금까지 고른 멤버 중 누구와든 붙어 있는 시설을 하나 더 (3개짜리는 한 줄이 아니어도 ㄱ자·대각선으로 이어지면 OK)
+        const cand = new Set(); chosen.forEach(p => nb(p).forEach(b => { if (!chosen.includes(b)) cand.add(b); }));
+        cand.forEach(b => grow(chosen.concat([b])));
+      };
+      state.placements.forEach(a => { if (!isTransit(a) && r.requires.some(q => matchReq(a, q))) grow([a]); });
     } else if (r.type === 'same_floor') {
       for (let f = 0; f < FLOORS; f++) {
         if (!zoneOk(f)) continue;
@@ -522,11 +520,10 @@ function evaluateCombos() {
         if (got) res.push({ combo: cb, members: got.map(p => p.uid), floor: f });
       }
     } else if (r.type === 'vertical_stack') {
+      // 바로 위아래 + 대각선(좌우로 맞닿음), reach 만큼 더 어긋나도 OK
       for (let f = 0; f + 1 < FLOORS; f++) {
         byFloor[f].forEach(a => byFloor[f + 1].forEach(b => {
-          // 좌우로 떨어진 칸 수 (겹치면 음수, 대각선으로 맞닿으면 0) — reach 1이면 대각선 이웃까지, 2면 한 칸 더 어긋나도 OK
-          const gap = Math.max(b.col - (a.col + widthOf(a)), a.col - (b.col + widthOf(b)));
-          if (gap < reach && assignReqs([a, b], r.requires)) res.push({ combo: cb, members: [a.uid, b.uid], floor: f });
+          if (comboGap(a, b) <= reach && assignReqs([a, b], r.requires)) res.push({ combo: cb, members: [a.uid, b.uid], floor: f });
         }));
       }
     }
@@ -556,19 +553,20 @@ function recomputeLayout(opts = {}) {
     }
     per.set(p.uid, st);
   });
-  // 장식 오라: 좌우 인접 시설에 보너스
+  // 장식 오라: 장식 주변 8칸(상하좌우 + 대각선)에 걸친 시설마다 한 번씩 보너스
   state.placements.filter(p => p.kind === 'decoration').forEach(d => {
-    const au = DEC_MAP[d.defId].aura;
-    [d.col - 1, d.col + 1].forEach(c => {
-      if (c < 0 || c >= COLS) return;
-      const q = occ[d.floor][c];
-      if (q && q.kind === 'facility' && !isTransit(q)) {
-        const s = per.get(q.uid);
-        s.charmAdd += au.charmAdd || 0; s.satisfactionAdd += au.satisfactionAdd || 0;
-        if (au.incomeMult) s.incomeMult *= au.incomeMult;
-        s.auras++;
-      }
-    });
+    const au = DEC_MAP[d.defId].aura, hit = new Set();
+    for (let df = -1; df <= 1; df++) for (let dc = -1; dc <= 1; dc++) {
+      const f = d.floor + df, c = d.col + dc;
+      if ((!df && !dc) || f < 0 || f >= FLOORS || c < 0 || c >= COLS) continue;
+      const q = occ[f][c];
+      if (!q || q.kind !== 'facility' || isTransit(q) || hit.has(q.uid)) continue;
+      hit.add(q.uid);
+      const s = per.get(q.uid);
+      s.charmAdd += au.charmAdd || 0; s.satisfactionAdd += au.satisfactionAdd || 0;
+      if (au.incomeMult) s.incomeMult *= au.incomeMult;
+      s.auras++;
+    }
   });
   // 특수 시설(4칸) 층 오라: 같은 층의 다른 시설 모두에 매력·만족 보너스 (facilities.js 의 floorAura)
   state.placements.filter(p => p.kind === 'facility' && FAC_MAP[p.defId].floorAura).forEach(sp => {

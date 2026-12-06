@@ -11,7 +11,7 @@ GAME_DATA.decorations = {
       "charm": 8,
       "unlock": { "type": "default", "rank": "F", "expeditionId": null },
       "aura": { "charmAdd": 3, "satisfactionAdd": 4, "incomeMult": 1 },
-      "desc": "어디에나 어울리는 초록 화분. 양옆 시설 만족도 +4."
+      "desc": "어디에나 어울리는 초록 화분. 주변 8칸 시설 만족도 +4."
     },
     {
       "id": "torch_sconce",
@@ -23,7 +23,7 @@ GAME_DATA.decorations = {
       "charm": 6,
       "unlock": { "type": "default", "rank": "F", "expeditionId": null },
       "aura": { "charmAdd": 5, "satisfactionAdd": 2, "incomeMult": 1 },
-      "desc": "어두운 지하층을 밝히는 횃불. 양옆 시설 매력 +5."
+      "desc": "어두운 지하층을 밝히는 횃불. 주변 8칸 시설 매력 +5."
     },
     {
       "id": "knight_armor",
@@ -35,7 +35,7 @@ GAME_DATA.decorations = {
       "charm": 18,
       "unlock": { "type": "expedition", "rank": "F", "expeditionId": "exp_2" },
       "aura": { "charmAdd": 6, "satisfactionAdd": 4, "incomeMult": 1.04 },
-      "desc": "고블린 소굴에서 회수한 기사 갑옷. 양옆 시설 수익 +4%."
+      "desc": "고블린 소굴에서 회수한 기사 갑옷. 주변 8칸 시설 수익 +4%."
     },
     {
       "id": "fountain",
@@ -47,7 +47,7 @@ GAME_DATA.decorations = {
       "charm": 28,
       "unlock": { "type": "rank", "rank": "E", "expeditionId": null },
       "aura": { "charmAdd": 8, "satisfactionAdd": 8, "incomeMult": 1 },
-      "desc": "졸졸 흐르는 물소리. 양옆 시설 만족도 +8, 매력 +8."
+      "desc": "졸졸 흐르는 물소리. 주변 8칸 시설 만족도 +8, 매력 +8."
     },
     {
       "id": "mana_crystal_obelisk",
@@ -59,7 +59,7 @@ GAME_DATA.decorations = {
       "charm": 48,
       "unlock": { "type": "expedition", "rank": "D", "expeditionId": "exp_3" },
       "aura": { "charmAdd": 12, "satisfactionAdd": 6, "incomeMult": 1.08 },
-      "desc": "수정 미궁의 핵. 양옆 시설 수익 +8%, 매력 +12."
+      "desc": "수정 미궁의 핵. 주변 8칸 시설 수익 +8%, 매력 +12."
     },
     {
       "id": "hero_statue",

@@ -1,6 +1,6 @@
 GAME_DATA.combos = {
   "schemaVersion": 1,
-  "reachNote": "rule.reach (선택) = 콤보 여유 칸수. vertical_stack: 1이면 바로 위아래 + 대각선(좌우로 맞닿은 칸)까지, 2면 한 칸 더 어긋나도 OK. adjacent_horizontal·adjacent_chain: 이웃 멤버 사이가 reach 칸 이내면 OK (사이에 빈칸·다른 시설이 있어도). 없거나 0이면 예전처럼 딱 붙어야 함",
+  "reachNote": "콤보 인접 = 8방향(같은 층 좌우 · 바로 위아래 · 대각선). adjacent_horizontal: 두 시설이 8방향으로 맞닿으면 · adjacent_chain: 세 시설이 8방향으로 이어지면(한 줄·ㄱ자 모두 OK) · vertical_stack: 위아래 층끼리만(대각선 포함). rule.reach (선택) = 여유 칸수: 맞닿지 않아도 좌우로 reach 칸 이내면 OK (사이에 빈칸·다른 시설이 있어도)",
   "hintNote": "💡 콤보 힌트: 시설·장식을 지을 때 chance 확률로, 마지막 힌트 뒤 cooldownDays 일이 지났으면 그 시설이 들어가는 미발견 콤보 하나를 손님이 귀띔",
   "hint": { "chance": 0.75, "cooldownDays": 1 },
   "combos": [
@@ -11,7 +11,7 @@ GAME_DATA.combos = {
       "rule": {
         "type": "vertical_stack",
         "requires": [{ "kind": "id", "value": "inn" }, { "kind": "id", "value": "bathhouse" }],
-        "orderMatters": false, "reach": 1,
+        "orderMatters": false,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.1, "charmAdd": 8, "satisfactionAdd": 8, "statGainMult": 1 },
@@ -50,7 +50,7 @@ GAME_DATA.combos = {
       "rule": {
         "type": "vertical_stack",
         "requires": [{ "kind": "id", "value": "tavern" }, { "kind": "id", "value": "adventurer_shop" }],
-        "orderMatters": false, "reach": 1,
+        "orderMatters": false,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.1, "charmAdd": 8, "satisfactionAdd": 6, "statGainMult": 1 },
@@ -429,7 +429,7 @@ GAME_DATA.combos = {
       "rule": {
         "type": "vertical_stack",
         "requires": [{ "kind": "id", "value": "tavern" }, { "kind": "id", "value": "brewery" }],
-        "orderMatters": false, "reach": 1,
+        "orderMatters": false,
         "requiredZone": null
       },
       "bonuses": { "incomeMult": 1.36, "charmAdd": 30, "satisfactionAdd": 18, "statGainMult": 1 },
@@ -727,7 +727,7 @@ GAME_DATA.combos = {
       "id": "stargazer_spa",
       "name": "별빛 노천탕",
       "description": "휴양궁 지붕 위 관측탑 — 온천에 몸을 담그고 별똥별을 세는 최고의 밤.",
-      "rule": { "type": "vertical_stack", "requires": [{ "kind": "id", "value": "star_observatory" }, { "kind": "id", "value": "celestial_spa" }], "orderMatters": false, "reach": 1, "requiredZone": null },
+      "rule": { "type": "vertical_stack", "requires": [{ "kind": "id", "value": "star_observatory" }, { "kind": "id", "value": "celestial_spa" }], "orderMatters": false, "requiredZone": null },
       "bonuses": { "incomeMult": 1.2, "charmAdd": 25, "satisfactionAdd": 18, "statGainMult": 1 },
       "discoveryReward": { "gold": 3000, "fame": 60 }
     }  ]
