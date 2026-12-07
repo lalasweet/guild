@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>픽셀 길드</title>
-  <meta name="game-ver" content="20261207134148" />
+  <meta name="game-ver" content="20261207134626" />
   <!-- 📲 홈 화면에 추가하면 앱처럼 (주소창 없이 전체 화면) -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#38211b" />
@@ -743,7 +743,7 @@ window.GAME_DATA = {"config":{
     "comboByRank": { "F": 40, "E": 150, "D": 500, "C": 1200, "B": 2500, "A": 4000, "S": 6000 },
     "trioMult": 1.5,
     "bossByRegion": [150, 2000, 6000, 15000, 30000],
-    "heroPowerMult": 2
+    "heroPowerMult": 3
   }
 },"facilities":{
   "schemaVersion": 1,
@@ -1168,7 +1168,7 @@ window.GAME_DATA = {"config":{
       "name": "모험가 상점",
       "icon": "🎒",
       "category": "shop",
-      "tags": ["shop", "basic"],
+      "tags": ["shop", "basic", "combat"],
       "guildStats": { "shop": 3 },
       "width": 2,
       "unlock": { "type": "default", "rank": "F", "expeditionId": null },
@@ -4384,7 +4384,7 @@ window.GAME_DATA = {"config":{
   "note": "📜 길드 의뢰 — 목록을 미리 보여 주지 않음. 서기 레온이 offer.everyDays 일마다(보상을 받으면 afterClaimDays 뒤) 받을 수 있는 의뢰(rank 등급 이상 · after 앞 의뢰 완료) 중 진행도가 nearRatio 이상인 것, 가까운 순 상위 pickTop 개에서 무작위로 하나를 말풍선으로 가져옴. 의뢰판에는 maxActive 개까지. from = 의뢰인. goal.type: facilities(tag) · build(id) · stat(stat: rest/shop/combat) · statAll · happy · guestHappy(guestId) · guestTypes · rank · expedition(id) · combos · floors · reach · mercs · heroes · level(level, value=개수) · totalGold · charm · recipes. reward: gold · fame · tickets(초대장) · recipes(콤보 레시피 장수). 시설 unlock { type: quest, questId } 로 의뢰 보상 해금 가능",
   "maxActive": 3,
   "offer": { "everyDays": [3, 6], "afterClaimDays": [1, 3], "nearRatio": 0.3, "pickTop": 3 },
-  "guildStats": { "levelBonus": 0.25, "note": "길드 스탯 = 시설 guildStats × (1 + levelBonus × (레벨-1)) 의 합. 휴식🛏️ · 쇼핑🛍️ · 전투⚔️" },
+  "guildStats": { "levelBonus": 0.25, "comboSingle": 2, "comboMulti": 1, "note": "길드 스탯 = 시설 guildStats × (1 + levelBonus × (레벨-1)) 의 합. 콤보가 발동 중인 시설은 스탯이 한 종류면 +comboSingle, 여러 종류면 각 스탯 +comboMulti. 휴식🛏️ · 쇼핑🛍️ · 전투⚔️" },
   "quests": [
     { "id": "q_first_steps", "rank": "F", "from": "협회 본부", "icon": "🏗️", "title": "길드의 첫걸음", "desc": "텅 빈 길드로는 손님이 안 와요. 우선 시설 몇 개부터 지어 봐요!", "goal": { "type": "facilities", "value": 4 }, "reward": { "gold": 300 } },
     { "id": "q_stairs", "rank": "F", "from": "협회 본부", "icon": "🪜", "title": "위아래를 잇는 계단", "desc": "손님이 다른 층으로 가려면 계단이 필요해요. 층을 계단으로 이어 보세요.", "goal": { "type": "reach", "value": 2 }, "reward": { "gold": 300 } },
@@ -7075,14 +7075,22 @@ let layoutStats = { perPlacement: new Map(), active: [], totalCharm: 0, unreacha
 /* 길드 스탯 (휴식 · 쇼핑 · 전투 · 유희) — 지은 시설의 guildStats 합계. 강화할수록 +levelBonus(기본 25%)씩
    평가·의뢰(퀘스트) 조건에 쓰임 (data/quests.js 의 guildStats 설정) */
 const GUILD_STATS = [['rest', '🛏️', '휴식'], ['shop', '🛍️', '쇼핑'], ['combat', '⚔️', '전투'], ['fun', '🎭', '유희']];
-function calcGuildStats() {
-  const lb = ((GAME_DATA.quests || {}).guildStats || {}).levelBonus ?? 0.25;
+// 시설 하나의 길드 스탯 기여 = 기본 × 강화 배율 + 🔗콤보 보너스 (per = 배치별 계산 결과, 없으면 layoutStats)
+//   콤보가 하나라도 발동 중이면: 스탯이 한 종류뿐인 시설은 그 스탯 +comboSingle(2), 여러 종류면 각각 +comboMulti(1)
+function facGuildStats(p, per) {
+  const cfg = (GAME_DATA.quests || {}).guildStats || {}, lb = cfg.levelBonus ?? 0.25;
+  const gs = p.kind === 'facility' && FAC_MAP[p.defId].guildStats; if (!gs) return null;
+  const keys = GUILD_STATS.map(([k]) => k).filter(k => gs[k]), m = 1 + lb * (p.level - 1);
+  const st = (per || layoutStats.perPlacement).get(p.uid), combo = !!(st && st.combos && st.combos.length);
+  const add = combo ? (keys.length === 1 ? cfg.comboSingle ?? 2 : cfg.comboMulti ?? 1) : 0;
+  const out = {}; keys.forEach(k => { out[k] = gs[k] * m + add; });
+  return { stats: out, comboAdd: add };
+}
+function calcGuildStats(per) {
   const g = { rest: 0, shop: 0, combat: 0, fun: 0 };
   state.placements.forEach(p => {
-    if (p.kind !== 'facility') return;
-    const gs = FAC_MAP[p.defId].guildStats; if (!gs) return;
-    const m = 1 + lb * (p.level - 1);
-    GUILD_STATS.forEach(([k]) => { g[k] += (gs[k] || 0) * m; });
+    const f = facGuildStats(p, per); if (!f) return;
+    GUILD_STATS.forEach(([k]) => { g[k] += f.stats[k] || 0; });
   });
   GUILD_STATS.forEach(([k]) => { g[k] = Math.round(g[k]); });
   return g;
@@ -7235,7 +7243,7 @@ function recomputeLayout(opts = {}) {
     if (!s.reachable) { s.charm = Math.round(s.charm * 0.3); if (p.kind === 'facility') unreachable.push(p.uid); }
     charm += s.charm;
   });
-  layoutStats = { perPlacement: per, active, totalCharm: Math.round(charm), unreachable, guild: calcGuildStats() };
+  layoutStats = { perPlacement: per, active, totalCharm: Math.round(charm), unreachable, guild: calcGuildStats(per) };
   // 신규 콤보 발견
   if (!opts.silent) {
     const seen = new Set();
@@ -11682,6 +11690,15 @@ function rebuildStatic() {
   });
 }
 // 지붕 간판 글씨 · 좌측 층 라벨 · 우측 구역 이름 — 메인 캔버스(화면 해상도)에 그려서 확대해도 또렷하게
+// 🔗 콤보 발동 시설 오른쪽 위 노란 도트 별 (테두리 + 반짝임)
+const COMBO_STAR = ['....#....', '...###...', '#########', '.#######.', '..#####..', '.##...##.', '.#.....#.'];
+function drawComboStar(c, x, y) {
+  const shine = Math.floor(animTime * 2) % 2;
+  const each = fn => COMBO_STAR.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') fn(i, j); });
+  each((i, j) => { rect(c, x + i - 1, y + j, 3, 1, PAL.ink); rect(c, x + i, y + j - 1, 1, 3, PAL.ink); });   // 테두리
+  each((i, j) => rect(c, x + i, y + j, 1, 1, j >= 4 ? PAL.goldDk : PAL.goldMid));                          // 몸통 (아래쪽은 그늘)
+  rect(c, x + 4, y + 1, 1, 2, shine ? '#ffffff' : PAL.goldHi); rect(c, x + 2, y + 2, 2, 1, PAL.goldHi);   // 하이라이트
+}
 function drawWorldLabels(c) {
   c.textBaseline = 'middle';
   const topF = highestOpen(), o0 = state.open[topF];
@@ -11947,11 +11964,7 @@ function render() {
     const syn = layoutStats.perPlacement.get(p.uid);
     if (!syn) return;
     if (def.category !== 'transit' && p.level > 1) for (let i = 0; i < p.level; i++) { rect(ctx, px + 4 + i * 5, py + 6, 4, 4, PAL.ink); rect(ctx, px + 5 + i * 5, py + 7, 2, 2, PAL.goldHi); }
-    if (syn.combos.length) {
-      const bx = px + def.width * TILE_W - 13, blink = Math.floor(animTime * 2) % 2;
-      outlinedBox(ctx, bx, py + 5, 9, 9, blink ? PAL.magicMid : PAL.magicDk, PAL.magicHi);
-      rect(ctx, bx + 3, py + 7, 3, 1, PAL.cream); rect(ctx, bx + 2, py + 9, 5, 1, PAL.cream); rect(ctx, bx + 3, py + 11, 3, 1, PAL.cream);
-    }
+    if (syn.combos.length) drawComboStar(ctx, px + def.width * TILE_W - 14, py + 4);
     if (!syn.reachable && def.category !== 'transit') {
       ctx.fillStyle = 'rgba(30,0,10,0.45)'; ctx.fillRect(px, py, def.width * TILE_W, TILE_H);
       if (Math.floor(animTime * 2) % 2 === 0) {
@@ -12695,7 +12708,7 @@ function openPlacementInfo(uid) {
         <div>📈 누적 <b>${fmt(p.totalEarned || 0)}G</b></div>
       </div>
       ${statFx ? `<div class="text-[10px]">전속 모험가 단련: ATK+${statFx.atk} DEF+${statFx.def} HP+${statFx.hp} (×${st.statGainMult.toFixed(2)})</div>` : ''}
-      ${def.guildStats ? `<div class="text-[10px] text-[#3566b8] font-bold">길드 스탯 기여 ${guildStatText(Object.fromEntries(GUILD_STATS.map(([k]) => [k, Math.round((def.guildStats[k] || 0) * (1 + (QUEST_CFG.guildStats.levelBonus ?? 0.25) * (p.level - 1)))])))}${next ? ' (강화하면 더 올라요)' : ''}</div>` : ''}
+      ${def.guildStats ? (() => { const f = facGuildStats(p); return `<div class="text-[10px] text-[#3566b8] font-bold">길드 스탯 기여 ${guildStatText(Object.fromEntries(Object.entries(f.stats).map(([k, v]) => [k, Math.round(v)])))}${f.comboAdd ? ` <span class="text-[#b8781d]">(⭐콤보 +${f.comboAdd} 포함)</span>` : ''}${next ? ' (강화하면 더 올라요)' : ''}</div>`; })() : ''}
       ${def.floorAura ? `<div class="text-[10px] text-[#6b35a8]">🌟 같은 층(${floorLabel(p.floor)}) 모든 시설에 매력+${def.floorAura.charmAdd || 0} 만족+${def.floorAura.satisfactionAdd || 0}${def.floorAura.incomeMult ? ` 수익×${def.floorAura.incomeMult}` : ''}</div>` : ''}`}
       ${combos ? `<div>${combos}</div>` : ''}
     </div>
@@ -13353,10 +13366,10 @@ function advanceCeremony() {
 function openGuildStats() {
   SoundFX.click();
   const gs = layoutStats.guild, lb = QUEST_CFG.guildStats.levelBonus ?? 0.25;
-  const by = {};
+  const by = {}, comboAdd = {};
   state.placements.forEach(p => {
-    const d = p.kind === 'facility' && FAC_MAP[p.defId]; if (!d || !d.guildStats) return;
-    GUILD_STATS.forEach(([k]) => { const v = (d.guildStats[k] || 0) * (1 + lb * (p.level - 1)); if (v) ((by[k] = by[k] || {})[d.id] = (by[k][d.id] || 0) + v); });
+    const f = facGuildStats(p); if (!f) return;
+    GUILD_STATS.forEach(([k]) => { const v = f.stats[k] || 0; if (v) ((by[k] = by[k] || {})[p.defId] = (by[k][p.defId] || 0) + v); if (v && f.comboAdd) comboAdd[k] = (comboAdd[k] || 0) + f.comboAdd; });
   });
   const maxV = Math.max(1, gs.rest, gs.shop, gs.combat, gs.fun || 0);
   const html = GUILD_STATS.map(([k, ic, n]) => {
@@ -13364,9 +13377,9 @@ function openGuildStats() {
     const won = state.awardWins && state.awardWins[k];
     return `<div class="px-card p-2 space-y-1"><div class="flex justify-between"><b>${ic} ${n}</b><b>${fmt(gs[k] || 0)}</b></div>${bar(gs[k] || 0, maxV, k === 'rest' ? '#52b867' : k === 'shop' ? '#e0a83a' : k === 'fun' ? '#b8508a' : '#d9534f')}
       <div class="text-[10px]">${k === 'fun' ? '🎭 시상식 부문은 아니에요' : `🏆 ${k === 'rest' ? 1 : k === 'shop' ? 2 : 3}분기 시상식 부문`}${k === 'fun' ? '' : won ? ` • 🥇 1위 ${won}번 (고급 시설 해금됨)` : ' • 1위 하면 고급 시설 해금'}${k === 'fun' ? '' : ' — 순위는 시상식 날 발표돼요'}</div>
-      <div class="text-[10px] text-[#5c3626]">${top || '아직 이 스탯을 올리는 시설이 없어요'}</div></div>`;
+      <div class="text-[10px] text-[#5c3626]">${top || '아직 이 스탯을 올리는 시설이 없어요'}</div>${comboAdd[k] ? `<div class="text-[10px] text-[#b8781d]">⭐ 콤보 보너스 +${comboAdd[k]} 포함</div>` : ''}</div>`;
   }).join('');
-  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투 · 🎭유희</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. 📜 의뢰와 <b>분기 시상식</b>(1분기 휴식 · 2분기 쇼핑 · 3분기 전투, 라이벌 길드와 비교)에 쓰입니다. 🎭유희는 시상식 부문이 아니에요.</div>${html}`);
+  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투 · 🎭유희</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. ⭐콤보가 발동한 시설은 스탯이 한 종류면 <b>+${QUEST_CFG.guildStats.comboSingle ?? 2}</b>, 여러 종류면 각각 <b>+${QUEST_CFG.guildStats.comboMulti ?? 1}</b>. 📜 의뢰와 <b>분기 시상식</b>(1분기 휴식 · 2분기 쇼핑 · 3분기 전투, 라이벌 길드와 비교)에 쓰입니다. 🎭유희는 시상식 부문이 아니에요.</div>${html}`);
 }
 function integrityCheck() {
   const errs = [];

@@ -143,6 +143,6 @@ GAME_DATA.config = {
     "comboByRank": { "F": 40, "E": 150, "D": 500, "C": 1200, "B": 2500, "A": 4000, "S": 6000 },
     "trioMult": 1.5,
     "bossByRegion": [150, 2000, 6000, 15000, 30000],
-    "heroPowerMult": 2
+    "heroPowerMult": 3
   }
 };

@@ -177,6 +177,15 @@ function rebuildStatic() {
   });
 }
 // 지붕 간판 글씨 · 좌측 층 라벨 · 우측 구역 이름 — 메인 캔버스(화면 해상도)에 그려서 확대해도 또렷하게
+// 🔗 콤보 발동 시설 오른쪽 위 노란 도트 별 (테두리 + 반짝임)
+const COMBO_STAR = ['....#....', '...###...', '#########', '.#######.', '..#####..', '.##...##.', '.#.....#.'];
+function drawComboStar(c, x, y) {
+  const shine = Math.floor(animTime * 2) % 2;
+  const each = fn => COMBO_STAR.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') fn(i, j); });
+  each((i, j) => { rect(c, x + i - 1, y + j, 3, 1, PAL.ink); rect(c, x + i, y + j - 1, 1, 3, PAL.ink); });   // 테두리
+  each((i, j) => rect(c, x + i, y + j, 1, 1, j >= 4 ? PAL.goldDk : PAL.goldMid));                          // 몸통 (아래쪽은 그늘)
+  rect(c, x + 4, y + 1, 1, 2, shine ? '#ffffff' : PAL.goldHi); rect(c, x + 2, y + 2, 2, 1, PAL.goldHi);   // 하이라이트
+}
 function drawWorldLabels(c) {
   c.textBaseline = 'middle';
   const topF = highestOpen(), o0 = state.open[topF];
@@ -442,11 +451,7 @@ function render() {
     const syn = layoutStats.perPlacement.get(p.uid);
     if (!syn) return;
     if (def.category !== 'transit' && p.level > 1) for (let i = 0; i < p.level; i++) { rect(ctx, px + 4 + i * 5, py + 6, 4, 4, PAL.ink); rect(ctx, px + 5 + i * 5, py + 7, 2, 2, PAL.goldHi); }
-    if (syn.combos.length) {
-      const bx = px + def.width * TILE_W - 13, blink = Math.floor(animTime * 2) % 2;
-      outlinedBox(ctx, bx, py + 5, 9, 9, blink ? PAL.magicMid : PAL.magicDk, PAL.magicHi);
-      rect(ctx, bx + 3, py + 7, 3, 1, PAL.cream); rect(ctx, bx + 2, py + 9, 5, 1, PAL.cream); rect(ctx, bx + 3, py + 11, 3, 1, PAL.cream);
-    }
+    if (syn.combos.length) drawComboStar(ctx, px + def.width * TILE_W - 14, py + 4);
     if (!syn.reachable && def.category !== 'transit') {
       ctx.fillStyle = 'rgba(30,0,10,0.45)'; ctx.fillRect(px, py, def.width * TILE_W, TILE_H);
       if (Math.floor(animTime * 2) % 2 === 0) {

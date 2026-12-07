@@ -200,7 +200,7 @@ function openPlacementInfo(uid) {
         <div>📈 누적 <b>${fmt(p.totalEarned || 0)}G</b></div>
       </div>
       ${statFx ? `<div class="text-[10px]">전속 모험가 단련: ATK+${statFx.atk} DEF+${statFx.def} HP+${statFx.hp} (×${st.statGainMult.toFixed(2)})</div>` : ''}
-      ${def.guildStats ? `<div class="text-[10px] text-[#3566b8] font-bold">길드 스탯 기여 ${guildStatText(Object.fromEntries(GUILD_STATS.map(([k]) => [k, Math.round((def.guildStats[k] || 0) * (1 + (QUEST_CFG.guildStats.levelBonus ?? 0.25) * (p.level - 1)))])))}${next ? ' (강화하면 더 올라요)' : ''}</div>` : ''}
+      ${def.guildStats ? (() => { const f = facGuildStats(p); return `<div class="text-[10px] text-[#3566b8] font-bold">길드 스탯 기여 ${guildStatText(Object.fromEntries(Object.entries(f.stats).map(([k, v]) => [k, Math.round(v)])))}${f.comboAdd ? ` <span class="text-[#b8781d]">(⭐콤보 +${f.comboAdd} 포함)</span>` : ''}${next ? ' (강화하면 더 올라요)' : ''}</div>`; })() : ''}
       ${def.floorAura ? `<div class="text-[10px] text-[#6b35a8]">🌟 같은 층(${floorLabel(p.floor)}) 모든 시설에 매력+${def.floorAura.charmAdd || 0} 만족+${def.floorAura.satisfactionAdd || 0}${def.floorAura.incomeMult ? ` 수익×${def.floorAura.incomeMult}` : ''}</div>` : ''}`}
       ${combos ? `<div>${combos}</div>` : ''}
     </div>
@@ -858,10 +858,10 @@ function advanceCeremony() {
 function openGuildStats() {
   SoundFX.click();
   const gs = layoutStats.guild, lb = QUEST_CFG.guildStats.levelBonus ?? 0.25;
-  const by = {};
+  const by = {}, comboAdd = {};
   state.placements.forEach(p => {
-    const d = p.kind === 'facility' && FAC_MAP[p.defId]; if (!d || !d.guildStats) return;
-    GUILD_STATS.forEach(([k]) => { const v = (d.guildStats[k] || 0) * (1 + lb * (p.level - 1)); if (v) ((by[k] = by[k] || {})[d.id] = (by[k][d.id] || 0) + v); });
+    const f = facGuildStats(p); if (!f) return;
+    GUILD_STATS.forEach(([k]) => { const v = f.stats[k] || 0; if (v) ((by[k] = by[k] || {})[p.defId] = (by[k][p.defId] || 0) + v); if (v && f.comboAdd) comboAdd[k] = (comboAdd[k] || 0) + f.comboAdd; });
   });
   const maxV = Math.max(1, gs.rest, gs.shop, gs.combat, gs.fun || 0);
   const html = GUILD_STATS.map(([k, ic, n]) => {
@@ -869,9 +869,9 @@ function openGuildStats() {
     const won = state.awardWins && state.awardWins[k];
     return `<div class="px-card p-2 space-y-1"><div class="flex justify-between"><b>${ic} ${n}</b><b>${fmt(gs[k] || 0)}</b></div>${bar(gs[k] || 0, maxV, k === 'rest' ? '#52b867' : k === 'shop' ? '#e0a83a' : k === 'fun' ? '#b8508a' : '#d9534f')}
       <div class="text-[10px]">${k === 'fun' ? '🎭 시상식 부문은 아니에요' : `🏆 ${k === 'rest' ? 1 : k === 'shop' ? 2 : 3}분기 시상식 부문`}${k === 'fun' ? '' : won ? ` • 🥇 1위 ${won}번 (고급 시설 해금됨)` : ' • 1위 하면 고급 시설 해금'}${k === 'fun' ? '' : ' — 순위는 시상식 날 발표돼요'}</div>
-      <div class="text-[10px] text-[#5c3626]">${top || '아직 이 스탯을 올리는 시설이 없어요'}</div></div>`;
+      <div class="text-[10px] text-[#5c3626]">${top || '아직 이 스탯을 올리는 시설이 없어요'}</div>${comboAdd[k] ? `<div class="text-[10px] text-[#b8781d]">⭐ 콤보 보너스 +${comboAdd[k]} 포함</div>` : ''}</div>`;
   }).join('');
-  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투 · 🎭유희</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. 📜 의뢰와 <b>분기 시상식</b>(1분기 휴식 · 2분기 쇼핑 · 3분기 전투, 라이벌 길드와 비교)에 쓰입니다. 🎭유희는 시상식 부문이 아니에요.</div>${html}`);
+  openModal('🏛️ 길드 스탯', `<div class="px-card p-2 text-[11px]">시설마다 <b>🛏️휴식 · 🛍️쇼핑 · ⚔️전투 · 🎭유희</b> 점수가 있어요. 지으면 길드 스탯이 오르고, 시설을 강화하면 레벨마다 <b>+${Math.round(lb * 100)}%</b>씩 더 올라요. ⭐콤보가 발동한 시설은 스탯이 한 종류면 <b>+${QUEST_CFG.guildStats.comboSingle ?? 2}</b>, 여러 종류면 각각 <b>+${QUEST_CFG.guildStats.comboMulti ?? 1}</b>. 📜 의뢰와 <b>분기 시상식</b>(1분기 휴식 · 2분기 쇼핑 · 3분기 전투, 라이벌 길드와 비교)에 쓰입니다. 🎭유희는 시상식 부문이 아니에요.</div>${html}`);
 }
 function integrityCheck() {
   const errs = [];

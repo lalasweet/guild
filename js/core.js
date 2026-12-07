@@ -441,14 +441,22 @@ let layoutStats = { perPlacement: new Map(), active: [], totalCharm: 0, unreacha
 /* 길드 스탯 (휴식 · 쇼핑 · 전투 · 유희) — 지은 시설의 guildStats 합계. 강화할수록 +levelBonus(기본 25%)씩
    평가·의뢰(퀘스트) 조건에 쓰임 (data/quests.js 의 guildStats 설정) */
 const GUILD_STATS = [['rest', '🛏️', '휴식'], ['shop', '🛍️', '쇼핑'], ['combat', '⚔️', '전투'], ['fun', '🎭', '유희']];
-function calcGuildStats() {
-  const lb = ((GAME_DATA.quests || {}).guildStats || {}).levelBonus ?? 0.25;
+// 시설 하나의 길드 스탯 기여 = 기본 × 강화 배율 + 🔗콤보 보너스 (per = 배치별 계산 결과, 없으면 layoutStats)
+//   콤보가 하나라도 발동 중이면: 스탯이 한 종류뿐인 시설은 그 스탯 +comboSingle(2), 여러 종류면 각각 +comboMulti(1)
+function facGuildStats(p, per) {
+  const cfg = (GAME_DATA.quests || {}).guildStats || {}, lb = cfg.levelBonus ?? 0.25;
+  const gs = p.kind === 'facility' && FAC_MAP[p.defId].guildStats; if (!gs) return null;
+  const keys = GUILD_STATS.map(([k]) => k).filter(k => gs[k]), m = 1 + lb * (p.level - 1);
+  const st = (per || layoutStats.perPlacement).get(p.uid), combo = !!(st && st.combos && st.combos.length);
+  const add = combo ? (keys.length === 1 ? cfg.comboSingle ?? 2 : cfg.comboMulti ?? 1) : 0;
+  const out = {}; keys.forEach(k => { out[k] = gs[k] * m + add; });
+  return { stats: out, comboAdd: add };
+}
+function calcGuildStats(per) {
   const g = { rest: 0, shop: 0, combat: 0, fun: 0 };
   state.placements.forEach(p => {
-    if (p.kind !== 'facility') return;
-    const gs = FAC_MAP[p.defId].guildStats; if (!gs) return;
-    const m = 1 + lb * (p.level - 1);
-    GUILD_STATS.forEach(([k]) => { g[k] += (gs[k] || 0) * m; });
+    const f = facGuildStats(p, per); if (!f) return;
+    GUILD_STATS.forEach(([k]) => { g[k] += f.stats[k] || 0; });
   });
   GUILD_STATS.forEach(([k]) => { g[k] = Math.round(g[k]); });
   return g;
@@ -601,7 +609,7 @@ function recomputeLayout(opts = {}) {
     if (!s.reachable) { s.charm = Math.round(s.charm * 0.3); if (p.kind === 'facility') unreachable.push(p.uid); }
     charm += s.charm;
   });
-  layoutStats = { perPlacement: per, active, totalCharm: Math.round(charm), unreachable, guild: calcGuildStats() };
+  layoutStats = { perPlacement: per, active, totalCharm: Math.round(charm), unreachable, guild: calcGuildStats(per) };
   // 신규 콤보 발견
   if (!opts.silent) {
     const seen = new Set();

@@ -421,7 +421,7 @@ GAME_DATA.facilities = {
       "name": "모험가 상점",
       "icon": "🎒",
       "category": "shop",
-      "tags": ["shop", "basic"],
+      "tags": ["shop", "basic", "combat"],
       "guildStats": { "shop": 3 },
       "width": 2,
       "unlock": { "type": "default", "rank": "F", "expeditionId": null },

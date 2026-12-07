@@ -3,7 +3,7 @@ GAME_DATA.quests = {
   "note": "📜 길드 의뢰 — 목록을 미리 보여 주지 않음. 서기 레온이 offer.everyDays 일마다(보상을 받으면 afterClaimDays 뒤) 받을 수 있는 의뢰(rank 등급 이상 · after 앞 의뢰 완료) 중 진행도가 nearRatio 이상인 것, 가까운 순 상위 pickTop 개에서 무작위로 하나를 말풍선으로 가져옴. 의뢰판에는 maxActive 개까지. from = 의뢰인. goal.type: facilities(tag) · build(id) · stat(stat: rest/shop/combat) · statAll · happy · guestHappy(guestId) · guestTypes · rank · expedition(id) · combos · floors · reach · mercs · heroes · level(level, value=개수) · totalGold · charm · recipes. reward: gold · fame · tickets(초대장) · recipes(콤보 레시피 장수). 시설 unlock { type: quest, questId } 로 의뢰 보상 해금 가능",
   "maxActive": 3,
   "offer": { "everyDays": [3, 6], "afterClaimDays": [1, 3], "nearRatio": 0.3, "pickTop": 3 },
-  "guildStats": { "levelBonus": 0.25, "note": "길드 스탯 = 시설 guildStats × (1 + levelBonus × (레벨-1)) 의 합. 휴식🛏️ · 쇼핑🛍️ · 전투⚔️" },
+  "guildStats": { "levelBonus": 0.25, "comboSingle": 2, "comboMulti": 1, "note": "길드 스탯 = 시설 guildStats × (1 + levelBonus × (레벨-1)) 의 합. 콤보가 발동 중인 시설은 스탯이 한 종류면 +comboSingle, 여러 종류면 각 스탯 +comboMulti. 휴식🛏️ · 쇼핑🛍️ · 전투⚔️" },
   "quests": [
     { "id": "q_first_steps", "rank": "F", "from": "협회 본부", "icon": "🏗️", "title": "길드의 첫걸음", "desc": "텅 빈 길드로는 손님이 안 와요. 우선 시설 몇 개부터 지어 봐요!", "goal": { "type": "facilities", "value": 4 }, "reward": { "gold": 300 } },
     { "id": "q_stairs", "rank": "F", "from": "협회 본부", "icon": "🪜", "title": "위아래를 잇는 계단", "desc": "손님이 다른 층으로 가려면 계단이 필요해요. 층을 계단으로 이어 보세요.", "goal": { "type": "reach", "value": 2 }, "reward": { "gold": 300 } },
