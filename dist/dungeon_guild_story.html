@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>픽셀 길드</title>
-  <meta name="game-ver" content="20261207134956" />
+  <meta name="game-ver" content="20261207141825" />
   <!-- 📲 홈 화면에 추가하면 앱처럼 (주소창 없이 전체 화면) -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#38211b" />
@@ -3427,7 +3427,8 @@ window.GAME_DATA = {"config":{
   ]
 },"expeditions":{
   "schemaVersion": 2,
-  "note": "⚔️ 토벌 — 지역 5곳 × 3단계(잡몹 → 중간 보스 → 보스). 단계는 앞 단계를 깨야 열리고, 지역은 앞 지역 보스를 잡고 reqTier 등급이 되면 열림. unlocks* 는 보스 첫 토벌 때 풀림. 다시 깨면 보상 repeatRewardMult 배. 승리 성장(stageKinds.growth)은 대원 전투력이 적 세기(몬스터 합÷인원)보다 높을수록 (적 세기÷전투력)² 배로 줄고(최소 minGrowthMult), 다시 깬 단계면 repeatGrowthMult 배. enemies = data/monsters.js 의 id",
+  "note": "⚔️ 토벌 — partyMax = 토벌대 최대 인원(지역에 partyMax 가 있으면 그 값, 4번째 지역부터 4명). 지역 5곳 × 3단계(잡몹 → 중간 보스 → 보스). 단계는 앞 단계를 깨야 열리고, 지역은 앞 지역 보스를 잡고 reqTier 등급이 되면 열림. unlocks* 는 보스 첫 토벌 때 풀림. 다시 깨면 보상 repeatRewardMult 배. 승리 성장(stageKinds.growth)은 대원 전투력이 적 세기(몬스터 합÷인원)보다 높을수록 (적 세기÷전투력)² 배로 줄고(최소 minGrowthMult), 다시 깬 단계면 repeatGrowthMult 배. enemies = data/monsters.js 의 id",
+  "partyMax": 3,
   "restSec": 30,
   "maxBattleSec": 90,
   "repeatRewardMult": { "gold": 0.2, "fame": 0.3 },
@@ -3497,7 +3498,7 @@ window.GAME_DATA = {"config":{
       "id": "exp_4", "mapNodes": [[0.50, 0.84], [0.15, 0.51], [0.80, 0.60]],
       "name": "지하 검투장",
       "floorLabel": "암반 심층",
-      "reqTier": "C",
+      "reqTier": "C", "partyMax": 4,
       "theme": { "sky": "#2e1c1c", "ground": "#5a3a2c", "accent": "#e04a4a" },
       "unlocksFac": ["brewery"],
       "unlocksDec": [],
@@ -3512,7 +3513,7 @@ window.GAME_DATA = {"config":{
       "id": "exp_5", "mapNodes": [[0.50, 0.92], [0.24, 0.50], [0.86, 0.32]],
       "name": "잊혀진 서고",
       "floorLabel": "고대 마력층",
-      "reqTier": "A",
+      "reqTier": "A", "partyMax": 4,
       "theme": { "sky": "#1c1430", "ground": "#3b2a55", "accent": "#7affa0" },
       "unlocksFac": ["royal_lounge"],
       "unlocksDec": ["hero_statue"],
@@ -6193,7 +6194,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "skeleton_gladiator", "name": "해골 검투사", "icon": "💀", "size": "mob",
-      "atk": 110, "def": 56, "hp": 507, "spd": 1.2,
+      "atk": 165, "def": 84, "hp": 760, "spd": 1.2,
       "keys": "WwdRSsBbGH", "pal": ["f0ead8", "b8b0a0", "6a6460", "e04a4a", "c8d0dc", "7a8494", "8a5539", "5a3a24", "f2bd41", "c94a46"],
       "rows": [
         ".......HHH......",
@@ -6217,7 +6218,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "orc_brawler", "name": "오크 투사", "icon": "💪", "size": "mid",
-      "atk": 106, "def": 67, "hp": 1065, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
+      "atk": 159, "def": 100, "hp": 1598, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
       "keys": "GgdETHBbSsR", "pal": ["8aa070", "5a7048", "34442c", "ff4a4a", "f8f4e0", "2a2a2a", "6b4226", "3a2418", "c8d0dc", "7a8494", "c94a46"],
       "rows": [
         ".......HHH.......",
@@ -6243,7 +6244,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "minotaur", "name": "미노타우로스", "icon": "🐂", "size": "boss",
-      "atk": 176, "def": 114, "hp": 4393, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
+      "atk": 264, "def": 171, "hp": 6590, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
       "keys": "BbdFXxENGAaWRr", "pal": ["8a5539", "5a3a24", "3a2418", "c08a5a", "f0e8d0", "b8a888", "ff3a3a", "2a1a14", "f2bd41", "c8d0dc", "7a8494", "6a4224", "c94a46", "8c2f2f"],
       "rows": [
         "XX..................XX",
@@ -6274,7 +6275,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "flying_tome", "name": "떠도는 마도서", "icon": "📖", "size": "mob",
-      "atk": 223, "def": 69, "hp": 906, "spd": 1,
+      "atk": 334, "def": 104, "hp": 1359, "spd": 1,
       "keys": "PpWwERYL", "pal": ["6b35a8", "3b1f66", "fff7e2", "d8c8a0", "1a1020", "e04a5a", "ffe066", "c9b285"],
       "rows": [
         "P............P",
@@ -6294,7 +6295,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "ghost_librarian", "name": "망령 사서", "icon": "👻", "size": "mid",
-      "atk": 186, "def": 96, "hp": 1926, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
+      "atk": 279, "def": 144, "hp": 2889, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
       "keys": "WwdEGBbP", "pal": ["e8f4ff", "a8c8e8", "6a88b0", "1a2a40", "f2bd41", "8a5539", "5a3a24", "fff7e2"],
       "rows": [
         "......wwwww.....",
@@ -6320,7 +6321,7 @@ window.GAME_DATA = {"config":{
     },
     {
       "id": "lich_lord", "name": "리치 로드", "icon": "☠️", "size": "boss",
-      "atk": 255, "def": 153, "hp": 7298, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
+      "atk": 382, "def": 230, "hp": 10947, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
       "keys": "WwdERGgPpqOoN", "pal": ["f0ead8", "b8b0a0", "5a5048", "1a1020", "7affa0", "f2bd41", "b8862a", "6b35a8", "3b1f66", "24123d", "7affa0", "2fbf6a", "5a3a24"],
       "rows": [
         ".oOo.....G..G..G.......",
@@ -10235,6 +10236,8 @@ const exclWeapon = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).weapon : e.weapon
 // 단계의 적 세기 (전투력 공식과 같은 가중치로 몬스터 합산)
 const stageThreat = st => st.enemies.reduce((s, id) => { const m = MON_MAP[id]; return s + m.atk * POWER_W.atk + m.def * POWER_W.def + m.hp * POWER_W.hp; }, 0);
 const classCombat = cls => EXP_CFG.classCombat[cls] || EXP_CFG.classCombat.warrior;
+// 토벌대 최대 인원 — 지역에 partyMax 가 있으면 그 값 (4번째 지역부터 4명), 없으면 기본 partyMax(3)
+const partyMaxOf = reg => (reg && reg.partyMax) || EXP_CFG.partyMax || 3;
 
 /* ── 열림 조건 ── */
 /* 화면 표시용: 영웅 스킬 아이콘(assets\battle\skillicons\스킬id.png, 없으면 이모지) · 직업 특성 */
@@ -10451,7 +10454,7 @@ function announceBattle(st, reg, r) {
 function startBattle(stageId, partyIds) {
   const st = STAGE_MAP[stageId], reg = STAGE_REGION[stageId];
   if (!st || !stageAvailable(st) || state.expRest > 0 || battleOpen()) return null;
-  const party = partyIds.map(exclById).filter(e => e && !e.away && e.injured <= 0).slice(0, 3);
+  const party = partyIds.map(exclById).filter(e => e && !e.away && e.injured <= 0).slice(0, partyMaxOf(reg));
   if (!party.length) return null;
   const sim = simulateBattle(party, st.enemies);
   const res = applyBattle(st, reg, party, sim);
@@ -10507,7 +10510,7 @@ function whiteOf(cv) {
 const battleLook = e => Object.assign({}, exclLook(e), { ui: true, badge: false, outline: 1 });
 const monScale = m => (m.size === 'boss' ? 3 : 2);
 // 자리: 토벌대 왼쪽 · 몬스터 오른쪽 (0번이 맨 앞 = 근접 공격을 먼저 받음)
-const PARTY_SLOTS = [[112, 144], [76, 116], [72, 170]];
+const PARTY_SLOTS = [[112, 144], [76, 116], [72, 170], [40, 144]];   // 4번째 자리는 맨 뒤 가운데
 const ENEMY_SLOTS = [[208, 128], [250, 150], [214, 172]];
 const BOSS_SLOT = [236, 160];
 
@@ -13070,6 +13073,7 @@ function renderSubjugation() {
   // 고른 단계 + 편성
   const avail = state.exclusives.filter(e => !e.away && e.injured <= 0);
   partySel.forEach(id => { if (!avail.find(e => e.id === id)) partySel.delete(id); });
+  [...partySel].slice(partyMaxOf(reg)).forEach(id => partySel.delete(id));   // 인원이 적은 지역으로 바꾸면 넘치는 대원은 빼기
   const members = [...partySel].map(exclById).filter(Boolean);
   if (selExp) {
     const st = STAGE_MAP[selExp], k = STAGE_KIND[st.kind], cnt = state.cleared[st.id] || 0;
@@ -13079,7 +13083,7 @@ function renderSubjugation() {
       <div class="flex justify-between gap-1 items-center"><b>${k.icon} ${k.label} · ${st.name}</b><span class="text-[10px] shrink-0">보상 ${fmt(Math.round(st.rewardGold * (cnt ? rr.gold : 1)))}G ★${Math.round(st.rewardFame * (cnt ? rr.fame : 1))}${cnt ? ' (재토벌)' : ''}</span></div>
       <div class="text-[10px] leading-snug">${st.desc}</div>
       ${mons.map(m => { const n = st.enemies.filter(x => x === m.id).length; return `<div class="text-[10px]">${m.icon} <b>${m.name}</b>${n > 1 ? ' ×' + n : ''} — ⚔️${m.atk} 🛡️${m.def} ❤️${m.hp} ⏱️${m.spd}초${m.skill ? ` • ✨${m.skillName || ''} (${SKILL_TXT[m.skill]})` : ''}</div>`; }).join('')}
-      <div class="text-[10px] font-bold pt-1">👥 토벌대 (최대 3명 — 눌러서 넣고 빼기)</div>
+      <div class="text-[10px] font-bold pt-1">👥 토벌대 (최대 ${partyMaxOf(reg)}명${partyMaxOf(reg) > (EXP_CFG.partyMax || 3) ? ' 🆕' : ''} — 눌러서 넣고 빼기)</div>
       <div class="subj-party">${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => {
         const cc = classCombat(exclCls(e)), on = partySel.has(e.id);
         return `<button class="subj-chip ${on ? 'is-on' : ''}" onclick="DG.toggleParty(${e.id})"><span>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon}</span><b>${e.name}</b><small>💪${powerOf(e)}${cc.role ? ' · ' + cc.role : ''}</small></button>`;
@@ -13645,7 +13649,7 @@ const GUIDE = [
       <div><b>장식</b>: 주변 8칸(상하좌우·대각선)에 걸친 시설에 매력·만족 오라를 줘요. 콤보도 대각선까지 맞닿으면 인접으로 쳐요.</div>` },
   { id: 'merc', t: '🛡️ 용병과 토벌', h: `<div>🗡️ 파란 배지 = 길드에 들른 <b>용병</b>. 머무는 동안만 고용할 수 있어요 (캐릭터 클릭 또는 [🛡️ 용병단]).</div>
       <div>고용한 용병은 시설을 이용하며 <b>자동으로 단련</b>돼요. 전투력 = ${powerFormula()}.</div>
-      <div>[⚔️ 토벌]에서 최대 3명을 보내요. <b>권장 전투력</b>을 넘길수록 성공 확률↑. 처음 클리어하면 새 시설이 열려요.</div>
+      <div>[⚔️ 토벌]에서 최대 3명을 보내요 (4번째 지역 「지하 검투장」부터는 4명, 대신 적이 훨씬 강해요). <b>권장 전투력</b>을 넘길수록 성공 확률↑. 처음 클리어하면 새 시설이 열려요.</div>
       <div>새 직업의 용병은 지금 오는 용병을 <b>만족시키면</b> 찾아와요 ([🛡️ 용병단] → 📖 직업 탭).</div>` },
   { id: 'hero', t: '🌟 영웅', h: `<div>영웅은 <b>협회 등급 · 명성 · 좋아하는 시설</b> 조건을 채우면 가끔 길드를 찾아와요 ([🌟 영웅]에서 조건 확인).</div>
       <div>좋아하는 시설을 이용할수록 만족도가 오르고, <b>100</b>이 되면 머무는 동안 고용을 제안할 수 있어요. 실패해도 만족도는 유지돼요.</div>
@@ -13794,7 +13798,7 @@ const DG = {
   },
   selectExp(id) { selExp = id; SoundFX.click(); renderSubjugation(); },
   subjRegion(id) { subjRegion = id; selExp = null; SoundFX.click(); renderSubjugation(); },
-  toggleParty(id) { if (partySel.has(id)) partySel.delete(id); else if (partySel.size < 3) partySel.add(id); renderSubjugation(); },
+  toggleParty(id) { if (partySel.has(id)) partySel.delete(id); else if (partySel.size < partyMaxOf(EXP_MAP[subjRegion])) partySel.add(id); renderSubjugation(); },
   depart() { if (selExp && partySel.size && startBattle(selExp, [...partySel])) { partySel.clear(); selExp = null; } },
   battleSpeed(v) { if (B) B.mul = v; [1, 2, 4].forEach(n => { const el = $('bspd-' + n); if (el) el.classList.toggle('px-btn-gold', n === v); }); },
   battleSkip() { if (B) battleSkipAll(); },

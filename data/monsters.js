@@ -207,7 +207,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "skeleton_gladiator", "name": "해골 검투사", "icon": "💀", "size": "mob",
-      "atk": 110, "def": 56, "hp": 507, "spd": 1.2,
+      "atk": 165, "def": 84, "hp": 760, "spd": 1.2,
       "keys": "WwdRSsBbGH", "pal": ["f0ead8", "b8b0a0", "6a6460", "e04a4a", "c8d0dc", "7a8494", "8a5539", "5a3a24", "f2bd41", "c94a46"],
       "rows": [
         ".......HHH......",
@@ -231,7 +231,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "orc_brawler", "name": "오크 투사", "icon": "💪", "size": "mid",
-      "atk": 106, "def": 67, "hp": 1065, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
+      "atk": 159, "def": 100, "hp": 1598, "spd": 1.2, "skill": "power", "skillName": "가시 주먹",
       "keys": "GgdETHBbSsR", "pal": ["8aa070", "5a7048", "34442c", "ff4a4a", "f8f4e0", "2a2a2a", "6b4226", "3a2418", "c8d0dc", "7a8494", "c94a46"],
       "rows": [
         ".......HHH.......",
@@ -257,7 +257,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "minotaur", "name": "미노타우로스", "icon": "🐂", "size": "boss",
-      "atk": 176, "def": 114, "hp": 4393, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
+      "atk": 264, "def": 171, "hp": 6590, "spd": 1.6, "skill": "aoe", "skillName": "대도끼 회전베기",
       "keys": "BbdFXxENGAaWRr", "pal": ["8a5539", "5a3a24", "3a2418", "c08a5a", "f0e8d0", "b8a888", "ff3a3a", "2a1a14", "f2bd41", "c8d0dc", "7a8494", "6a4224", "c94a46", "8c2f2f"],
       "rows": [
         "XX..................XX",
@@ -288,7 +288,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "flying_tome", "name": "떠도는 마도서", "icon": "📖", "size": "mob",
-      "atk": 223, "def": 69, "hp": 906, "spd": 1,
+      "atk": 334, "def": 104, "hp": 1359, "spd": 1,
       "keys": "PpWwERYL", "pal": ["6b35a8", "3b1f66", "fff7e2", "d8c8a0", "1a1020", "e04a5a", "ffe066", "c9b285"],
       "rows": [
         "P............P",
@@ -308,7 +308,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "ghost_librarian", "name": "망령 사서", "icon": "👻", "size": "mid",
-      "atk": 186, "def": 96, "hp": 1926, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
+      "atk": 279, "def": 144, "hp": 2889, "spd": 1.3, "skill": "aoe", "skillName": "금서 낭독",
       "keys": "WwdEGBbP", "pal": ["e8f4ff", "a8c8e8", "6a88b0", "1a2a40", "f2bd41", "8a5539", "5a3a24", "fff7e2"],
       "rows": [
         "......wwwww.....",
@@ -334,7 +334,7 @@ GAME_DATA.monsters = {
     },
     {
       "id": "lich_lord", "name": "리치 로드", "icon": "☠️", "size": "boss",
-      "atk": 255, "def": 153, "hp": 7298, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
+      "atk": 382, "def": 230, "hp": 10947, "spd": 1.5, "skill": "aoe", "skillName": "죽음의 파동",
       "keys": "WwdERGgPpqOoN", "pal": ["f0ead8", "b8b0a0", "5a5048", "1a1020", "7affa0", "f2bd41", "b8862a", "6b35a8", "3b1f66", "24123d", "7affa0", "2fbf6a", "5a3a24"],
       "rows": [
         ".oOo.....G..G..G.......",

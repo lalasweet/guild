@@ -562,6 +562,7 @@ function renderSubjugation() {
   // 고른 단계 + 편성
   const avail = state.exclusives.filter(e => !e.away && e.injured <= 0);
   partySel.forEach(id => { if (!avail.find(e => e.id === id)) partySel.delete(id); });
+  [...partySel].slice(partyMaxOf(reg)).forEach(id => partySel.delete(id));   // 인원이 적은 지역으로 바꾸면 넘치는 대원은 빼기
   const members = [...partySel].map(exclById).filter(Boolean);
   if (selExp) {
     const st = STAGE_MAP[selExp], k = STAGE_KIND[st.kind], cnt = state.cleared[st.id] || 0;
@@ -571,7 +572,7 @@ function renderSubjugation() {
       <div class="flex justify-between gap-1 items-center"><b>${k.icon} ${k.label} · ${st.name}</b><span class="text-[10px] shrink-0">보상 ${fmt(Math.round(st.rewardGold * (cnt ? rr.gold : 1)))}G ★${Math.round(st.rewardFame * (cnt ? rr.fame : 1))}${cnt ? ' (재토벌)' : ''}</span></div>
       <div class="text-[10px] leading-snug">${st.desc}</div>
       ${mons.map(m => { const n = st.enemies.filter(x => x === m.id).length; return `<div class="text-[10px]">${m.icon} <b>${m.name}</b>${n > 1 ? ' ×' + n : ''} — ⚔️${m.atk} 🛡️${m.def} ❤️${m.hp} ⏱️${m.spd}초${m.skill ? ` • ✨${m.skillName || ''} (${SKILL_TXT[m.skill]})` : ''}</div>`; }).join('')}
-      <div class="text-[10px] font-bold pt-1">👥 토벌대 (최대 3명 — 눌러서 넣고 빼기)</div>
+      <div class="text-[10px] font-bold pt-1">👥 토벌대 (최대 ${partyMaxOf(reg)}명${partyMaxOf(reg) > (EXP_CFG.partyMax || 3) ? ' 🆕' : ''} — 눌러서 넣고 빼기)</div>
       <div class="subj-party">${avail.length ? avail.sort((x, y) => powerOf(y) - powerOf(x)).map(e => {
         const cc = classCombat(exclCls(e)), on = partySel.has(e.id);
         return `<button class="subj-chip ${on ? 'is-on' : ''}" onclick="DG.toggleParty(${e.id})"><span>${e.heroId ? HERO_MAP[e.heroId].icon : CLASS_MAP[e.cls].icon}</span><b>${e.name}</b><small>💪${powerOf(e)}${cc.role ? ' · ' + cc.role : ''}</small></button>`;
@@ -1137,7 +1138,7 @@ const GUIDE = [
       <div><b>장식</b>: 주변 8칸(상하좌우·대각선)에 걸친 시설에 매력·만족 오라를 줘요. 콤보도 대각선까지 맞닿으면 인접으로 쳐요.</div>` },
   { id: 'merc', t: '🛡️ 용병과 토벌', h: `<div>🗡️ 파란 배지 = 길드에 들른 <b>용병</b>. 머무는 동안만 고용할 수 있어요 (캐릭터 클릭 또는 [🛡️ 용병단]).</div>
       <div>고용한 용병은 시설을 이용하며 <b>자동으로 단련</b>돼요. 전투력 = ${powerFormula()}.</div>
-      <div>[⚔️ 토벌]에서 최대 3명을 보내요. <b>권장 전투력</b>을 넘길수록 성공 확률↑. 처음 클리어하면 새 시설이 열려요.</div>
+      <div>[⚔️ 토벌]에서 최대 3명을 보내요 (4번째 지역 「지하 검투장」부터는 4명, 대신 적이 훨씬 강해요). <b>권장 전투력</b>을 넘길수록 성공 확률↑. 처음 클리어하면 새 시설이 열려요.</div>
       <div>새 직업의 용병은 지금 오는 용병을 <b>만족시키면</b> 찾아와요 ([🛡️ 용병단] → 📖 직업 탭).</div>` },
   { id: 'hero', t: '🌟 영웅', h: `<div>영웅은 <b>협회 등급 · 명성 · 좋아하는 시설</b> 조건을 채우면 가끔 길드를 찾아와요 ([🌟 영웅]에서 조건 확인).</div>
       <div>좋아하는 시설을 이용할수록 만족도가 오르고, <b>100</b>이 되면 머무는 동안 고용을 제안할 수 있어요. 실패해도 만족도는 유지돼요.</div>
@@ -1286,7 +1287,7 @@ const DG = {
   },
   selectExp(id) { selExp = id; SoundFX.click(); renderSubjugation(); },
   subjRegion(id) { subjRegion = id; selExp = null; SoundFX.click(); renderSubjugation(); },
-  toggleParty(id) { if (partySel.has(id)) partySel.delete(id); else if (partySel.size < 3) partySel.add(id); renderSubjugation(); },
+  toggleParty(id) { if (partySel.has(id)) partySel.delete(id); else if (partySel.size < partyMaxOf(EXP_MAP[subjRegion])) partySel.add(id); renderSubjugation(); },
   depart() { if (selExp && partySel.size && startBattle(selExp, [...partySel])) { partySel.clear(); selExp = null; } },
   battleSpeed(v) { if (B) B.mul = v; [1, 2, 4].forEach(n => { const el = $('bspd-' + n); if (el) el.classList.toggle('px-btn-gold', n === v); }); },
   battleSkip() { if (B) battleSkipAll(); },

@@ -82,12 +82,13 @@ const BalanceSim = (() => {
   function mercsAndExpeditions() {
     visitingMercs().forEach(a => { if (regularExclCount() < exclCapacity() && a.merc.cost < state.gold * 0.35) hireMercAgent(a.id); });
     if (state.expRest > 0) return;
-    const ready = state.exclusives.filter(e => !e.away && !(e.injured > 0)).sort((a, b) => powerOf(b) - powerOf(a)).slice(0, 3);
+    const ready = state.exclusives.filter(e => !e.away && !(e.injured > 0)).sort((a, b) => powerOf(b) - powerOf(a));
     if (!ready.length) return;
-    // 열린 단계 중 예상 승률 55% 이상: 아직 못 깬 단계를 먼저, 없으면 가장 깊은 단계를 다시
-    const ok = Object.values(STAGE_MAP).filter(stageAvailable).filter(s => estimateWin(ready, s.enemies, 16) >= 0.55);
+    // 열린 단계 중 예상 승률 55% 이상: 아직 못 깬 단계를 먼저, 없으면 가장 깊은 단계를 다시 (지역마다 최대 인원만큼 센 순으로)
+    const team = s => ready.slice(0, typeof partyMaxOf === 'function' ? partyMaxOf(STAGE_REGION[s.id]) : 3);
+    const ok = Object.values(STAGE_MAP).filter(stageAvailable).filter(s => estimateWin(team(s), s.enemies, 16) >= 0.55);
     const st = ok.filter(s => !state.cleared[s.id]).pop() || ok.pop();
-    if (st) startBattle(st.id, ready.map(e => e.id));
+    if (st) startBattle(st.id, team(st).map(e => e.id));
   }
   function buyPeddler() {
     const a = peddlerAgent(); if (!a || !a.stock) return;

@@ -13,6 +13,8 @@ const exclWeapon = e => (e.heroId ? (HERO_MAP[e.heroId] || {}).weapon : e.weapon
 // 단계의 적 세기 (전투력 공식과 같은 가중치로 몬스터 합산)
 const stageThreat = st => st.enemies.reduce((s, id) => { const m = MON_MAP[id]; return s + m.atk * POWER_W.atk + m.def * POWER_W.def + m.hp * POWER_W.hp; }, 0);
 const classCombat = cls => EXP_CFG.classCombat[cls] || EXP_CFG.classCombat.warrior;
+// 토벌대 최대 인원 — 지역에 partyMax 가 있으면 그 값 (4번째 지역부터 4명), 없으면 기본 partyMax(3)
+const partyMaxOf = reg => (reg && reg.partyMax) || EXP_CFG.partyMax || 3;
 
 /* ── 열림 조건 ── */
 /* 화면 표시용: 영웅 스킬 아이콘(assets\battle\skillicons\스킬id.png, 없으면 이모지) · 직업 특성 */
@@ -229,7 +231,7 @@ function announceBattle(st, reg, r) {
 function startBattle(stageId, partyIds) {
   const st = STAGE_MAP[stageId], reg = STAGE_REGION[stageId];
   if (!st || !stageAvailable(st) || state.expRest > 0 || battleOpen()) return null;
-  const party = partyIds.map(exclById).filter(e => e && !e.away && e.injured <= 0).slice(0, 3);
+  const party = partyIds.map(exclById).filter(e => e && !e.away && e.injured <= 0).slice(0, partyMaxOf(reg));
   if (!party.length) return null;
   const sim = simulateBattle(party, st.enemies);
   const res = applyBattle(st, reg, party, sim);
@@ -285,7 +287,7 @@ function whiteOf(cv) {
 const battleLook = e => Object.assign({}, exclLook(e), { ui: true, badge: false, outline: 1 });
 const monScale = m => (m.size === 'boss' ? 3 : 2);
 // 자리: 토벌대 왼쪽 · 몬스터 오른쪽 (0번이 맨 앞 = 근접 공격을 먼저 받음)
-const PARTY_SLOTS = [[112, 144], [76, 116], [72, 170]];
+const PARTY_SLOTS = [[112, 144], [76, 116], [72, 170], [40, 144]];   // 4번째 자리는 맨 뒤 가운데
 const ENEMY_SLOTS = [[208, 128], [250, 150], [214, 172]];
 const BOSS_SLOT = [236, 160];
 
