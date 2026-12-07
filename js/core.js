@@ -287,12 +287,15 @@ function guildScoreParts() {
     charm: layoutStats.totalCharm,
     income: Math.floor((state.totalGold || 0) * C.incomeRate),
     combo: layoutStats.active.reduce((s, a) => s + comboScore(a.combo), 0),
-    boss: EXPEDITIONS_DATA.reduce((s, r, i) => s + (state.cleared[r.id] ? bossScoreOf(i) : 0), 0)
+    boss: EXPEDITIONS_DATA.reduce((s, r, i) => s + (state.cleared[r.id] ? bossScoreOf(i) : 0), 0),
+    hero: Math.floor(heroPowerTotal() * (C.heroPowerMult ?? 2))
   };
 }
+// 🌟 합류한 영웅들의 전투력 합 (장비·단련 포함)
+const heroPowerTotal = () => (state.exclusives || []).filter(e => e.heroId).reduce((s, e) => s + powerOf(e), 0);
 function guildScore() {
   const p = guildScoreParts();
-  return Math.floor(p.fame + p.charm + p.income + p.combo + p.boss);
+  return Math.floor(p.fame + p.charm + p.income + p.combo + p.boss + p.hero);
 }
 // 라이벌 이름 앞에 수준 표시 (🌱초보 · ⚖️중수 · 👑고수)
 const rivalLabel = r => { const t = ((GAME_DATA.rivals.tiers || {})[r.tier] || '').split(' ')[0]; return t ? t + ' ' + r.name : r.name; };

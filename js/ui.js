@@ -738,7 +738,7 @@ function renderRanking() {
   const html = `<div class="px-card p-2 space-y-1">
       <div class="flex justify-between"><b>현재 ${tier.tier}등급 • 길드 점수 ${fmt(guildScore())}</b><span class="text-[10px]">${ne.label} D-${ne.left}</span></div>
       ${next ? `<div class="text-[10px]">다음 ${next.tier}등급: ${fmt(next.minScore)}점</div>${bar(guildScore() - tier.minScore, next.minScore - tier.minScore, '#f2bd41')}` : '<div class="text-[10px] font-bold">🏆 최고 등급 달성!</div>'}
-      <div class="text-[10px] text-[#5c3626]">점수 = 명성×2 + 총 매력도 + 누적 수입 1% + 발동 콤보 + 보스 토벌 • 1·2·3분기 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 시상식, 4분기 📜 종합 평가(순위 장려금)</div>
+      <div class="text-[10px] text-[#5c3626]">점수 = 명성×2 + 총 매력도 + 누적 수입 1% + 발동 콤보 + 보스 토벌 + 🌟영웅 전투력×${GS_CFG().heroPowerMult ?? 2} • 1·2·3분기 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 시상식, 4분기 📜 종합 평가(순위 장려금)</div>
       <button class="px-btn px-btn-gold w-full py-1 text-[11px]" onclick="openRankGuide()">🎖️ 등급 기준 · 점수 내역 보기</button>
       <button class="px-btn px-btn-purple w-full py-1 text-[11px]" onclick="openRunReport()">📜 ${runNo()}회차 결산 · 🏛️ 유산${state.runCleared ? ' (클리어!)' : ''}</button></div>
     <div class="px-card p-2 text-[11px]">🤫 협회 순위는 <b>분기 시상식 때만 발표</b>돼요. 다음 발표: <b>${ne.label}</b> (D-${ne.left})</div>
@@ -756,7 +756,8 @@ function openRankGuide() {
     ['✨', '총 매력도', '', P.charm, '시설 · 장식 · 선호 구역 · 강화'],
     ['💰', `누적 수입 ${Math.round(G.incomeRate * 100)}%`, `${fmt(Math.floor(state.totalGold || 0))}G`, P.income, '시설 수입 · 팁 · 보상으로 번 돈'],
     ['🔗', '발동 콤보', `${layoutStats.active.length}개`, P.combo, `늦게 해금되는 시설 콤보일수록 높아요 (${fmt(G.comboByRank.F)} ~ ${fmt(G.comboByRank.S)}점, 3개짜리 ×${G.trioMult})`],
-    ['⚔️', '보스 토벌', `${clearedCount()}곳`, P.boss, `지역 보스 첫 토벌: ${G.bossByRegion.map(fmt).join(' · ')}점`]
+    ['⚔️', '보스 토벌', `${clearedCount()}곳`, P.boss, `지역 보스 첫 토벌: ${G.bossByRegion.map(fmt).join(' · ')}점`],
+    ['🌟', `영웅 전투력 ×${G.heroPowerMult ?? 2}`, `${state.exclusives.filter(e => e.heroId).length}명 · 💪${fmt(heroPowerTotal())}`, P.hero, '합류한 영웅들의 전투력 합 — 단련·장비로 강해질수록 올라요']
   ];
   const maxP = Math.max(1, ...parts.map(p => p[3]));
   const rows = CONFIG_DATA.ranks.map((r, i) => {

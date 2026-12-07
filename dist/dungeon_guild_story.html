@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>픽셀 길드</title>
-  <meta name="game-ver" content="20261207085552" />
+  <meta name="game-ver" content="20261207134148" />
   <!-- 📲 홈 화면에 추가하면 앱처럼 (주소창 없이 전체 화면) -->
   <link rel="manifest" href="manifest.webmanifest" />
   <meta name="theme-color" content="#38211b" />
@@ -736,13 +736,14 @@ window.GAME_DATA = {"config":{
     { "tier": "A", "minScore": 140000, "prize": 4200 },
     { "tier": "S", "minScore": 185000, "prize": 7000 }
   ],
-  "guildScoreNote": "길드 점수 = 명성×fameMult + 총 매력도 + 누적 수입×incomeRate + 발동 콤보 점수 합 + 보스 토벌 점수 합. 콤보 점수 = 재료 시설 중 가장 늦게 해금되는 등급의 comboByRank (3개짜리 콤보는 ×trioMult, 콤보에 \"score\" 를 적으면 그 값). 보스 점수 = 지역 순서대로 bossByRegion",
+  "guildScoreNote": "길드 점수 = 명성×fameMult + 총 매력도 + 누적 수입×incomeRate + 발동 콤보 점수 합 + 보스 토벌 점수 합 + 합류한 영웅 전투력 합×heroPowerMult. 콤보 점수 = 재료 시설 중 가장 늦게 해금되는 등급의 comboByRank (3개짜리 콤보는 ×trioMult, 콤보에 \"score\" 를 적으면 그 값). 보스 점수 = 지역 순서대로 bossByRegion",
   "guildScore": {
     "fameMult": 2,
     "incomeRate": 0.01,
     "comboByRank": { "F": 40, "E": 150, "D": 500, "C": 1200, "B": 2500, "A": 4000, "S": 6000 },
     "trioMult": 1.5,
-    "bossByRegion": [150, 2000, 6000, 15000, 30000]
+    "bossByRegion": [150, 2000, 6000, 15000, 30000],
+    "heroPowerMult": 2
   }
 },"facilities":{
   "schemaVersion": 1,
@@ -6920,12 +6921,15 @@ function guildScoreParts() {
     charm: layoutStats.totalCharm,
     income: Math.floor((state.totalGold || 0) * C.incomeRate),
     combo: layoutStats.active.reduce((s, a) => s + comboScore(a.combo), 0),
-    boss: EXPEDITIONS_DATA.reduce((s, r, i) => s + (state.cleared[r.id] ? bossScoreOf(i) : 0), 0)
+    boss: EXPEDITIONS_DATA.reduce((s, r, i) => s + (state.cleared[r.id] ? bossScoreOf(i) : 0), 0),
+    hero: Math.floor(heroPowerTotal() * (C.heroPowerMult ?? 2))
   };
 }
+// 🌟 합류한 영웅들의 전투력 합 (장비·단련 포함)
+const heroPowerTotal = () => (state.exclusives || []).filter(e => e.heroId).reduce((s, e) => s + powerOf(e), 0);
 function guildScore() {
   const p = guildScoreParts();
-  return Math.floor(p.fame + p.charm + p.income + p.combo + p.boss);
+  return Math.floor(p.fame + p.charm + p.income + p.combo + p.boss + p.hero);
 }
 // 라이벌 이름 앞에 수준 표시 (🌱초보 · ⚖️중수 · 👑고수)
 const rivalLabel = r => { const t = ((GAME_DATA.rivals.tiers || {})[r.tier] || '').split(' ')[0]; return t ? t + ' ' + r.name : r.name; };
@@ -13229,7 +13233,7 @@ function renderRanking() {
   const html = `<div class="px-card p-2 space-y-1">
       <div class="flex justify-between"><b>현재 ${tier.tier}등급 • 길드 점수 ${fmt(guildScore())}</b><span class="text-[10px]">${ne.label} D-${ne.left}</span></div>
       ${next ? `<div class="text-[10px]">다음 ${next.tier}등급: ${fmt(next.minScore)}점</div>${bar(guildScore() - tier.minScore, next.minScore - tier.minScore, '#f2bd41')}` : '<div class="text-[10px] font-bold">🏆 최고 등급 달성!</div>'}
-      <div class="text-[10px] text-[#5c3626]">점수 = 명성×2 + 총 매력도 + 누적 수입 1% + 발동 콤보 + 보스 토벌 • 1·2·3분기 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 시상식, 4분기 📜 종합 평가(순위 장려금)</div>
+      <div class="text-[10px] text-[#5c3626]">점수 = 명성×2 + 총 매력도 + 누적 수입 1% + 발동 콤보 + 보스 토벌 + 🌟영웅 전투력×${GS_CFG().heroPowerMult ?? 2} • 1·2·3분기 🛏️휴식 · 🛍️쇼핑 · ⚔️전투 시상식, 4분기 📜 종합 평가(순위 장려금)</div>
       <button class="px-btn px-btn-gold w-full py-1 text-[11px]" onclick="openRankGuide()">🎖️ 등급 기준 · 점수 내역 보기</button>
       <button class="px-btn px-btn-purple w-full py-1 text-[11px]" onclick="openRunReport()">📜 ${runNo()}회차 결산 · 🏛️ 유산${state.runCleared ? ' (클리어!)' : ''}</button></div>
     <div class="px-card p-2 text-[11px]">🤫 협회 순위는 <b>분기 시상식 때만 발표</b>돼요. 다음 발표: <b>${ne.label}</b> (D-${ne.left})</div>
@@ -13247,7 +13251,8 @@ function openRankGuide() {
     ['✨', '총 매력도', '', P.charm, '시설 · 장식 · 선호 구역 · 강화'],
     ['💰', `누적 수입 ${Math.round(G.incomeRate * 100)}%`, `${fmt(Math.floor(state.totalGold || 0))}G`, P.income, '시설 수입 · 팁 · 보상으로 번 돈'],
     ['🔗', '발동 콤보', `${layoutStats.active.length}개`, P.combo, `늦게 해금되는 시설 콤보일수록 높아요 (${fmt(G.comboByRank.F)} ~ ${fmt(G.comboByRank.S)}점, 3개짜리 ×${G.trioMult})`],
-    ['⚔️', '보스 토벌', `${clearedCount()}곳`, P.boss, `지역 보스 첫 토벌: ${G.bossByRegion.map(fmt).join(' · ')}점`]
+    ['⚔️', '보스 토벌', `${clearedCount()}곳`, P.boss, `지역 보스 첫 토벌: ${G.bossByRegion.map(fmt).join(' · ')}점`],
+    ['🌟', `영웅 전투력 ×${G.heroPowerMult ?? 2}`, `${state.exclusives.filter(e => e.heroId).length}명 · 💪${fmt(heroPowerTotal())}`, P.hero, '합류한 영웅들의 전투력 합 — 단련·장비로 강해질수록 올라요']
   ];
   const maxP = Math.max(1, ...parts.map(p => p[3]));
   const rows = CONFIG_DATA.ranks.map((r, i) => {
