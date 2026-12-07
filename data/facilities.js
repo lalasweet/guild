@@ -422,7 +422,7 @@ GAME_DATA.facilities = {
       "icon": "🎒",
       "category": "shop",
       "tags": ["shop", "basic", "combat"],
-      "guildStats": { "shop": 3 },
+      "guildStats": { "shop": 3, "combat": 3 },
       "width": 2,
       "unlock": { "type": "default", "rank": "F", "expeditionId": null },
       "buildCost": 360,
