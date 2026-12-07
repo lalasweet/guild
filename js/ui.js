@@ -604,8 +604,8 @@ function comboDexHtml() {
         ? `<div class="px-card p-2 opacity-80"><b>🔁 지난 회차의 기억 — ${cb.name}</b><div class="text-[10px] text-[#6b35a8]">[${comboRuleText(cb.rule)}] ${reqs}</div><div class="text-[10px] text-[#8a5539]">이번 회차에는 아직 발동하지 않았어요</div></div>`
         : `<div class="px-card p-2 opacity-70"><b>❓ 미발견 콤보 #${i + 1}</b><div class="text-[10px] text-[#8a5539]">조건 미공개 — 시설을 지어 직접 찾아보세요</div></div>`;
       const b = cb.bonuses;
-      return `<div class="px-card p-2 ${act ? 'ring-2 ring-[#9c5de0]' : ''}">
-        <div class="flex justify-between gap-1"><b>${cb.name}</b><span class="text-[10px] shrink-0">${act ? '🔗발동' : '💤미발동'}</span></div>
+      return `<div class="px-card p-2 ${act ? 'ring-2 ring-[#e0a91c]' : ''}"${act ? ' style="background:#ffe27a"' : ''}>
+        <div class="flex justify-between gap-1"><b>${cb.name}</b><span class="text-[10px] shrink-0">${act ? '⭐발동' : '💤미발동'}</span></div>
         <div class="text-[10px] text-[#6b35a8]">[${comboRuleText(cb.rule)}] ${reqs}</div>
         <div class="text-[10px]">${cb.description}</div>
         <div class="text-[10px] text-[#2f8243]">수익 ×${b.incomeMult} • 매력 +${b.charmAdd} • 만족 +${b.satisfactionAdd}${b.statGainMult > 1 ? ` • 단련 ×${b.statGainMult}` : ''} • 🎖️ 길드 점수 +${fmt(comboScore(cb))}</div></div>`;
